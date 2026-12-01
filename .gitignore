@@ -72,3 +72,7 @@ sampling-service/**/__pycache__/
 /design.md
 /tasks.md
 /Dokumentasi-*.docx
+
+# Data mentah peta (geoBoundaries ~18 MB) & aset templat laporan — cadangan lokal.
+# Hasil olahannya yang ringkas ada di backend/src/assets/report/geo/ (di-commit).
+/report-assets/
