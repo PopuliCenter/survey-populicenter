@@ -14,6 +14,7 @@ const bcrypt = require('bcrypt');
 const { User, AuditLog } = require('../models');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { validatePassword } = require('../utils/validators');
+const { normalizeEmail, isValidEmail, findEmailOwner, resolveEmailUpdate } = require('../utils/email');
 
 const SALT_ROUNDS = 12;
 
@@ -47,11 +48,15 @@ function buildUserRoleRouter({ role, label }) {
   // POST / — buat akun
   router.post('/', authMiddleware, MANAGE, async (req, res, next) => {
     try {
-      const { name, email, password } = req.body;
+      const { name, password } = req.body;
+      // Email disimpan ternormalisasi; duplikat dicek tanpa peduli huruf besar/kecil
+      // & karakter tak terlihat (unique index Postgres peka huruf).
+      const email = normalizeEmail(req.body.email);
       if (!validatePassword(password)) {
         return res.status(422).json({ error: 'Password harus minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka' });
       }
-      const existing = await User.findOne({ where: { email } });
+      if (!isValidEmail(email)) return res.status(422).json({ error: 'Email tidak valid' });
+      const existing = await findEmailOwner(User, email);
       if (existing) return res.status(409).json({ error: 'Email sudah terdaftar' });
 
       const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -74,10 +79,9 @@ function buildUserRoleRouter({ role, label }) {
       if (!user) return res.status(404).json({ error: notFound });
 
       const oldValue = { name: user.name, email: user.email, is_active: user.is_active };
-      if (email && email !== user.email) {
-        const existing = await User.findOne({ where: { email } });
-        if (existing) return res.status(409).json({ error: 'Email sudah terdaftar' });
-      }
+      // Aturan email sama dengan PUT /surveyors/:id (ternormalisasi, tanpa peduli huruf).
+      const emailChange = await resolveEmailUpdate(User, user, email);
+      if (emailChange.error) return res.status(emailChange.status).json({ error: emailChange.error });
       if (password !== undefined && password !== null && password !== '') {
         if (!validatePassword(password)) {
           return res.status(422).json({ error: 'Password harus minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka' });
@@ -85,7 +89,7 @@ function buildUserRoleRouter({ role, label }) {
         user.password_hash = await bcrypt.hash(password, SALT_ROUNDS);
       }
       if (name !== undefined) user.name = name;
-      if (email !== undefined) user.email = email;
+      if (emailChange.email !== undefined) user.email = emailChange.email;
       await user.save();
 
       await AuditLog.create({

@@ -95,7 +95,7 @@ function SurveySelector({ surveys = [], value, onChange, label = 'Survei', requi
               ? 'bg-yellow-100 text-yellow-700'
               : 'bg-gray-100 text-gray-500'
           }`}>
-            {s.status === 'published' ? 'Aktif' : s.status === 'draft' ? 'Draft' : s.status}
+            {s.status === 'published' ? 'Aktif' : s.status === 'draft' ? 'Draf' : s.status}
           </span>
         )}
       </button>

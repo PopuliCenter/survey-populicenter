@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const { User, AuditLog } = require('../models');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { validatePassword } = require('../utils/validators');
+const { normalizeEmail, isValidEmail, findEmailOwner, resolveEmailUpdate } = require('../utils/email');
 
 const router = express.Router();
 
@@ -34,7 +35,9 @@ router.get('/', authMiddleware, requireRole(['admin', 'supervisor']), async (req
  */
 router.post('/', authMiddleware, requireRole(['admin', 'supervisor']), async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
+    // Email disimpan ternormalisasi (tanpa karakter tak terlihat, trim, huruf kecil).
+    const email = normalizeEmail(req.body.email);
 
     // Validate password
     if (!validatePassword(password)) {
@@ -43,8 +46,13 @@ router.post('/', authMiddleware, requireRole(['admin', 'supervisor']), async (re
       });
     }
 
-    // Check for duplicate email
-    const existing = await User.findOne({ where: { email } });
+    if (!isValidEmail(email)) {
+      return res.status(422).json({ error: 'Email tidak valid' });
+    }
+
+    // Cek duplikat tanpa peduli huruf besar/kecil & karakter tak terlihat — data
+    // lama bisa tersimpan "Budi@X.com" dan unique index Postgres peka huruf.
+    const existing = await findEmailOwner(User, email);
     if (existing) {
       return res.status(409).json({ error: 'Email sudah terdaftar' });
     }
@@ -102,12 +110,11 @@ router.put('/:id', authMiddleware, requireRole(['admin', 'supervisor']), async (
     // Save old values for audit log
     const oldValue = { name: viewer.name, email: viewer.email, is_active: viewer.is_active };
 
-    // Check for duplicate email (exclude current viewer)
-    if (email && email !== viewer.email) {
-      const existing = await User.findOne({ where: { email } });
-      if (existing) {
-        return res.status(409).json({ error: 'Email sudah terdaftar' });
-      }
+    // Email: dinormalisasi & dicek duplikat tanpa peduli huruf besar/kecil,
+    // mengecualikan akun ini sendiri (aturan sama dengan PUT /surveyors/:id).
+    const emailChange = await resolveEmailUpdate(User, viewer, email);
+    if (emailChange.error) {
+      return res.status(emailChange.status).json({ error: emailChange.error });
     }
 
     // Validate and hash new password if provided
@@ -122,7 +129,7 @@ router.put('/:id', authMiddleware, requireRole(['admin', 'supervisor']), async (
 
     // Update fields
     if (name !== undefined) viewer.name = name;
-    if (email !== undefined) viewer.email = email;
+    if (emailChange.email !== undefined) viewer.email = emailChange.email;
 
     await viewer.save();
 

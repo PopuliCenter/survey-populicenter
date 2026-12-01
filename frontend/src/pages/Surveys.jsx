@@ -879,7 +879,7 @@ function Surveys() {
             aria-label="Filter status"
           >
             <option value="">Semua Status</option>
-            <option value="draft">Draft</option>
+            <option value="draft">Draf</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
           </select>

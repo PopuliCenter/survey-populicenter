@@ -1,33 +1,27 @@
 import React, { useState, useRef, useCallback } from 'react';
 import api from '../services/api';
 import useModalA11y from '../hooks/useModalA11y';
-import { downloadCsv, downloadXlsx } from '../utils/spreadsheet';
-
-// Template upload TPD — kolom: nama, email, password
-const TPL_HEADERS = ['nama', 'email', 'password'];
-const TPL_EXAMPLE = [['John Doe', 'john@example.com', 'Password123']];
-function downloadTemplateCsv() {
-  downloadCsv('template_upload_tpd.csv', TPL_HEADERS, TPL_EXAMPLE);
-}
-function downloadTemplateXlsx() {
-  downloadXlsx('template_upload_tpd.xlsx', 'TPD', TPL_HEADERS, TPL_EXAMPLE);
-}
+import {
+  BULK_TIMEOUT_MS,
+  describeUploadError,
+  downloadTemplate,
+  precheckFile,
+} from '../utils/bulkUpload';
 
 /**
- * Modal dialog for bulk uploading TPD via CSV/Excel file.
+ * Modal unggah akun TPD massal dari file CSV/Excel.
  *
  * @param {{
  *   open: boolean,
  *   onClose: () => void,
- *   onSuccess: () => void,
+ *   onSuccess: (data: { created_count: number }) => void,
  * }} props
  */
 function BulkUploadModal({ open, onClose, onSuccess }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [errors, setErrors] = useState([]);
+  const [problem, setProblem] = useState(null); // { general, summary, rows }
   const [result, setResult] = useState(null);
-  const [generalError, setGeneralError] = useState(null);
   const fileInputRef = useRef(null);
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
@@ -37,15 +31,15 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
   function reset() {
     setFile(null);
     setUploading(false);
-    setErrors([]);
+    setProblem(null);
     setResult(null);
-    setGeneralError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   }
 
   function handleClose() {
+    if (uploading) return;
     reset();
     onClose();
   }
@@ -53,18 +47,18 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
   function handleFileChange(e) {
     const selected = e.target.files?.[0] || null;
     setFile(selected);
-    setErrors([]);
     setResult(null);
-    setGeneralError(null);
+    // .xls lama & file > 5 MB ditolak sebelum mengunggah (pesan sama dengan server).
+    const reject = precheckFile(selected);
+    setProblem(reject ? { general: reject, summary: null, rows: [] } : null);
   }
 
   async function handleUpload() {
-    if (!file) return;
+    if (!file || precheckFile(file)) return;
 
     setUploading(true);
-    setErrors([]);
+    setProblem(null);
     setResult(null);
-    setGeneralError(null);
 
     const formData = new FormData();
     formData.append('file', file);
@@ -72,18 +66,12 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
     try {
       const res = await api.post('/surveyors/bulk-upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: BULK_TIMEOUT_MS,
       });
       setResult(res.data);
-      onSuccess();
+      onSuccess(res.data);
     } catch (err) {
-      const data = err.response?.data;
-      if (data?.errors && Array.isArray(data.errors)) {
-        setErrors(data.errors);
-      } else {
-        setGeneralError(
-          data?.error || data?.message || err.message || 'Terjadi kesalahan saat upload.'
-        );
-      }
+      setProblem(describeUploadError(err, 'Terjadi kesalahan saat upload akun TPD.'));
     } finally {
       setUploading(false);
     }
@@ -95,7 +83,7 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-upload-modal-title"
@@ -105,13 +93,13 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6"
+        className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 focus:outline-none"
       >
         <h2
           id="bulk-upload-modal-title"
           className="text-lg font-semibold text-gray-800 mb-4"
         >
-          Upload TPD Massal
+          Upload akun TPD
         </h2>
 
         {/* Success state */}
@@ -122,9 +110,9 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
               role="status"
               aria-live="polite"
             >
-              <p className="font-medium">Upload berhasil!</p>
+              <p className="font-medium">Upload berhasil.</p>
               <p className="mt-1">
-                {result.created_count} TPD berhasil dibuat.
+                {result.created_count ?? 0} akun TPD dibuat. Tugaskan mereka ke survei lewat menu survei.
               </p>
             </div>
             <div className="flex justify-end">
@@ -143,20 +131,20 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
         {!result && (
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              Upload file CSV (.csv) atau Excel (.xlsx) berisi data TPD.
+              Upload file Excel (.xlsx) atau CSV berisi akun TPD baru, satu baris per akun.
               Maksimal 500 baris per file.
             </p>
 
             {/* Download template (CSV atau Excel) */}
-            <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-3 text-sm flex-wrap">
               <span className="text-gray-500">Template:</span>
-              <button type="button" onClick={downloadTemplateCsv}
-                className="text-primary-600 hover:text-primary-800 underline focus:outline-none focus:ring-2 focus:ring-primary-300 rounded">
-                CSV
-              </button>
-              <button type="button" onClick={downloadTemplateXlsx}
+              <button type="button" onClick={() => downloadTemplate('tpd', 'xlsx')}
                 className="text-primary-600 hover:text-primary-800 underline focus:outline-none focus:ring-2 focus:ring-primary-300 rounded">
                 Excel (.xlsx)
+              </button>
+              <button type="button" onClick={() => downloadTemplate('tpd', 'csv')}
+                className="text-primary-600 hover:text-primary-800 underline focus:outline-none focus:ring-2 focus:ring-primary-300 rounded">
+                CSV
               </button>
             </div>
 
@@ -179,31 +167,38 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
                 aria-describedby="bulk-upload-file-hint"
               />
               <p id="bulk-upload-file-hint" className="mt-1 text-xs text-gray-500">
-                Format: CSV atau Excel (.xlsx). Kolom: nama, email, password
+                Kolom: nama, email, password (urutan bebas); maksimal 5 MB. Petunjuk lengkap ada di sheet &quot;Petunjuk&quot; template Excel.
               </p>
             </div>
 
-            {/* General error */}
-            {generalError && (
+            {uploading && (
+              <p className="text-sm text-gray-600" role="status" aria-live="polite">
+                Memeriksa dan membuat akun… File besar bisa memakan waktu hingga beberapa menit — jangan tutup halaman ini.
+              </p>
+            )}
+
+            {/* File/header-level error — satu pesan, tanpa nomor baris */}
+            {problem?.general && (
               <div
                 className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm"
                 role="alert"
               >
-                {generalError}
+                {problem.general}
               </div>
             )}
 
             {/* Row-level errors */}
-            {errors.length > 0 && (
+            {problem?.rows.length > 0 && (
               <div
                 className="bg-red-50 border border-red-200 rounded-lg px-4 py-3"
                 role="alert"
               >
-                <p className="text-sm font-medium text-red-700 mb-2">
-                  Ditemukan {errors.length} error. Tidak ada data yang disimpan.
+                <p className="text-sm font-medium text-red-700">
+                  {problem.summary || `Ditemukan ${problem.rows.length} masalah.`}
                 </p>
+                <p className="text-xs text-red-700 mb-2">Tidak ada akun yang dibuat — perbaiki lalu upload ulang.</p>
                 <ul className="space-y-1 max-h-48 overflow-y-auto">
-                  {errors.map((err, idx) => (
+                  {problem.rows.map((err, idx) => (
                     <li key={idx} className="text-xs text-red-600">
                       <span className="font-medium">Baris {err.row}:</span>{' '}
                       {err.message}
@@ -219,17 +214,17 @@ function BulkUploadModal({ open, onClose, onSuccess }) {
                 type="button"
                 onClick={handleClose}
                 disabled={uploading}
-                className="px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
+                className="px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-300"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleUpload}
-                disabled={!file || uploading}
+                disabled={!file || uploading || !!precheckFile(file)}
                 className="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400"
               >
-                {uploading ? 'Mengupload…' : 'Upload'}
+                {uploading ? 'Mengupload…' : 'Upload akun'}
               </button>
             </div>
           </div>

@@ -14,7 +14,7 @@ export function SurveyStatusBadge({ status }) {
     inactive: 'bg-yellow-400',
   };
   const label = {
-    draft: 'Draft',
+    draft: 'Draf',
     active: 'Aktif',
     inactive: 'Nonaktif',
   };

@@ -620,3 +620,109 @@ describe('Kunci perangkat pada POST /auth/login', () => {
     expect(res.body).toHaveProperty('token');
   });
 });
+
+describe('POST /auth/login — email tanpa peduli huruf besar/kecil', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    redis.get.mockResolvedValue(null);
+    redis.incr.mockResolvedValue(1);
+    redis.expire.mockResolvedValue(1);
+    redis.del.mockResolvedValue(1);
+  });
+
+  const tpd = async (email) => ({
+    id: 'tpd-uuid-1',
+    name: 'Budi',
+    email,
+    password_hash: await hashPassword('BudiPass1'),
+    role: 'surveyor',
+    is_active: true,
+  });
+
+  test('akun tersimpan huruf kecil, TPD mengetik "Budi@X.com " → tetap bisa masuk', async () => {
+    User.findOne
+      .mockResolvedValueOnce(null) // cocok persis: tidak ada
+      .mockResolvedValueOnce(await tpd('budi@x.com')); // lower(email) cocok
+
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ email: '  Budi@X.com ', password: 'BudiPass1' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.user.email).toBe('budi@x.com');
+    expect(User.findOne).toHaveBeenCalledTimes(2);
+    expect(User.findOne.mock.calls[0][0].where).toEqual({ email: 'Budi@X.com' });
+    const ci = User.findOne.mock.calls[1][0];
+    // regexp_replace(lower(email), '[tak terlihat]', '', 'g') = 'budi@x.com'
+    expect(ci.where.attribute.fn).toBe('regexp_replace');
+    expect(ci.where.attribute.args[0].fn).toBe('lower');
+    expect(ci.where.logic).toBe('budi@x.com');
+    expect(ci.order).toEqual([['created_at', 'ASC']]);
+  });
+
+  test('akun lama "Budi@X.com" bisa masuk dengan "budi@x.com"', async () => {
+    User.findOne
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(await tpd('Budi@X.com'));
+
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ email: 'budi@x.com', password: 'BudiPass1' });
+
+    expect(res.status).toBe(200);
+  });
+
+  test('cocok persis didahulukan (data lama kembar beda huruf) — tanpa pencarian kedua', async () => {
+    User.findOne.mockResolvedValueOnce(await tpd('Budi@X.com'));
+
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ email: 'Budi@X.com', password: 'BudiPass1' });
+
+    expect(res.status).toBe(200);
+    expect(User.findOne).toHaveBeenCalledTimes(1);
+  });
+
+  test('tidak ada di kedua pencarian → 401', async () => {
+    User.findOne.mockResolvedValue(null);
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ email: 'Hilang@X.com', password: 'BudiPass1' });
+    expect(res.status).toBe(401);
+    expect(User.findOne).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Limiter login per-akun — kunci memakai normalizeEmail (review B1)', () => {
+  const { loginRateLimitKey } = require('../../src/routes/auth');
+  const { normalizeEmail } = require('../../src/utils/email');
+  const key = (email, ip = '10.0.0.1') => loginRateLimitKey({ ip, body: { email } });
+
+  test('varian zero-width / huruf besar / spasi dari email yang sama berbagi SATU jatah', () => {
+    const variants = [
+      'budi@x.com',
+      ' Budi@X.com ',
+      'bu\u200Bdi@x.com',
+      'b\u200Cudi@x.com',
+      'bud\u200Di@x.com',
+      'budi\u2060@x.com',
+      '\uFEFFbudi@x.com',
+      'bu\u00ADdi@x.com',
+      'budi@x.com\u00A0',
+    ];
+    const keys = new Set(variants.map((v) => key(v)));
+    expect([...keys]).toEqual(['10.0.0.1|budi@x.com']);
+  });
+
+  test('kunci = pencarian akun: email ternormalisasi sama dengan yang dicari login', () => {
+    const typed = ' B\u200Budi@X.com ';
+    expect(key(typed)).toBe(`10.0.0.1|${normalizeEmail(typed)}`);
+  });
+
+  test('IP berbeda / email berbeda → jatah terpisah; body kosong tidak melempar', () => {
+    expect(key('budi@x.com', '10.0.0.2')).not.toBe(key('budi@x.com'));
+    expect(key('ani@x.com')).not.toBe(key('budi@x.com'));
+    expect(loginRateLimitKey({ ip: '10.0.0.1' })).toBe('10.0.0.1|');
+    expect(loginRateLimitKey({ ip: '10.0.0.1', body: {} })).toBe('10.0.0.1|');
+  });
+});

@@ -9,6 +9,7 @@ const { authMiddleware } = require('../middleware/auth');
 const { createAuditLog } = require('../middleware/auditLog');
 const { readDeviceHeaders, checkBoundDevice } = require('../utils/deviceLock');
 const { tokenTtlSec } = require('../utils/sessionRevocation');
+const { normalizeEmail, whereEmailCI } = require('../utils/email');
 
 const router = express.Router();
 
@@ -49,13 +50,18 @@ const redisStore = (prefix) =>
     }),
   };
 
+// Kunci lapis 1: IP + email dinormalisasi PERSIS seperti pencarian akun
+// (normalizeEmail: buang zero-width/NBSP, trim, huruf kecil). Dulu hanya
+// trim+lowercase → "bu<ZWSP>di@x.com", "b<ZWSP>udi@x.com", … masing-masing
+// dapat jatah 10 percobaan baru padahal semuanya menebak akun budi@x.com.
+const loginRateLimitKey = (req) => `${clientIp(req)}|${normalizeEmail(req.body?.email)}`;
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: LOGIN_MAX,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) =>
-    `${clientIp(req)}|${String(req.body?.email || '').trim().toLowerCase()}`,
+  keyGenerator: loginRateLimitKey,
   ...redisStore('rl:login:'),
   message: { error: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.' },
   skip: () => process.env.NODE_ENV === 'test',
@@ -90,8 +96,18 @@ router.post('/login', loginIpLimiter, loginLimiter, async (req, res, next) => {
       return res.status(429).json({ error: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit' });
     }
 
-    // Find user by email
-    const user = await User.findOne({ where: { email } });
+    // Cari akun: email PERSIS dulu (pakai index; juga memilih akun yang tepat
+    // bila ada data lama kembar beda huruf), lalu tanpa peduli huruf besar/kecil
+    // — TPD sering mengetik "Budi@..." (kapital otomatis keyboard HP) padahal
+    // akun tersimpan "budi@...", atau sebaliknya untuk akun lama.
+    const typedEmail = String(email).trim();
+    let user = await User.findOne({ where: { email: typedEmail } });
+    if (!user) {
+      user = await User.findOne({
+        where: whereEmailCI(typedEmail),
+        order: [['created_at', 'ASC']],
+      });
+    }
 
     if (!user) {
       // Increment rate limit counter on failed attempt
@@ -243,3 +259,5 @@ async function clearRateLimit(ip) {
 }
 
 module.exports = router;
+// Diekspor untuk tes unit (limiter dilewati saat NODE_ENV=test).
+module.exports.loginRateLimitKey = loginRateLimitKey;

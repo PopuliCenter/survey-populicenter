@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Icon from './Icon';
 import QuotaProgress from './QuotaProgress';
+import { SurveyStatusBadge } from './SurveyBadges';
 import api from '../services/api';
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
@@ -27,9 +28,13 @@ export function StatusBadge({ isActive }) {
 /**
  * Expandable panel showing quota summary per survey for a TPD.
  *
- * @param {{ surveyorId: string | number }} props
+ * `surveyId` (opsional): di tampilan per survei hanya kuota survei itu yang
+ * ditampilkan. Admin/supervisor menerima semua status survei (survey_status)
+ * — penugasan ke survei Draf/Nonaktif tidak lagi tampak "kosong".
+ *
+ * @param {{ surveyorId: string | number, surveyId?: string }} props
  */
-export function QuotaPanel({ surveyorId }) {
+export function QuotaPanel({ surveyorId, surveyId }) {
   const [quotas, setQuotas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -78,10 +83,12 @@ export function QuotaPanel({ surveyorId }) {
     );
   }
 
-  if (quotas.length === 0) {
+  const shown = surveyId ? quotas.filter((q) => q.survey_id === surveyId) : quotas;
+
+  if (shown.length === 0) {
     return (
       <div className="px-5 py-3 text-xs text-gray-500">
-        Belum ada data kuota untuk TPD ini.
+        {surveyId ? 'TPD ini belum punya kuota di survei ini.' : 'Belum ada data kuota untuk TPD ini.'}
       </div>
     );
   }
@@ -89,10 +96,10 @@ export function QuotaPanel({ surveyorId }) {
   return (
     <div className="px-5 py-3 bg-gray-50 border-t border-gray-100">
       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-        Ringkasan Kuota per Survei
+        {surveyId ? 'Kuota di survei ini' : 'Ringkasan Kuota per Survei'}
       </p>
       <div className="space-y-3">
-        {quotas.map((item) => {
+        {shown.map((item) => {
           const assignedNums = item.assigned_numbers || [];
           const submittedNums = item.submitted_numbers || [];
           // Hitung status per nomor yang ditugaskan
@@ -100,9 +107,12 @@ export function QuotaPanel({ surveyorId }) {
 
           return (
             <div key={item.survey_id} className="bg-white rounded-lg border border-gray-200 px-4 py-3 space-y-2">
-              <p className="text-sm font-medium text-gray-800 truncate" title={item.survey_title}>
-                {item.survey_title}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium text-gray-800 truncate" title={item.survey_title}>
+                  {item.survey_title}
+                </p>
+                {item.survey_status && <SurveyStatusBadge status={item.survey_status} />}
+              </div>
               <QuotaProgress filled={item.filled} quota={item.quota} showLabel />
 
               {/* Nomor kuesioner yang ditugaskan (Fitur #1 & #6) */}

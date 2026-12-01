@@ -10,7 +10,8 @@ async function getExcelJS() {
   return mod.default || mod;
 }
 
-function saveBlob(blob, filename) {
+/** Simpan Blob sebagai unduhan berkas di browser. */
+export function saveBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -21,8 +22,14 @@ function saveBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Unduh file .xlsx dari header + baris (array of array). */
-export async function downloadXlsx(filename, sheetName, headers, rows) {
+/**
+ * Unduh file .xlsx dari header + baris (array of array).
+ *
+ * `options.extraSheets` menambah sheet berikutnya (mis. "Petunjuk"):
+ * [{ name, rows: [[...]], widths?: number[], boldRows?: number[] }]. Sheet
+ * pertama tetap sheet data — server hanya membaca sheet pertama.
+ */
+export async function downloadXlsx(filename, sheetName, headers, rows, options = {}) {
   const ExcelJS = await getExcelJS();
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(sheetName || 'Sheet1');
@@ -30,6 +37,13 @@ export async function downloadXlsx(filename, sheetName, headers, rows) {
   ws.getRow(1).font = { bold: true };
   for (const r of rows) ws.addRow(r);
   ws.columns.forEach((c) => { c.width = 24; });
+  for (const extra of options.extraSheets || []) {
+    const sheet = wb.addWorksheet(extra.name);
+    for (const r of extra.rows || []) sheet.addRow(r);
+    for (const i of extra.boldRows || []) sheet.getRow(i).font = { bold: true };
+    (extra.widths || []).forEach((w, i) => { sheet.getColumn(i + 1).width = w; });
+    sheet.eachRow((row) => { row.alignment = { wrapText: true, vertical: 'top' }; });
+  }
   const buf = await wb.xlsx.writeBuffer();
   saveBlob(
     new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
@@ -45,14 +59,49 @@ export function downloadJson(filename, obj) {
   );
 }
 
-/** Unduh file .csv dari header + baris (array of array). */
-export function downloadCsv(filename, headers, rows) {
+/**
+ * Susun teks CSV. `delimiter` bawaan koma; `;` cocok untuk Excel berlokal
+ * Indonesia (yang memakai titik koma). Sel berisi pemisah/kutip/baris baru
+ * dikutip sesuai RFC 4180. `bom: true` menambah BOM UTF-8 agar Excel membaca
+ * huruf non-ASCII (mis. "Ma’ruf") dengan benar.
+ */
+export function buildCsv(headers, rows, { delimiter = ',', bom = false, eol = '\n' } = {}) {
   const esc = (v) => {
     const s = String(v ?? '');
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return s.includes(delimiter) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const lines = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))];
-  saveBlob(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), filename);
+  const lines = [headers.map(esc).join(delimiter), ...rows.map((r) => r.map(esc).join(delimiter))];
+  return `${bom ? '\uFEFF' : ''}${lines.join(eol)}`;
+}
+
+/** Unduh file .csv dari header + baris (array of array). */
+export function downloadCsv(filename, headers, rows, options = {}) {
+  saveBlob(new Blob([buildCsv(headers, rows, options)], { type: 'text/csv;charset=utf-8;' }), filename);
+}
+
+/** Nama berkas dari header Content-Disposition (filename* lebih diutamakan). */
+export function filenameFromDisposition(header) {
+  const h = String(header || '');
+  const star = h.match(/filename\*\s*=\s*(?:UTF-8|utf-8)?''([^;]+)/);
+  if (star) {
+    try { return decodeURIComponent(star[1].trim().replace(/^"|"$/g, '')); } catch { /* jatuh ke filename= */ }
+  }
+  const plain = h.match(/filename\s*=\s*"([^"]+)"|filename\s*=\s*([^;]+)/);
+  if (plain) return (plain[1] || plain[2] || '').trim() || null;
+  return null;
+}
+
+/** Potongan nama berkas yang aman dari judul ("Survei Nov I/2026" → "survei-nov-i-2026"). */
+export function slugify(text, fallback = 'survei') {
+  const s = String(text || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+  return s || fallback;
 }
 
 /**

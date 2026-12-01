@@ -491,3 +491,94 @@ describe('Admin Management Module - DELETE /admins/:id', () => {
     expect(targetAdmin.destroy).not.toHaveBeenCalled();
   });
 });
+
+// ─── Email tanpa peduli huruf besar/kecil & karakter tak terlihat (review B5) ──
+
+describe('Admin — email ternormalisasi & cek duplikat tanpa peduli huruf (review B5)', () => {
+  const { Op } = require('sequelize');
+  const { INVISIBLE_CHARS } = require('../../src/utils/email');
+  const auth = () => ({ Authorization: `Bearer ${createAdminToken()}` });
+
+  /** Nilai pembanding dari `regexp_replace(lower(email), '[…]', '', 'g') = x`. */
+  function ciEmailOf(where) {
+    const w = where && where[Op.and] ? where[Op.and][0] : where;
+    expect(w.attribute.fn).toBe('regexp_replace');
+    expect(w.attribute.args[0].fn).toBe('lower');
+    expect(w.attribute.args.slice(1)).toEqual([`[${INVISIBLE_CHARS}]`, '', 'g']);
+    return w.logic;
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    redis.get.mockResolvedValue(null);
+    AuditLog.create.mockResolvedValue({});
+    User.create.mockImplementation(async (data) => ({
+      id: 'new-id', is_active: true, created_at: new Date().toISOString(), ...data,
+    }));
+  });
+
+  test('POST: email disimpan ternormalisasi; duplikat dicek lewat regexp_replace(lower(email))', async () => {
+    User.findOne.mockResolvedValue(null);
+    const res = await request(app).post('/admins').set(auth())
+      .send({ name: 'Budi', email: ' Bu\u200Bdi@X.COM ', password: 'ValidPass1' });
+    expect(res.status).toBe(201);
+    expect(ciEmailOf(User.findOne.mock.calls[0][0].where)).toBe('budi@x.com');
+    expect(User.create.mock.calls[0][0]).toMatchObject({ email: 'budi@x.com' });
+  });
+
+  test('POST: akun lama "Budi@X.com" terdeteksi duplikat untuk "budi@x.com" → 409', async () => {
+    User.findOne.mockResolvedValue(mockAdminUser({ id: 'other-uuid', email: 'Budi@X.com' }));
+    const res = await request(app).post('/admins').set(auth())
+      .send({ name: 'Budi', email: 'budi@x.com', password: 'ValidPass1' });
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'Email sudah terdaftar' });
+    expect(User.create).not.toHaveBeenCalled();
+  });
+
+  test('POST: email tak valid → 422 (dulu galat validasi model → 500)', async () => {
+    const res = await request(app).post('/admins').set(auth())
+      .send({ name: 'Budi', email: 'john..doe@x.com', password: 'ValidPass1' });
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual({ error: 'Email tidak valid' });
+    expect(User.create).not.toHaveBeenCalled();
+  });
+
+  test('PUT: email baru dinormalisasi; cek duplikat mengecualikan akun ini sendiri', async () => {
+    const acc = mockAdminUser({ id: 'target-uuid-001', email: 'old@x.com' });
+    User.findOne.mockResolvedValueOnce(acc).mockResolvedValueOnce(null);
+    const res = await request(app).put('/admins/target-uuid-001').set(auth()).send({ email: ' New@X.com ' });
+    expect(res.status).toBe(200);
+    const where = User.findOne.mock.calls[1][0].where;
+    expect(ciEmailOf(where)).toBe('new@x.com');
+    expect(where[Op.and][1]).toEqual({ id: { [Op.ne]: 'target-uuid-001' } });
+    expect(acc.email).toBe('new@x.com');
+  });
+
+  test('PUT: email yang hanya beda huruf dengan akun LAIN → 409, tidak disimpan', async () => {
+    const acc = mockAdminUser({ id: 'target-uuid-001', email: 'old@x.com' });
+    User.findOne
+      .mockResolvedValueOnce(acc)
+      .mockResolvedValueOnce(mockAdminUser({ id: 'other-uuid', email: 'Taken@X.com' }));
+    const res = await request(app).put('/admins/target-uuid-001').set(auth()).send({ email: 'taken@x.com' });
+    expect(res.status).toBe(409);
+    expect(acc.save).not.toHaveBeenCalled();
+    expect(acc.email).toBe('old@x.com');
+  });
+
+  test('PUT: email lama berhuruf besar dikirim ulang → dimigrasikan ke huruf kecil, bukan duplikat dirinya', async () => {
+    const acc = mockAdminUser({ id: 'target-uuid-001', email: 'Budi@X.com' });
+    User.findOne.mockResolvedValueOnce(acc).mockResolvedValueOnce(null);
+    const res = await request(app).put('/admins/target-uuid-001').set(auth()).send({ email: 'Budi@X.com' });
+    expect(res.status).toBe(200);
+    expect(acc.email).toBe('budi@x.com');
+  });
+
+  test('PUT: email tak valid → 422, tidak disimpan', async () => {
+    const acc = mockAdminUser({ id: 'target-uuid-001', email: 'old@x.com' });
+    User.findOne.mockResolvedValueOnce(acc);
+    const res = await request(app).put('/admins/target-uuid-001').set(auth()).send({ email: 'bukan-email' });
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual({ error: 'Email tidak valid' });
+    expect(acc.save).not.toHaveBeenCalled();
+  });
+});

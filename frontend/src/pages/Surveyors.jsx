@@ -12,9 +12,30 @@ import TypedDeleteConfirm from '../components/TypedDeleteConfirm';
 import IconButton from '../components/IconButton';
 import PasswordInput from '../components/PasswordInput';
 import BulkActionBar from '../components/BulkActionBar';
+import AssignTpdModal from '../components/AssignTpdModal';
+import AssignmentEditModal from '../components/AssignmentEditModal';
+import SurveyStatusNotice from '../components/SurveyStatusNotice';
+import { describeAssignResult } from '../components/BulkAssignModal';
 import { useToast } from '../components/Toast';
 import useModalA11y from '../hooks/useModalA11y';
 import api from '../services/api';
+import { filenameFromDisposition, saveBlob, slugify } from '../utils/spreadsheet';
+import {
+  collectAssignedNumbers,
+  detectPadWidth,
+  findClashes,
+  findDuplicates,
+  formatNumberRanges,
+  leadingZeroWidth,
+  numberKey,
+  padNewNumbers,
+  sameNumberSet,
+} from '../utils/questionnaireNumbers';
+
+// "Terisi" per survei = hitungan gerbang kuota (status ≠ PENDING, tidak
+// dikecualikan) — sama dengan kolom "terisi" file ekspor. Server lama tanpa
+// `filled` → response_count.
+const filledOf = (entry) => Number(entry?.filled ?? entry?.response_count) || 0;
 
 // Ringkas label perangkat terikat (dari User-Agent) jadi teks pendek + deteksi
 // KOMPUTER/WEB vs HP. Insiden lapangan: akun terikat ke browser web (karena web
@@ -79,29 +100,54 @@ function validatePassword(password) {
  *   initial: object | null,
  *   onClose: () => void,
  *   onSaved: () => void,
+ *   defaultSurveyId?: string,
  * }} props
+ *
+ * Mode edit: kuota & nomor kuesioner survei terpilih DIISI dari data yang ada
+ * (dulu kosong → menyimpan kuota saja menghapus nomor TPD). Nomor hanya
+ * dikirim ke server bila benar-benar diubah.
  */
-function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
+function TPDFormModal({ mode, initial, onClose, onSaved, surveys, defaultSurveyId = '' }) {
+  const isEdit = mode === 'edit';
+  // Penugasan TPD ini di survei tertentu (dari GET /surveyors → quotas[]).
+  const quotaEntryFor = (sid) => (isEdit && sid && Array.isArray(initial?.quotas)
+    ? initial.quotas.find((q) => q.survey_id === sid) || null
+    : null);
+  const initialEntry = quotaEntryFor(defaultSurveyId);
+  // assigned_numbers: array|null bila server mengirimnya; undefined = belum
+  // diketahui → diisi dari /assigned-numbers saat dimuat.
+  const knownNumbers = (entry) => (entry && entry.assigned_numbers !== undefined
+    ? (entry.assigned_numbers || []).map((n) => String(n).trim())
+    : null);
+
   const [name, setName] = useState(initial?.name || '');
   const [email, setEmail] = useState(initial?.email || '');
   const [password, setPassword] = useState('');
-  const [surveyId, setSurveyId] = useState('');
-  const [quota, setQuota] = useState('');
+  const [surveyId, setSurveyId] = useState(defaultSurveyId || '');
+  const [quota, setQuota] = useState(initialEntry?.quota != null ? String(initialEntry.quota) : '');
   // Fitur #1: nomor kuesioner yang ditugaskan ke surveyor
-  const [assignedNumbersText, setAssignedNumbersText] = useState('');
+  const [assignedNumbersText, setAssignedNumbersText] = useState(
+    () => (knownNumbers(initialEntry) || []).join('\n')
+  );
+  // Nomor tersimpan sebagai pembanding (null = belum diketahui) + apakah
+  // admin menyentuh daftar nomor. Tanpa sentuhan → assigned_numbers tak dikirim.
+  const [numbersBaseline, setNumbersBaseline] = useState(() => (initialEntry ? knownNumbers(initialEntry) : []));
+  const [numbersTouched, setNumbersTouched] = useState(false);
+  const baselineRef = useRef(numbersBaseline);
+  baselineRef.current = numbersBaseline;
   // Generator rentang nomor kuesioner (agar tak perlu ketik satu per satu)
   const [rangeFrom, setRangeFrom] = useState('');
   const [rangeTo, setRangeTo] = useState('');
   const [rangePrefix, setRangePrefix] = useState('');
   const [rangePad, setRangePad] = useState('3');
+  // Digit generator mengikuti lebar nomor di survei, kecuali sudah diubah admin.
+  const rangePadTouchedRef = useRef(false);
   const [rangeError, setRangeError] = useState('');
   // Nomor yang sudah ditugaskan di survei terpilih (lanjut-terakhir & deteksi bentrok)
   const [surveyAssignments, setSurveyAssignments] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
-
-  const isEdit = mode === 'edit';
 
   const dialogRef = useRef(null);
   useModalA11y(true, onClose, dialogRef);
@@ -111,10 +157,41 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
     if (!surveyId) { setSurveyAssignments([]); return undefined; }
     let cancelled = false;
     api.get(`/surveyors/assigned-numbers/${surveyId}`)
-      .then((res) => { if (!cancelled) setSurveyAssignments(res.data?.assignments || []); })
-      .catch(() => { if (!cancelled) setSurveyAssignments([]); });
+      .then((res) => {
+        if (cancelled) return;
+        const list = res.data?.assignments || [];
+        setSurveyAssignments(list);
+        if (!rangePadTouchedRef.current) setRangePad(String(detectPadWidth(collectAssignedNumbers(list), 3)));
+        // Server lama tak mengirim assigned_numbers di daftar TPD → isi dari sini.
+        if (isEdit && initial?.id && baselineRef.current === null) {
+          const mine = list.find((a) => String(a.surveyor_id) === String(initial.id));
+          const nums = (mine?.assigned_numbers || []).map((n) => String(n).trim());
+          setNumbersBaseline(nums);
+          setAssignedNumbersText((txt) => (txt.trim() === '' ? nums.join('\n') : txt));
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSurveyAssignments([]);
+        if (baselineRef.current === null) setNumbersBaseline([]);
+      });
     return () => { cancelled = true; };
-  }, [surveyId]);
+  }, [surveyId, isEdit, initial?.id]);
+
+  // Ganti survei di dropdown → isi kuota & nomor dari penugasan yang ada.
+  function handleSurveyChange(sid) {
+    const entry = quotaEntryFor(sid);
+    setSurveyId(sid);
+    setQuota(entry?.quota != null ? String(entry.quota) : '');
+    const known = entry ? knownNumbers(entry) : [];
+    setNumbersBaseline(known);
+    setAssignedNumbersText((known || []).join('\n'));
+    setNumbersTouched(false);
+  }
+  function setNumbersText(text) {
+    setAssignedNumbersText(text);
+    setNumbersTouched(true);
+  }
 
   // Himpunan nomor yang dipakai TPD LAIN (kecuali TPD yang sedang diedit).
   function otherAssignedSet() {
@@ -125,11 +202,24 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
     }
     return others;
   }
-  // Nomor pada daftar saat ini yang bentrok dengan TPD lain.
+  // Nomor pada daftar saat ini yang bentrok dengan TPD lain — dibanding
+  // sebagai angka ("1" bentrok dengan "001"), sama dengan server.
   function conflictNumbers() {
     const mine = parseAssignedNumbers(assignedNumbersText) || [];
-    const others = otherAssignedSet();
-    return [...new Set(mine.filter((n) => others.has(n)))];
+    return findClashes(mine, otherAssignedSet());
+  }
+  // Lebar nol di depan untuk nomor yang diketik: hanya bila survei ini sudah
+  // memakai nomor bernol di depan (nomor semua TPD + nomor TPD ini).
+  const numbersWidth = leadingZeroWidth(
+    [...collectAssignedNumbers(surveyAssignments), ...(numbersBaseline || [])]
+  );
+  // Daftar yang akan disimpan: nomor tersimpan apa adanya; nomor angka BARU
+  // yang lebih pendek diberi nol ("5" → "005" bila survei memakai 3 digit).
+  function typedNumbers() {
+    const raw = parseAssignedNumbers(assignedNumbersText) || [];
+    const res = padNewNumbers(raw, { keep: numbersBaseline || [], width: numbersWidth });
+    const i = res.numbers.findIndex((n, idx) => n !== raw[idx]);
+    return { ...res, example: i >= 0 ? { from: raw[i], to: res.numbers[i] } : null };
   }
   // Angka tertinggi (suffix digit) di seluruh penugasan survei ini.
   function maxAssignedNumeric() {
@@ -148,13 +238,15 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
     const q = parseInt(quota, 10);
     setRangeFrom(String(mx + 1));
     if (Number.isInteger(q) && q > 0) setRangeTo(String(mx + q));
+    // Lebar nol di depan mengikuti nomor yang sudah ada di survei (mis. 001).
+    setRangePad(String(detectPadWidth(collectAssignedNumbers(surveyAssignments), 3)));
     setRangeError('');
   }
   // Buang nomor yang bentrok dari daftar.
   function handleRemoveConflicts() {
     const conf = new Set(conflictNumbers());
     const kept = (parseAssignedNumbers(assignedNumbersText) || []).filter((n) => !conf.has(n));
-    setAssignedNumbersText(kept.join('\n'));
+    setNumbersText(kept.join('\n'));
   }
 
   // Parse assigned numbers dari textarea (satu per baris atau koma-separated)
@@ -176,6 +268,11 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
       setRangeError('Isi angka "Dari" dan "Sampai".');
       return;
     }
+    // Di atas 15 digit angka JS tak tepat lagi (i + 1 bisa sama dengan i).
+    if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || b > 999999999999999) {
+      setRangeError('Nomor terlalu besar (maks. 15 digit).');
+      return;
+    }
     if (a > b) {
       setRangeError('"Dari" harus lebih kecil atau sama dengan "Sampai".');
       return;
@@ -193,12 +290,13 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
       generated.push(`${prefix}${num}`);
     }
     const existing = parseAssignedNumbers(assignedNumbersText) || [];
-    const seen = new Set(existing);
+    const seen = new Set(existing.map(numberKey));
     const merged = [...existing];
     for (const n of generated) {
-      if (!seen.has(n)) { seen.add(n); merged.push(n); }
+      const key = numberKey(n);
+      if (!seen.has(key)) { seen.add(key); merged.push(n); }
     }
-    setAssignedNumbersText(merged.join('\n'));
+    setNumbersText(merged.join('\n'));
   }
 
   function validate() {
@@ -231,9 +329,10 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
       if (assignedNumbersText.trim()) {
         const nums = parseAssignedNumbers(assignedNumbersText);
         if (nums) {
-          const unique = new Set(nums);
-          if (unique.size !== nums.length) {
-            errors.assignedNumbers = 'Nomor kuesioner tidak boleh duplikat';
+          // "001" dan "1" dihitung nomor yang sama.
+          const dup = findDuplicates(nums);
+          if (dup.length > 0) {
+            errors.assignedNumbers = `Nomor kuesioner tidak boleh duplikat: ${dup.slice(0, 10).join(', ')}${dup.length > 10 ? '…' : ''}`;
           }
         }
         if (!errors.assignedNumbers) {
@@ -273,19 +372,26 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
         await api.put(`/surveyors/${initial.id}`, payload);
         surveyorId = initial.id;
         if (surveyId && quota) {
-          const assignedNums = parseAssignedNumbers(assignedNumbersText);
-          await api.post(`/surveyors/${initial.id}/quota`, {
-            survey_id: surveyId,
-            quota: Number(quota),
-            assigned_numbers: assignedNums,
-          });
+          const entry = quotaEntryFor(surveyId);
+          const nums = typedNumbers().numbers;
+          // Kirim nomor HANYA bila diubah: menyimpan kuota saja tidak boleh
+          // menghapus nomor kuesioner yang sudah ditugaskan.
+          const numbersChanged = numbersTouched && !sameNumberSet(nums, numbersBaseline || []);
+          const quotaChanged = !entry || Number(quota) !== Number(entry.quota);
+          if (quotaChanged || numbersChanged) {
+            await api.post(`/surveyors/${initial.id}/quota`, {
+              survey_id: surveyId,
+              quota: Number(quota),
+              ...(numbersChanged ? { assigned_numbers: nums.length ? nums : null } : {}),
+            });
+          }
         }
       } else {
         const res = await api.post('/surveyors', payload);
         surveyorId = res.data.id;
         // Jika ada nomor kuesioner yang ditugaskan, update quota record
         if (surveyId && assignedNumbersText.trim()) {
-          const assignedNums = parseAssignedNumbers(assignedNumbersText);
+          const assignedNums = typedNumbers().numbers;
           await api.post(`/surveyors/${surveyorId}/quota`, {
             survey_id: surveyId,
             quota: Number(quota),
@@ -306,6 +412,9 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
     }
   }
 
+  // Ringkasan daftar nomor (jumlah + contoh nomor yang diberi nol).
+  const typed = assignedNumbersText.trim() ? typedNumbers() : null;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 overflow-y-auto py-6"
@@ -324,7 +433,7 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
           id="tpd-modal-title"
           className="text-lg font-semibold text-gray-800 mb-5"
         >
-          {isEdit ? 'Edit TPD' : 'Tambah TPD Baru'}
+          {isEdit ? 'Edit akun TPD' : 'Buat akun TPD'}
         </h2>
 
         {formError && (
@@ -399,17 +508,21 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
             <select
               id="tpd-survey"
               value={surveyId}
-              onChange={(e) => { setSurveyId(e.target.value); setAssignedNumbersText(''); }}
+              onChange={(e) => handleSurveyChange(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white"
             >
               <option value="">— Pilih survei —</option>
               {(surveys || []).map((s) => (
-                <option key={s.id} value={s.id}>{s.title}</option>
+                <option key={s.id} value={s.id}>
+                  {s.title}{quotaEntryFor(s.id) ? ' — sudah ditugaskan' : ''}
+                </option>
               ))}
             </select>
-            {isEdit && (
-              <p className="mt-1 text-xs text-gray-500">Pilih survei untuk menambah/memperbarui kuota TPD ini</p>
-            )}
+            {isEdit ? (
+              <p className="mt-1 text-xs text-gray-500">Kuota & nomor kuesioner terisi dari penugasan yang ada; nomor hanya berubah bila Anda mengubahnya.</p>
+            ) : surveyId ? (
+              <p className="mt-1 text-xs text-gray-500">Akun baru langsung ditugaskan ke survei ini. Pilih “— Pilih survei —” bila belum ingin menugaskan.</p>
+            ) : null}
           </div>
 
           {surveyId && (
@@ -466,12 +579,12 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
                     <div>
                       <label htmlFor="range-pad" className="block text-2xs text-gray-500 mb-0.5" title="Jumlah digit dengan nol di depan; 0/kosong = tanpa nol">Digit</label>
                       <input id="range-pad" type="number" inputMode="numeric" min={0} value={rangePad}
-                        onChange={(e) => setRangePad(e.target.value)} placeholder="3"
+                        onChange={(e) => { rangePadTouchedRef.current = true; setRangePad(e.target.value); }} placeholder="3"
                         className="w-16 border border-gray-300 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
                     </div>
                     <button type="button" onClick={handleGenerateRange}
-                      className="px-3 py-1.5 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-300">
-                      Tambahkan
+                      className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-300">
+                      Buat daftar nomor
                     </button>
                     {maxAssignedNumeric() > 0 && (
                       <button type="button" onClick={handleContinueFromLast}
@@ -481,7 +594,7 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
                       </button>
                     )}
                     {assignedNumbersText.trim() && (
-                      <button type="button" onClick={() => setAssignedNumbersText('')}
+                      <button type="button" onClick={() => setNumbersText('')}
                         className="px-2 py-1.5 text-xs text-gray-500 hover:text-gray-700 focus:outline-none focus:underline">
                         Kosongkan
                       </button>
@@ -499,7 +612,7 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
                 <textarea
                   id="tpd-assigned-numbers"
                   value={assignedNumbersText}
-                  onChange={(e) => setAssignedNumbersText(e.target.value)}
+                  onChange={(e) => setNumbersText(e.target.value)}
                   rows={4}
                   placeholder={'Masukkan nomor kuesioner, satu per baris atau pisahkan dengan koma:\n001\n002\n003\natau: 001, 002, 003'}
                   className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 font-mono resize-none ${fieldErrors.assignedNumbers ? 'border-red-400' : 'border-gray-300'}`}
@@ -509,9 +622,15 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
                   TPD akan melihat daftar nomor ini sebagai tugas yang harus diisi.
                   Kosongkan jika tidak ingin menentukan nomor spesifik.
                 </p>
-                {assignedNumbersText.trim() && (
-                  <p className="mt-1 text-xs text-primary-600">
-                    {parseAssignedNumbers(assignedNumbersText)?.length || 0} nomor kuesioner akan ditugaskan
+                {typed && (
+                  <p className="mt-1 text-xs text-primary-600" data-testid="tpd-numbers-summary">
+                    {typed.numbers.length} nomor kuesioner akan ditugaskan
+                    {typed.example && (
+                      <span className="block text-gray-500">
+                        {typed.padded} nomor angka disimpan {numbersWidth} digit mengikuti survei ini
+                        (mis. {typed.example.from} → {typed.example.to}).
+                      </span>
+                    )}
                   </p>
                 )}
                 {conflictNumbers().length > 0 && (
@@ -546,11 +665,133 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
               disabled={submitting}
               className="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400"
             >
-              {submitting ? 'Menyimpan…' : isEdit ? 'Simpan Perubahan' : 'Buat TPD'}
+              {submitting ? 'Menyimpan…' : isEdit ? 'Simpan perubahan' : 'Buat akun'}
             </button>
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+// ─── Tombol & potongan UI halaman ───────────────────────────────────────────
+// Satu tombol utama (primary) per layar; sisanya outline.
+const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400';
+const BTN_SECONDARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300';
+const BTN_BULK = 'px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300';
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+/** Keadaan kosong di kartu tabel: judul, penjelasan, lalu aksi (opsional). */
+function EmptyState({ title, body, children }) {
+  return (
+    <div className="flex flex-col items-center justify-center text-center gap-2 px-6 py-12">
+      <p className="text-sm font-semibold text-gray-800">{title}</p>
+      {body && <p className="text-sm text-gray-500 max-w-md">{body}</p>}
+      {children && <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">{children}</div>}
+    </div>
+  );
+}
+
+/**
+ * Menu "Akun TPD" (outline) di tampilan per survei: aksi akun (buat/upload)
+ * bukan aksi utama layar itu — tombol utamanya "+ Tugaskan TPD".
+ * Di HP tombolnya di kiri baris yang terlipat → menu rata KIRI (rata kanan
+ * mendorongnya keluar layar 375 px); mulai sm rata kanan seperti biasa.
+ */
+// Lebar menu & jarak aman dari tepi layar (px).
+const MENU_WIDTH = 256;
+const MENU_GUTTER = 16;
+
+/**
+ * Posisi menu relatif terhadap tombol pemicunya: rata kiri dengan tombol bila
+ * muat, selain itu digeser seperlunya agar tetap di dalam layar. Tombol bisa di
+ * kiri (header terlipat di HP) atau di kanan (layar lebar) — satu rumus untuk
+ * semua lebar layar.
+ */
+export function accountMenuPlacement(triggerRect, viewportWidth) {
+  const width = Math.min(MENU_WIDTH, Math.max(0, viewportWidth - 2 * MENU_GUTTER));
+  const maxLeft = viewportWidth - MENU_GUTTER - width;
+  const left = Math.max(MENU_GUTTER, Math.min(triggerRect.left, maxLeft));
+  return { width, offset: Math.round(left - triggerRect.left) };
+}
+
+function AccountMenu({ onCreate, onUpload }) {
+  const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState({ width: MENU_WIDTH, offset: 0 });
+  const wrapRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  function toggle() {
+    if (!open && triggerRef.current) {
+      setPlacement(accountMenuPlacement(triggerRef.current.getBoundingClientRect(), window.innerWidth));
+    }
+    setOpen((o) => !o);
+  }
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    const raf = requestAnimationFrame(() => wrapRef.current?.querySelector('[role="menuitem"]')?.focus());
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  function onMenuKeyDown(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = [...(wrapRef.current?.querySelectorAll('[role="menuitem"]') || [])];
+    const i = items.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[next]?.focus();
+  }
+
+  const pick = (fn) => { setOpen(false); fn(); };
+  const itemCls = 'block w-full text-left px-3 py-2 text-sm text-gray-800 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none';
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+        className={BTN_SECONDARY}
+      >
+        Akun TPD
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Akun TPD"
+          onKeyDown={onMenuKeyDown}
+          style={{ left: placement.offset, width: placement.width }}
+          className="absolute z-40 mt-1 rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+        >
+          <button type="button" role="menuitem" onClick={() => pick(onCreate)} className={itemCls}>
+            Buat akun TPD
+          </button>
+          <button type="button" role="menuitem" onClick={() => pick(onUpload)} className={itemCls}>
+            Upload akun TPD (Excel/CSV)
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -560,9 +801,12 @@ function TPDFormModal({ mode, initial, onClose, onSaved, surveys }) {
  * TPD management page.
  *
  * Features:
- * - Table listing all TPD: Name, Email, Status badge, Response Count, Joined Date
- * - "Tambah TPD" button opens a create modal
- * - Edit button per row opens an edit modal
+ * - Landing per survei → tampilan per survei (Nama+email, Kuota, Terisi,
+ *   Nomor kuesioner, Akun) dengan "+ Tugaskan TPD", Upload/Unduh penugasan,
+ *   dan "Ubah penugasan" per baris; atau daftar semua TPD (Nama, Email,
+ *   Status, Jumlah Responden, Tanggal Bergabung)
+ * - "Buat akun TPD" opens a create modal (survei terbuka sudah terpilih)
+ * - Edit akun per row opens an edit modal (kuota & nomor terisi, tidak terhapus)
  * - Deactivate/Activate toggle button per row (with inline confirmation for deactivate)
  * - Delete button per row (admin only) with inline confirmation
  * - Expandable quota summary per TPD via "Lihat Kuota" button
@@ -621,14 +865,23 @@ function Surveyors() {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkConfirm, setBulkConfirm] = useState(null); // { type: 'deactivate'|'delete'|'unassign', ids: string[] }
-  const [assignPickerOpen, setAssignPickerOpen] = useState(false);
-  const [assignSurveyId, setAssignSurveyId] = useState('');
-  // Mode "Tambah TPD" dari tampilan per-survei: survei sudah tertentu, TPD-nya
-  // dipilih dari daftar centang di dalam modal (di tampilan itu tak ada baris
-  // TPD belum-tertugas yang bisa diseleksi).
-  const [assignPickMode, setAssignPickMode] = useState(false);
-  const [addPickIds, setAddPickIds] = useState(new Set());
-  const [addPickSearch, setAddPickSearch] = useState('');
+  // Modal tugaskan/ubah kuota: null | { mode: 'pick'|'selected'|'requota', tpds? }.
+  // 'pick' = dari tampilan per survei (pilih TPD dari daftar centang),
+  // 'selected' = baris terpilih di daftar semua TPD, 'requota' = ubah kuota
+  // baris terpilih di tampilan per survei. Lihat components/AssignTpdModal.
+  const [assignModal, setAssignModal] = useState(null);
+  // "Ubah penugasan" satu TPD di survei terbuka (kuota + nomor kuesioner).
+  const [assignmentTarget, setAssignmentTarget] = useState(null);
+  const [exportingAssignments, setExportingAssignments] = useState(false);
+  // Penutup modal STABIL: useModalA11y menjalankan ulang efeknya bila onClose
+  // berubah — fokus melompat ke elemen pertama & pemicu asal terlupa (fokus
+  // jatuh ke <body> saat ditutup). Induk render ulang setiap daftar dimuat ulang.
+  const closeTpdForm = useCallback(() => {
+    setModalMode(null);
+    setEditTarget(null);
+  }, []);
+  const closeAssignModal = useCallback(() => setAssignModal(null), []);
+  const closeAssignmentEdit = useCallback(() => setAssignmentTarget(null), []);
   // Kirim pesan (kotak pesan / ikon amplop app TPD) ke TPD terpilih.
   const [msgOpen, setMsgOpen] = useState(false);
   const [msgTitle, setMsgTitle] = useState('');
@@ -727,11 +980,6 @@ function Surveyors() {
         : cur));
     }
   }
-  const [assignQuota, setAssignQuota] = useState('');
-  // Bagi nomor kuesioner otomatis saat penugasan massal: tiap TPD mendapat blok
-  // berurutan sebesar kuota (TPD1: 001–010, TPD2: 011–020, …).
-  const [assignAutoNumbers, setAssignAutoNumbers] = useState(false);
-  const [assignStartNumber, setAssignStartNumber] = useState('1');
 
   const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
   const toggleSelect = useCallback((id) => {
@@ -876,25 +1124,7 @@ function Surveyors() {
   const bulkDelete = (ids) => runBulk(ids, (id) => api.delete(`/surveyors/${id}`), 'dihapus');
   const bulkUnassign = (ids) => runBulk(ids, (id) => api.delete(`/surveyors/${id}/quota/${filterSurveyId}`), 'dilepas dari survei');
 
-  // Blok nomor per TPD saat "bagi otomatis" aktif. Urutan TPD mengikuti tampilan
-  // agar pembagian mudah ditebak. { [tpdId]: ['001', ...] } atau null bila nonaktif.
-  function computeBulkNumberBlocks(ids, quotaNum) {
-    const start = Number(assignStartNumber);
-    if (!Number.isInteger(start) || start < 1) return { error: 'Nomor awal harus bilangan bulat ≥ 1.' };
-    const lastNum = start + ids.length * quotaNum - 1;
-    const width = Math.max(3, String(lastNum).length);
-    const pad = (n) => String(n).padStart(width, '0');
-    const byTpd = {};
-    let cursor = start;
-    for (const id of ids) {
-      const block = [];
-      for (let k = 0; k < quotaNum; k += 1) { block.push(pad(cursor)); cursor += 1; }
-      byTpd[id] = block;
-    }
-    return { byTpd };
-  }
-
-  // Kandidat utk mode "Tambah TPD": akun aktif yang BELUM tertugas di survei ini.
+  // Kandidat utk "+ Tugaskan TPD": akun aktif yang BELUM tertugas di survei ini.
   const addPickCandidates = useMemo(() => {
     if (!filterSurveyId) return [];
     return tpdList.filter((t) =>
@@ -924,51 +1154,39 @@ function Surveyors() {
   }
 
   function openAddTpdPicker() {
-    setAssignSurveyId(filterSurveyId);
-    setAssignPickMode(true);
-    setAddPickIds(new Set());
-    setAddPickSearch('');
-    setAssignPickerOpen(true);
+    setAssignModal({ mode: 'pick' });
   }
 
-  function submitBulkAssign() {
-    const quotaNum = Number(assignQuota);
-    if (!assignSurveyId) { toast.error('Pilih survei tujuan dulu.'); return; }
-    if (!Number.isInteger(quotaNum) || quotaNum < 1) { toast.error('Kuota harus bilangan bulat ≥ 1.'); return; }
-    let ids;
-    if (assignPickMode) {
-      // Urutan mengikuti daftar kandidat (stabil & mudah ditebak utk blok nomor).
-      ids = addPickCandidates.filter((t) => addPickIds.has(t.id)).map((t) => t.id);
-      if (ids.length === 0) { toast.error('Centang minimal satu TPD dulu.'); return; }
-    } else {
-      // Urutan TPD sesuai daftar yang tampil (fallback: urutan pilih).
-      const orderedIds = filteredSurveyors.filter((t) => selectedIds.has(t.id)).map((t) => t.id);
-      ids = orderedIds.length ? orderedIds : [...selectedIds];
-    }
+  // Seleksi bisa lintas halaman — urutkan sesuai daftar yang tampil.
+  function selectedTpdsInOrder() {
+    const ordered = filteredSurveyors.filter((t) => selectedIds.has(t.id));
+    return ordered.length ? ordered : tpdList.filter((t) => selectedIds.has(t.id));
+  }
 
-    let numbersByTpd = null;
-    if (assignAutoNumbers) {
-      const res = computeBulkNumberBlocks(ids, quotaNum);
-      if (res.error) { toast.error(res.error); return; }
-      numbersByTpd = res.byTpd;
+  // ── Unduh penugasan survei ini (xlsx) — bisa diedit & di-upload ulang ──────
+  async function handleExportAssignments() {
+    if (!filterSurveyId) return;
+    setExportingAssignments(true);
+    try {
+      const res = await api.get(`/surveyors/bulk-assign/${filterSurveyId}/export?format=xlsx`, {
+        responseType: 'blob',
+        timeout: 115000, // di bawah proxy_read_timeout nginx (120 s)
+      });
+      const name = filenameFromDisposition(res.headers?.['content-disposition'])
+        || `penugasan-${slugify(selectedSurvey?.title)}.xlsx`;
+      saveBlob(res.data, name);
+    } catch (err) {
+      let msg = 'Gagal mengunduh penugasan.';
+      const data = err.response?.data;
+      if (data && typeof data.text === 'function') {
+        try { msg = JSON.parse(await data.text()).error || msg; } catch { /* bukan JSON */ }
+      } else if (data?.error) {
+        msg = data.error;
+      }
+      toast.error(msg);
+    } finally {
+      setExportingAssignments(false);
     }
-
-    setAssignPickerOpen(false);
-    runBulk(
-      ids,
-      (id) => api.post(`/surveyors/${id}/quota`, {
-        survey_id: assignSurveyId,
-        quota: quotaNum,
-        ...(numbersByTpd ? { assigned_numbers: numbersByTpd[id] } : {}),
-      }),
-      'ditugaskan ke survei'
-    );
-    setAssignSurveyId('');
-    setAssignQuota('');
-    setAssignAutoNumbers(false);
-    setAssignStartNumber('1');
-    setAssignPickMode(false);
-    setAddPickIds(new Set());
   }
 
   // ── Lepas TPD dari survei terpilih (hapus penugasan, akun tetap ada) ─────────
@@ -1013,11 +1231,13 @@ function Surveyors() {
       const matchEmail = (tpd.email || '').toLowerCase().includes(q);
       if (!matchName && !matchEmail) return false;
     }
-    if (filterSurveyId && Array.isArray(tpd.quotas)) {
-      const hasSurvey = tpd.quotas.some((q) => q.survey_id === filterSurveyId);
+    if (filterSurveyId) {
+      const hasSurvey = Array.isArray(tpd.quotas) && tpd.quotas.some((q) => q.survey_id === filterSurveyId);
       if (!hasSurvey) return false;
     }
-    if (filterYear || filterMonth) {
+    // Tahun/bulan BERGABUNG (tanggal akun dibuat) hanya di daftar semua TPD;
+    // di tampilan per survei filter ini disembunyikan & diabaikan.
+    if (!projectView && (filterYear || filterMonth)) {
       const date = new Date(tpd.created_at);
       if (filterYear && date.getFullYear() !== parseInt(filterYear, 10)) return false;
       if (filterMonth && (date.getMonth() + 1) !== parseInt(filterMonth, 10)) return false;
@@ -1064,6 +1284,28 @@ function Surveyors() {
   }
   const selectedSurvey = surveys.find((s) => s.id === filterSurveyId) || null;
   const showLanding = projectView && !filterSurveyId;
+  // Tampilan per survei: survei terbuka dari landing (bukan filter daftar datar).
+  const inSurveyView = projectView && !!filterSurveyId;
+  const quotaEntryOf = (tpd) => (Array.isArray(tpd.quotas)
+    ? tpd.quotas.find((q) => q.survey_id === filterSurveyId) || null
+    : null);
+  const assignedInSurvey = inSurveyView ? tpdList.filter((t) => quotaEntryOf(t)) : [];
+  const surveyTotals = assignedInSurvey.reduce((acc, t) => {
+    const q = quotaEntryOf(t);
+    acc.quota += Number(q?.quota) || 0;
+    acc.filled += filledOf(q);
+    return acc;
+  }, { quota: 0, filled: 0 });
+  // Ringkas daftar nomor untuk sel tabel: "001–030" (lebih dari 2 rentang → "+N").
+  const numbersLabelOf = (entry) => {
+    const list = entry?.assigned_numbers;
+    if (!Array.isArray(list) || list.length === 0) return '';
+    return formatNumberRanges(list);
+  };
+  const shortNumbersLabel = (full) => {
+    const parts = full ? full.split(', ') : [];
+    return parts.length > 2 ? `${parts.slice(0, 2).join(', ')} +${parts.length - 2}` : full;
+  };
 
   // Jumlah responden yang ditampilkan: saat drill-in ke satu survei, pakai angka
   // PER SURVEI itu (dari quota.response_count); selain itu pakai total global.
@@ -1084,64 +1326,140 @@ function Surveyors() {
     .map((t) => ({ ...t, items: visibleSurveys.filter((s) => (s.type || 'lainnya') === t.value) }))
     .filter((g) => g.items.length > 0);
 
+  // Dari tampilan per survei, akun baru langsung ditugaskan ke survei itu
+  // (kalau tidak, akun "menghilang" dari daftar survei yang sedang dibuka).
+  function openCreateAccount() {
+    setEditTarget(null);
+    setModalMode('create');
+  }
+
+  // Di tampilan per survei, survei terbuka BUKAN filter — "Reset" tak boleh
+  // menutupnya (dulu melempar admin kembali ke daftar survei).
+  const hasActiveFilter = inSurveyView
+    ? !!filterName
+    : !!(filterName || filterSurveyId || filterYear || filterMonth);
+  function resetFilters() {
+    setFilterName('');
+    if (!projectView) {
+      setFilterSurveyId('');
+      setFilterYear('');
+      setFilterMonth('');
+    }
+  }
+
+  // Badge kunci perangkat di sebelah nama TPD.
+  function deviceBadge(tpd) {
+    if (!tpd.device_bound) return null;
+    const d = describeBoundDevice(tpd.device_label);
+    return (
+      <span
+        className={`ml-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs font-medium align-middle border whitespace-nowrap ${
+          d.isDesktop
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-white text-gray-600 border-gray-300'
+        }`}
+        title={`Terkunci ke perangkat${tpd.device_label ? `: ${tpd.device_label}` : ''}${tpd.device_bound_at ? ` (sejak ${new Date(tpd.device_bound_at).toLocaleDateString('id-ID')})` : ''}${d.isDesktop ? ' — ini KOMPUTER/WEB, bukan HP lapangan. Reset lalu kunci dari HP TPD.' : ''}`}
+      >
+        <Icon name="lock" className="w-3 h-3" />
+        {d.short}
+      </span>
+    );
+  }
+
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <Layout>
       <div className="space-y-5">
-        {/* Page header */}
+        {/* Page header — SATU tombol utama per layar:
+            landing & daftar semua TPD → "Buat akun TPD";
+            tampilan per survei → "+ Tugaskan TPD" (aksi akun masuk menu "Akun TPD"). */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-gray-800">Manajemen TPD</h1>
           <div className="flex flex-wrap items-center gap-2">
-            <ViewToggle viewMode={viewMode} onViewChange={handleViewChange} />
-            <button
-              onClick={() => setBulkAssignOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-300"
-            >
-              Upload Penugasan
-            </button>
-            <button
-              onClick={() => setBulkUploadOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-300"
-            >
-              Upload TPD
-            </button>
-            <button
-              onClick={() => {
-                setEditTarget(null);
-                setModalMode('create');
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400"
-            >
-              <span aria-hidden="true">+</span> Tambah TPD
-            </button>
+            {!showLanding && <ViewToggle viewMode={viewMode} onViewChange={handleViewChange} />}
+            {inSurveyView ? (
+              <AccountMenu
+                onCreate={openCreateAccount}
+                onUpload={() => setBulkUploadOpen(true)}
+              />
+            ) : (
+              <>
+                {!projectView && (
+                  <button
+                    type="button"
+                    onClick={() => setBulkAssignOpen(true)}
+                    className={BTN_SECONDARY}
+                  >
+                    Upload penugasan
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setBulkUploadOpen(true)}
+                  className={BTN_SECONDARY}
+                >
+                  Upload akun TPD
+                </button>
+                <button
+                  type="button"
+                  onClick={openCreateAccount}
+                  className={BTN_PRIMARY}
+                >
+                  <span aria-hidden="true">+</span> Buat akun TPD
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {/* Sub-header: breadcrumb (mode per survei) / kembali ke pengelompokan */}
-        {projectView && filterSurveyId && selectedSurvey && (
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => { setFilterSurveyId(''); setFilterName(''); }}
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-800"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              Semua Survei
-            </button>
-            <span className="text-gray-300" aria-hidden="true">/</span>
-            <span className="text-sm font-semibold text-gray-800">{selectedSurvey.title}</span>
-            <SurveyStatusBadge status={selectedSurvey.status} />
-            {/* "Tugaskan", BUKAN "Tambah TPD" — label itu sudah dipakai tombol
-                buat-akun-baru di header; dua tombol seragam beda aksi = jebakan. */}
-            <button
-              onClick={openAddTpdPicker}
-              className="ml-auto inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400"
-            >
-              <span aria-hidden="true">+</span> Tugaskan TPD
-            </button>
+        {inSurveyView && selectedSurvey && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => { setFilterSurveyId(''); setFilterName(''); }}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-800"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Semua Survei
+              </button>
+              <span className="text-gray-300" aria-hidden="true">/</span>
+              <span className="text-sm font-semibold text-gray-800">{selectedSurvey.title}</span>
+              <SurveyStatusBadge status={selectedSurvey.status} />
+              <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleExportAssignments}
+                  disabled={exportingAssignments}
+                  className={BTN_SECONDARY}
+                >
+                  {exportingAssignments ? 'Mengunduh…' : 'Unduh penugasan'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkAssignOpen(true)}
+                  className={BTN_SECONDARY}
+                >
+                  Upload penugasan
+                </button>
+                {/* "Tugaskan" (menautkan akun yang ada ke survei ini) — BUKAN
+                    "Buat akun": dua tombol seragam beda aksi = jebakan. */}
+                <button
+                  type="button"
+                  onClick={openAddTpdPicker}
+                  className={`${BTN_PRIMARY} order-first sm:order-none`}
+                >
+                  <span aria-hidden="true">+</span> Tugaskan TPD
+                </button>
+              </div>
+            </div>
+            <SurveyStatusNotice status={selectedSurvey.status} />
           </div>
         )}
+
         {!projectView && (
           <div>
             <button
@@ -1181,7 +1499,7 @@ function Surveyors() {
                   value={surveySearch}
                   onChange={(e) => setSurveySearch(e.target.value)}
                   placeholder="Cari survei…"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 w-52"
+                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 w-full sm:w-52"
                   aria-label="Cari survei"
                 />
                 <button
@@ -1254,7 +1572,7 @@ function Surveyors() {
             value={filterName}
             onChange={(e) => setFilterName(e.target.value)}
             placeholder="Cari nama / email TPD…"
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 w-56"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 w-full sm:w-56"
             aria-label="Cari nama atau email TPD"
           />
           {!projectView && (
@@ -1270,47 +1588,54 @@ function Surveyors() {
               ))}
             </select>
           )}
-          <select
-            value={filterYear}
-            onChange={(e) => setFilterYear(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-            aria-label="Filter tahun bergabung"
-          >
-            <option value="">Semua Tahun</option>
-            {availableYears.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-          <select
-            value={filterMonth}
-            onChange={(e) => setFilterMonth(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-            aria-label="Filter bulan bergabung"
-          >
-            <option value="">Semua Bulan</option>
-            <option value="1">Januari</option>
-            <option value="2">Februari</option>
-            <option value="3">Maret</option>
-            <option value="4">April</option>
-            <option value="5">Mei</option>
-            <option value="6">Juni</option>
-            <option value="7">Juli</option>
-            <option value="8">Agustus</option>
-            <option value="9">September</option>
-            <option value="10">Oktober</option>
-            <option value="11">November</option>
-            <option value="12">Desember</option>
-          </select>
-          {(filterName || filterSurveyId || filterYear || filterMonth) && (
+          {/* Tahun/bulan = tanggal AKUN dibuat, bukan waktu lapangan — hanya
+              di daftar semua TPD, dengan label yang menyebutnya. */}
+          {!projectView && (
+            <select
+              value={filterYear}
+              onChange={(e) => setFilterYear(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              aria-label="Filter tahun bergabung"
+            >
+              <option value="">Semua tahun bergabung</option>
+              {availableYears.map((y) => (
+                <option key={y} value={y}>Bergabung {y}</option>
+              ))}
+            </select>
+          )}
+          {!projectView && (
+            <select
+              value={filterMonth}
+              onChange={(e) => setFilterMonth(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              aria-label="Filter bulan bergabung"
+            >
+              <option value="">Semua bulan bergabung</option>
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i + 1}>{m}</option>
+              ))}
+            </select>
+          )}
+          {hasActiveFilter && (
             <button
-              onClick={() => { setFilterName(''); setFilterSurveyId(''); setFilterYear(''); setFilterMonth(''); }}
+              type="button"
+              onClick={resetFilters}
               className="px-3 py-2 text-sm text-gray-600 hover:text-gray-800 underline"
             >
-              Reset Filter
+              {inSurveyView ? 'Hapus pencarian' : 'Reset Filter'}
             </button>
           )}
-          <span className="text-xs text-gray-500 ml-auto">
-            {filteredSurveyors.length} dari {tpdList.length} TPD
+          <span className="text-xs text-gray-500 sm:ml-auto tabular-nums" aria-live="polite">
+            {inSurveyView ? (
+              <>
+                {filterName
+                  ? `${filteredSurveyors.length} dari ${assignedInSurvey.length} TPD ditugaskan`
+                  : `${assignedInSurvey.length} TPD ditugaskan`}
+                {assignedInSurvey.length > 0 && ` · total kuota ${surveyTotals.quota.toLocaleString('id-ID')} · terisi ${surveyTotals.filled.toLocaleString('id-ID')}`}
+              </>
+            ) : (
+              `${filteredSurveyors.length} dari ${tpdList.length} TPD`
+            )}
           </span>
         </div>
 
@@ -1338,38 +1663,94 @@ function Surveyors() {
               </button>
             </div>
           ) : tpdList.length === 0 ? (
-            <div className="flex items-center justify-center h-48 text-gray-500 text-sm">
-              Belum ada data TPD.
-            </div>
+            <EmptyState
+              title="Belum ada akun TPD."
+              body={inSurveyView ? 'Buat akun dulu, lalu tugaskan ke survei ini.' : 'Buat akun satu per satu atau upload dari Excel/CSV.'}
+            >
+              {inSurveyView && (
+                <>
+                  <button type="button" onClick={openCreateAccount} className={BTN_SECONDARY}>
+                    Buat akun TPD
+                  </button>
+                  <button type="button" onClick={() => setBulkUploadOpen(true)} className={BTN_SECONDARY}>
+                    Upload akun TPD
+                  </button>
+                </>
+              )}
+            </EmptyState>
+          ) : inSurveyView && assignedInSurvey.length === 0 ? (
+            <EmptyState
+              title="Belum ada TPD di survei ini"
+              body="Tugaskan TPD agar mereka bisa mulai mengisi kuesioner survei ini."
+            >
+              <button type="button" onClick={openAddTpdPicker} className={BTN_SECONDARY}>
+                <span aria-hidden="true">+</span> Tugaskan TPD
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkAssignOpen(true)}
+                className="px-3 py-2 text-sm font-medium text-primary-600 hover:text-primary-800 underline"
+              >
+                Upload penugasan (Excel/CSV)
+              </button>
+            </EmptyState>
           ) : filteredSurveyors.length === 0 ? (
-            <div className="flex items-center justify-center h-48 text-gray-500 text-sm">
-              Tidak ada TPD yang sesuai filter.
-            </div>
+            filterName && (inSurveyView || (!filterSurveyId && !filterYear && !filterMonth)) ? (
+              <EmptyState title={`Tidak ada TPD yang cocok dengan “${filterName}”.`}>
+                <button
+                  type="button"
+                  onClick={() => setFilterName('')}
+                  className="px-3 py-2 text-sm font-medium text-primary-600 hover:text-primary-800 underline"
+                >
+                  Hapus pencarian
+                </button>
+              </EmptyState>
+            ) : (
+              <EmptyState title="Tidak ada TPD yang sesuai filter.">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-3 py-2 text-sm font-medium text-primary-600 hover:text-primary-800 underline"
+                >
+                  Reset Filter
+                </button>
+              </EmptyState>
+            )
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-              {paginatedSurveyors.map((tpd) => (
-                <SurveyorCard
-                  key={tpd.id}
-                  surveyor={tpd}
-                  responseCount={responseCountFor(tpd)}
-                  currentUser={currentUser}
-                  onEdit={(s) => { setEditTarget(s); setModalMode('edit'); }}
-                  onActivate={handleActivate}
-                  onDeactivate={handleDeactivate}
-                  onDelete={handleDeleteSurveyor}
-                  confirmDeactivateId={null}
-                  onConfirmDeactivate={() => setDeactivateTarget(tpd)}
-                  onCancelDeactivate={() => setDeactivateTarget(null)}
-                  confirmDeleteId={null}
-                  onConfirmDelete={() => setDeleteTarget(tpd)}
-                  onCancelDelete={() => setDeleteTarget(null)}
-                  surveyContext={!!filterSurveyId}
-                  onUnassign={() => setUnassignTarget(tpd)}
-                  expandedQuotaId={expandedQuotaId}
-                  onToggleQuota={toggleQuotaPanel}
-                  formatDate={formatDate}
-                />
-              ))}
+              {paginatedSurveyors.map((tpd) => {
+                const entry = inSurveyView ? quotaEntryOf(tpd) : null;
+                return (
+                  <SurveyorCard
+                    key={tpd.id}
+                    surveyor={tpd}
+                    responseCount={responseCountFor(tpd)}
+                    currentUser={currentUser}
+                    onEdit={(s) => { setEditTarget(s); setModalMode('edit'); }}
+                    onActivate={handleActivate}
+                    onDeactivate={handleDeactivate}
+                    onDelete={handleDeleteSurveyor}
+                    confirmDeactivateId={null}
+                    onConfirmDeactivate={() => setDeactivateTarget(tpd)}
+                    onCancelDeactivate={() => setDeactivateTarget(null)}
+                    confirmDeleteId={null}
+                    onConfirmDelete={() => setDeleteTarget(tpd)}
+                    onCancelDelete={() => setDeleteTarget(null)}
+                    surveyContext={!!filterSurveyId}
+                    onUnassign={() => setUnassignTarget(tpd)}
+                    expandedQuotaId={expandedQuotaId}
+                    onToggleQuota={toggleQuotaPanel}
+                    formatDate={formatDate}
+                    assignment={entry ? {
+                      quota: entry.quota,
+                      filled: filledOf(entry),
+                      numbersLabel: numbersLabelOf(entry),
+                    } : null}
+                    onEditAssignment={inSurveyView ? (s) => setAssignmentTarget(s) : undefined}
+                    quotaSurveyId={inSurveyView ? filterSurveyId : undefined}
+                  />
+                );
+              })}
             </div>
           ) : (
             <div>
@@ -1378,7 +1759,7 @@ function Surveyors() {
                   type="button"
                   disabled={bulkBusy}
                   onClick={() => bulkActivate([...selectedIds])}
-                  className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className={BTN_BULK}
                 >
                   Aktifkan
                 </button>
@@ -1386,23 +1767,25 @@ function Surveyors() {
                   type="button"
                   disabled={bulkBusy}
                   onClick={() => setBulkConfirm({ type: 'deactivate', ids: [...selectedIds] })}
-                  className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className={BTN_BULK}
                 >
                   Nonaktifkan
                 </button>
+                {/* Per survei: baris terpilih SUDAH tertugas → yang relevan
+                    mengubah kuotanya. Daftar semua TPD: tugaskan ke survei. */}
                 <button
                   type="button"
                   disabled={bulkBusy}
-                  onClick={() => setAssignPickerOpen(true)}
-                  className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  onClick={() => setAssignModal({ mode: inSurveyView ? 'requota' : 'selected', tpds: selectedTpdsInOrder() })}
+                  className={BTN_BULK}
                 >
-                  Tugaskan ke Survei
+                  {inSurveyView ? 'Ubah kuota' : 'Tugaskan ke Survei'}
                 </button>
                 <button
                   type="button"
                   disabled={bulkBusy}
                   onClick={() => { setMsgTitle(''); setMsgBody(''); setMsgOpen(true); }}
-                  className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className={BTN_BULK}
                 >
                   Kirim Pesan
                 </button>
@@ -1411,7 +1794,7 @@ function Surveyors() {
                     type="button"
                     disabled={bulkBusy}
                     onClick={() => setBulkConfirm({ type: 'unassign', ids: [...selectedIds] })}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                    className={BTN_BULK}
                   >
                     Lepas dari Survei
                   </button>
@@ -1440,15 +1823,27 @@ function Surveyors() {
                         className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-400"
                       />
                     </th>
-                    <th className="px-5 py-3 font-medium text-gray-500">Nama</th>
-                    <th className="px-5 py-3 font-medium text-gray-500">Email</th>
-                    <th className="px-5 py-3 font-medium text-gray-500">Status</th>
-                    <th className="px-5 py-3 font-medium text-gray-500">
-                      Jumlah Responden
-                    </th>
-                    <th className="px-5 py-3 font-medium text-gray-500">
-                      Tanggal Bergabung
-                    </th>
+                    {inSurveyView ? (
+                      <>
+                        <th className="px-5 py-3 font-medium text-gray-500">Nama</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Kuota</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Terisi</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Nomor kuesioner</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Akun</th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="px-5 py-3 font-medium text-gray-500">Nama</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Email</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">Status</th>
+                        <th className="px-5 py-3 font-medium text-gray-500">
+                          Jumlah Responden
+                        </th>
+                        <th className="px-5 py-3 font-medium text-gray-500">
+                          Tanggal Bergabung
+                        </th>
+                      </>
+                    )}
                     <th className="px-5 py-3 font-medium text-gray-500 text-right">
                       Aksi
                     </th>
@@ -1457,6 +1852,10 @@ function Surveyors() {
                 <tbody className="divide-y divide-gray-50">
                   {paginatedSurveyors.map((tpd) => {
                     const isQuotaExpanded = expandedQuotaId === tpd.id;
+                    const entry = inSurveyView ? quotaEntryOf(tpd) : null;
+                    const quotaNum = Number(entry?.quota) || 0;
+                    const filledNum = filledOf(entry);
+                    const numbersFull = numbersLabelOf(entry);
 
                     return (
                       <React.Fragment key={tpd.id}>
@@ -1472,50 +1871,99 @@ function Surveyors() {
                             />
                           </td>
 
-                          {/* Name */}
-                          <td className="px-5 py-3 font-medium text-gray-800">
-                            {tpd.name}
-                            {tpd.device_bound && (() => {
-                              const d = describeBoundDevice(tpd.device_label);
-                              return (
-                                <span
-                                  className={`ml-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs font-medium align-middle border ${
-                                    d.isDesktop
-                                      ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                      : 'bg-white text-gray-600 border-gray-300'
-                                  }`}
-                                  title={`Terkunci ke perangkat${tpd.device_label ? `: ${tpd.device_label}` : ''}${tpd.device_bound_at ? ` (sejak ${new Date(tpd.device_bound_at).toLocaleDateString('id-ID')})` : ''}${d.isDesktop ? ' — ini KOMPUTER/WEB, bukan HP lapangan. Reset lalu kunci dari HP TPD.' : ''}`}
-                                >
-                                  <Icon name="lock" className="w-3 h-3" />
-                                  {d.short}
-                                </span>
-                              );
-                            })()}
-                          </td>
+                          {inSurveyView ? (
+                            <>
+                              {/* Nama + email */}
+                              <td className="px-5 py-3">
+                                <div className="font-medium text-gray-800">
+                                  {tpd.name}
+                                  {deviceBadge(tpd)}
+                                </div>
+                                <div className="text-xs text-gray-500">{tpd.email}</div>
+                              </td>
 
-                          {/* Email */}
-                          <td className="px-5 py-3 text-gray-600">
-                            {tpd.email}
-                          </td>
+                              {/* Kuota */}
+                              <td className="px-5 py-3 text-gray-800 tabular-nums">
+                                {entry?.quota ?? '—'}
+                              </td>
 
-                          {/* Status */}
-                          <td className="px-5 py-3">
-                            <StatusBadge isActive={tpd.is_active} />
-                          </td>
+                              {/* Terisi */}
+                              <td className="px-5 py-3">
+                                <div className="flex items-center gap-2 whitespace-nowrap">
+                                  <span className="tabular-nums text-gray-800">
+                                    {filledNum}/{entry?.quota ?? '—'}
+                                  </span>
+                                  {quotaNum > 0 && (
+                                    <div
+                                      className="w-14 h-1.5 rounded-full bg-gray-100 overflow-hidden"
+                                      role="progressbar"
+                                      aria-valuenow={filledNum}
+                                      aria-valuemin={0}
+                                      aria-valuemax={quotaNum}
+                                      aria-label={`Terisi ${filledNum} dari ${quotaNum}`}
+                                    >
+                                      <div
+                                        className={`h-full rounded-full ${filledNum >= quotaNum ? 'bg-green-500' : 'bg-primary-500'}`}
+                                        style={{ width: `${Math.min(100, Math.round((filledNum / quotaNum) * 100))}%` }}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
 
-                          {/* Response Count (per survei saat drill-in) */}
-                          <td className="px-5 py-3 text-gray-600">
-                            {responseCountFor(tpd)}
-                          </td>
+                              {/* Nomor kuesioner */}
+                              <td className="px-5 py-3 text-gray-700 font-mono text-xs whitespace-nowrap" title={numbersFull || undefined}>
+                                {numbersFull ? shortNumbersLabel(numbersFull) : '—'}
+                              </td>
 
-                          {/* Joined Date */}
-                          <td className="px-5 py-3 text-gray-500">
-                            {formatDate(tpd.created_at)}
-                          </td>
+                              {/* Akun */}
+                              <td className="px-5 py-3">
+                                <StatusBadge isActive={tpd.is_active} />
+                              </td>
+                            </>
+                          ) : (
+                            <>
+                              {/* Name */}
+                              <td className="px-5 py-3 font-medium text-gray-800">
+                                {tpd.name}
+                                {deviceBadge(tpd)}
+                              </td>
+
+                              {/* Email */}
+                              <td className="px-5 py-3 text-gray-600">
+                                {tpd.email}
+                              </td>
+
+                              {/* Status */}
+                              <td className="px-5 py-3">
+                                <StatusBadge isActive={tpd.is_active} />
+                              </td>
+
+                              {/* Response Count */}
+                              <td className="px-5 py-3 text-gray-600">
+                                {responseCountFor(tpd)}
+                              </td>
+
+                              {/* Joined Date */}
+                              <td className="px-5 py-3 text-gray-500">
+                                {formatDate(tpd.created_at)}
+                              </td>
+                            </>
+                          )}
 
                           {/* Actions */}
                           <td className="px-5 py-3">
                             <div className="flex items-center justify-end gap-1.5">
+                              {/* Ubah penugasan (kuota + nomor) — per survei */}
+                              {inSurveyView && (
+                                <IconButton
+                                  icon="assignment"
+                                  variant="primary"
+                                  label={`Ubah penugasan ${tpd.name}`}
+                                  onClick={() => setAssignmentTarget(tpd)}
+                                />
+                              )}
+
                               {/* Lihat Kuota */}
                               <IconButton
                                 icon={isQuotaExpanded ? 'quotaHide' : 'quota'}
@@ -1533,11 +1981,11 @@ function Surveyors() {
                                 onClick={() => openHistory(tpd)}
                               />
 
-                              {/* Edit */}
+                              {/* Edit akun */}
                               <IconButton
                                 icon="edit"
                                 variant="primary"
-                                label={`Edit TPD ${tpd.name}`}
+                                label={`Edit akun ${tpd.name}`}
                                 onClick={() => {
                                   setEditTarget(tpd);
                                   setModalMode('edit');
@@ -1595,7 +2043,7 @@ function Surveyors() {
                         {isQuotaExpanded && (
                           <tr>
                             <td colSpan={7} className="p-0">
-                              <QuotaPanel surveyorId={tpd.id} />
+                              <QuotaPanel surveyorId={tpd.id} surveyId={inSurveyView ? filterSurveyId : undefined} />
                             </td>
                           </tr>
                         )}
@@ -1665,18 +2113,16 @@ function Surveyors() {
           mode={modalMode}
           initial={editTarget}
           surveys={surveys}
-          onClose={() => {
-            setModalMode(null);
-            setEditTarget(null);
-          }}
+          defaultSurveyId={inSurveyView ? filterSurveyId : ''}
+          onClose={closeTpdForm}
           onSaved={() => {
             const wasEdit = modalMode === 'edit';
             setModalMode(null);
             setEditTarget(null);
             toast.success(
               wasEdit
-                ? 'Data TPD berhasil diperbarui.'
-                : 'TPD baru berhasil dibuat.'
+                ? 'Data akun TPD berhasil diperbarui.'
+                : 'Akun TPD berhasil dibuat.'
             );
             fetchSurveyors();
           }}
@@ -1687,22 +2133,44 @@ function Surveyors() {
       <BulkUploadModal
         open={bulkUploadOpen}
         onClose={() => setBulkUploadOpen(false)}
-        onSuccess={() => {
-          toast.success('TPD berhasil diupload secara massal.');
+        onSuccess={(data) => {
+          toast.success(`${data?.created_count ?? 0} akun TPD dibuat.`);
           fetchSurveyors();
         }}
       />
 
       {/* Bulk Assign Modal */}
+      {/* Di tampilan per survei survei-nya terkunci (tak perlu memilih ulang). */}
       <BulkAssignModal
         open={bulkAssignOpen}
         surveys={surveys}
+        surveyId={inSurveyView ? filterSurveyId : undefined}
+        surveyTitle={inSurveyView ? selectedSurvey?.title : undefined}
         onClose={() => setBulkAssignOpen(false)}
-        onSuccess={() => {
-          toast.success('Penugasan TPD berhasil diupload.');
+        onSuccess={(data) => {
+          toast.success(describeAssignResult(data));
           fetchSurveyors();
         }}
       />
+
+      {/* Ubah penugasan satu TPD (kuota + nomor kuesioner) */}
+      {assignmentTarget && selectedSurvey && (
+        <AssignmentEditModal
+          tpd={assignmentTarget}
+          survey={selectedSurvey}
+          onClose={closeAssignmentEdit}
+          onSaved={() => {
+            toast.success(`Penugasan "${assignmentTarget.name}" diperbarui.`);
+            setAssignmentTarget(null);
+            fetchSurveyors();
+          }}
+          onUnassign={() => {
+            const t = assignmentTarget;
+            setAssignmentTarget(null);
+            setUnassignTarget(t);
+          }}
+        />
+      )}
 
       {/* Deactivate confirmation */}
       <ConfirmDialog
@@ -1989,217 +2457,22 @@ function Surveyors() {
         </div>
       )}
 
-      {/* Tugaskan massal ke survei (pilih survei + kuota, lalu loop /quota).
-          Mode pilih-TPD memuat daftar centang → modal MELEBAR dua kolom di
-          layar besar (kiri: daftar TPD; kanan: kuota & pembagian nomor), badan
-          modal ber-scroll internal (max-h 90vh) dan footer selalu terlihat —
-          sebelumnya kolom tunggal sempit membuat tombol aksi terpotong. */}
-      {assignPickerOpen && (() => {
-        const surveySection = assignPickMode ? (
-          /* Survei sudah tertentu dari tampilan per-survei — tampilkan terkunci. */
-          <div className="mb-4">
-            <span className="block text-sm font-medium text-gray-700 mb-1">Survei</span>
-            <p className="text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-              {selectedSurvey?.title || '—'}
-            </p>
-          </div>
-        ) : (
-          <>
-            <label htmlFor="bulk-assign-survey-pick" className="block text-sm font-medium text-gray-700 mb-1">Survei</label>
-            <select
-              id="bulk-assign-survey-pick"
-              value={assignSurveyId}
-              onChange={(e) => setAssignSurveyId(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-primary-400"
-            >
-              <option value="">— Pilih survei —</option>
-              {surveys.map((s) => (
-                <option key={s.id} value={s.id}>{s.title} ({s.status})</option>
-              ))}
-            </select>
-          </>
-        );
-
-        let pickerSection = null;
-        if (assignPickMode) {
-          const q = addPickSearch.trim().toLowerCase();
-          const shown = addPickCandidates.filter((t) =>
-            !q || `${t.name} ${t.email || ''}`.toLowerCase().includes(q)
-          );
-          const allShownPicked = shown.length > 0 && shown.every((t) => addPickIds.has(t.id));
-          const togglePick = (tpdId) => setAddPickIds((prev) => {
-            const next = new Set(prev);
-            if (next.has(tpdId)) next.delete(tpdId); else next.add(tpdId);
-            return next;
-          });
-          pickerSection = (
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="block text-sm font-medium text-gray-700">
-                  Pilih TPD <span className="font-normal text-gray-500">({addPickIds.size} dipilih)</span>
-                </span>
-                {shown.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAddPickIds((prev) => {
-                      const next = new Set(prev);
-                      shown.forEach((t) => { if (allShownPicked) next.delete(t.id); else next.add(t.id); });
-                      return next;
-                    })}
-                    className="text-xs font-medium text-primary-600 hover:text-primary-800"
-                  >
-                    {allShownPicked ? 'Batalkan semua' : `Pilih semua (${shown.length})`}
-                  </button>
-                )}
-              </div>
-              <input
-                type="text"
-                value={addPickSearch}
-                onChange={(e) => setAddPickSearch(e.target.value)}
-                placeholder="Cari nama / email…"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-primary-400"
-                aria-label="Cari TPD"
-              />
-              {addPickCandidates.length === 0 ? (
-                <p className="text-sm text-gray-500 italic px-1 py-2">
-                  Semua akun TPD aktif sudah tertugas di survei ini.
-                </p>
-              ) : (
-                <ul className="max-h-56 sm:max-h-80 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
-                  {shown.map((t) => (
-                    <li key={t.id}>
-                      <label className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50">
-                        <input
-                          type="checkbox"
-                          checked={addPickIds.has(t.id)}
-                          onChange={() => togglePick(t.id)}
-                          className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-400"
-                        />
-                        <span className="min-w-0">
-                          <span className="block text-sm text-gray-800 truncate">{t.name}</span>
-                          <span className="block text-xs text-gray-500 truncate">{t.email}</span>
-                        </span>
-                      </label>
-                    </li>
-                  ))}
-                  {shown.length === 0 && (
-                    <li className="px-3 py-2 text-sm text-gray-500 italic">Tidak ada yang cocok dengan pencarian.</li>
-                  )}
-                </ul>
-              )}
-            </div>
-          );
-        }
-
-        const quotaAndNumbersSection = (
-          <>
-            <label htmlFor="bulk-assign-quota" className="block text-sm font-medium text-gray-700 mb-1">Kuota per TPD</label>
-            <input
-              id="bulk-assign-quota"
-              type="number"
-              min={1}
-              value={assignQuota}
-              onChange={(e) => setAssignQuota(e.target.value)}
-              placeholder="mis. 30"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
-
-            {/* Bagi nomor kuesioner otomatis: tiap TPD dapat blok berurutan */}
-            <label className="flex items-start gap-2 mb-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={assignAutoNumbers}
-                onChange={(e) => setAssignAutoNumbers(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-400"
-              />
-              <span className="text-sm text-gray-700">
-                Bagikan <b>nomor kuesioner</b> otomatis
-                <span className="block text-xs text-gray-500">Tiap TPD menerima blok nomor berurutan sesuai kuota.</span>
-              </span>
-            </label>
-
-            {assignAutoNumbers && (() => {
-              const quotaNum = Number(assignQuota);
-              const start = Number(assignStartNumber);
-              const n = assignPickMode ? addPickIds.size : selectedIds.size;
-              const valid = Number.isInteger(quotaNum) && quotaNum >= 1 && Number.isInteger(start) && start >= 1 && n > 0;
-              const last = valid ? start + n * quotaNum - 1 : 0;
-              const width = valid ? Math.max(3, String(last).length) : 3;
-              const pad = (x) => String(x).padStart(width, '0');
-              return (
-                <div className="pl-6">
-                  <label htmlFor="bulk-assign-start" className="block text-sm font-medium text-gray-700 mb-1">Nomor awal</label>
-                  <input
-                    id="bulk-assign-start"
-                    type="number"
-                    min={1}
-                    value={assignStartNumber}
-                    onChange={(e) => setAssignStartNumber(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-                  />
-                  {valid ? (
-                    <p className="text-xs text-gray-500 mt-2">
-                      {n} TPD × {quotaNum} = <b>{n * quotaNum}</b> nomor: <b>{pad(start)}</b>–<b>{pad(last)}</b>.
-                      TPD pertama {pad(start)}–{pad(start + quotaNum - 1)}, berikutnya menyusul berurutan.
-                    </p>
-                  ) : (
-                    <p className="text-xs text-gray-500 mt-2">Isi kuota & nomor awal untuk melihat pembagian.</p>
-                  )}
-                  <p className="text-2xs text-amber-600 mt-1">Nomor yang sudah dipakai TPD lain akan ditolak — pilih nomor awal setelah rentang yang ada.</p>
-                </div>
-              );
-            })()}
-          </>
-        );
-
-        return (
-          <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Tugaskan ke survei">
-            <button type="button" aria-label="Tutup" onClick={() => { setAssignPickerOpen(false); setAssignPickMode(false); }} className="absolute inset-0 bg-black/50 cursor-default" />
-            <div className={`relative bg-white rounded-xl shadow-xl w-full ${assignPickMode ? 'max-w-3xl' : 'max-w-md'} max-h-[90vh] flex flex-col`}>
-              <div className="px-6 pt-6 shrink-0">
-                <h3 className="text-lg font-bold text-gray-900 mb-1">
-                  {assignPickMode ? 'Tambah TPD ke Survei Ini' : `Tugaskan ${selectedIds.size} TPD ke Survei`}
-                </h3>
-                <p className="text-sm text-gray-500 mb-4">
-                  {assignPickMode
-                    ? 'Centang TPD yang akan ditugaskan, lalu tentukan kuota respondennya.'
-                    : 'Pilih survei tujuan dan kuota responden untuk tiap TPD terpilih.'}
-                </p>
-              </div>
-
-              <div className="px-6 pb-4 overflow-y-auto flex-1 min-h-0">
-                {assignPickMode ? (
-                  <div className="grid sm:grid-cols-5 gap-x-6 gap-y-4">
-                    <div className="sm:col-span-3">
-                      {surveySection}
-                      {pickerSection}
-                    </div>
-                    <div className="sm:col-span-2">
-                      {quotaAndNumbersSection}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    {surveySection}
-                    {quotaAndNumbersSection}
-                  </>
-                )}
-              </div>
-
-              <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
-                <button type="button" onClick={() => { setAssignPickerOpen(false); setAssignPickMode(false); }} disabled={bulkBusy}
-                  className="px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg disabled:opacity-50">
-                  Batal
-                </button>
-                <button type="button" onClick={submitBulkAssign} disabled={bulkBusy}
-                  className="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg disabled:bg-gray-400">
-                  {bulkBusy ? 'Memproses…' : (assignPickMode ? 'Tambahkan' : 'Tugaskan')}
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+      {/* Tugaskan ke survei / ubah kuota massal — tetap terbuka selama proses,
+          menampilkan alasan gagal per TPD + "Coba lagi yang gagal". */}
+      {assignModal && (
+        <AssignTpdModal
+          mode={assignModal.mode}
+          survey={assignModal.mode === 'selected' ? null : selectedSurvey}
+          surveys={surveys}
+          candidates={addPickCandidates}
+          tpds={assignModal.tpds || []}
+          onClose={closeAssignModal}
+          onFinished={() => {
+            if (assignModal.mode !== 'pick') clearSelection();
+            fetchSurveyors();
+          }}
+        />
+      )}
     </Layout>
   );
 }
