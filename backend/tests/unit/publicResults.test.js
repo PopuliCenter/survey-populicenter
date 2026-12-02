@@ -25,7 +25,10 @@ jest.mock('../../src/models', () => {
     AuditLog: { create: jest.fn().mockResolvedValue({}) },
     PublishedResult: { findAll: jest.fn(), findOne: jest.fn(), create: jest.fn() },
     MonitoringReport: { findOne: jest.fn(), create: jest.fn() },
-    sequelize: { fn: jest.fn(), col: jest.fn(), query: jest.fn(), transaction: jest.fn() },
+    // Transaksi terkelola tiruan: callback dijalankan (simpan report-config memakai kunci baris).
+    sequelize: {
+      fn: jest.fn(), col: jest.fn(), query: jest.fn(), transaction: jest.fn((cb) => cb({ LOCK: { UPDATE: 'UPDATE' } })),
+    },
     Sequelize: { Op },
   };
 });

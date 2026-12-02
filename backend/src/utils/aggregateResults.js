@@ -15,8 +15,15 @@
  */
 
 const { Op } = require('sequelize');
-const { Survey, Question, Response, Answer, SurveyorQuota } = require('../models');
 const { normalizeProvince } = require('./province');
+const { titleCaseProvince } = require('./report/format');
+
+// Model dimuat saat dipakai (bukan saat require): bagian murni modul ini
+// (akumulator, toBucketKey, …) dipakai lapisan data laporan v2 & skrip smoke
+// yang tidak boleh ikut membuka koneksi DB/Redis lewat models/index.js.
+function models() {
+  return require('../models');
+}
 
 // Tipe pertanyaan yang aman diagregasi (kategorikal / numerik / wilayah).
 const AGGREGATABLE_TYPES = new Set([
@@ -96,117 +103,156 @@ function toDistribution(counts, total, labelMap, orderedKeys = null) {
   return entries;
 }
 
+function bump(map, key) {
+  map.set(key, (map.get(key) || 0) + 1);
+}
+
+/**
+ * Akumulator satu pertanyaan: jawaban dimasukkan satu per satu (add) agar
+ * pemindaian berhalaman (laporan v2) tidak perlu menahan semua jawaban di memori.
+ *
+ * Aturan per tipe identik dengan aggregateQuestion lama: toBucketKey,
+ * "__other__:" → '__other__', jawaban kosong dilewati tetapi tetap dihitung di
+ * total (= answers.length dulu; matriks menghitung total per baris yang terisi).
+ *
+ * @param {{id,text,type,order_index,options}} question
+ * @param {{ regionKey?: 'raw'|'normalized' }} [opts] 'normalized': kunci indonesia_region =
+ *        normalizeProvince(nama) dan label = nama tampil ("Jawa Barat", "DKI Jakarta");
+ *        'raw' (bawaan) = perilaku lama (snapshot publik).
+ * @returns {{ add(answer: {answer_value?, answer_json?}): void,
+ *             summary(): object,   // PERSIS keluaran aggregateQuestion()
+ *             raw(): { type: string, total: number, counts: Map<string,number>,
+ *                      rows: Map<string,{total:number, counts: Map<string,number>}>|null,
+ *                      sum: number, nNumeric: number } }}
+ */
+function createQuestionAccumulator(question, opts = {}) {
+  const type = question.type;
+  const normalizedRegion = opts.regionKey === 'normalized';
+  let total = 0;
+  let sum = 0;
+  let nNumeric = 0;
+  const counts = new Map();
+
+  // Matriks: satu distribusi per baris, urut kolom yang didefinisikan.
+  const rowNames = type === 'matrix' && question.options && Array.isArray(question.options.rows)
+    ? question.options.rows
+    : [];
+  const rowCounts = new Map(rowNames.map((r) => [r, new Map()]));
+  const rowTotals = new Map(rowNames.map((r) => [r, 0]));
+
+  function add(a) {
+    const answer = a || {};
+    total += 1;
+    if (type === 'multiple_choice') {
+      // Pilihan ganda (boleh banyak nilai per responden)
+      const vals = Array.isArray(answer.answer_json) ? answer.answer_json : [];
+      for (const v of vals) {
+        const key = toBucketKey(v);
+        if (key == null) continue;
+        bump(counts, key);
+      }
+      return;
+    }
+    if (type === 'matrix') {
+      const obj = answer.answer_json && typeof answer.answer_json === 'object' ? answer.answer_json : {};
+      for (const rowName of rowNames) {
+        const key = toBucketKey(obj[rowName]);
+        if (key == null) continue;
+        bump(rowCounts.get(rowName), key);
+        rowTotals.set(rowName, rowTotals.get(rowName) + 1);
+      }
+      return;
+    }
+    if (type === 'indonesia_region') {
+      // Wilayah Indonesia: distribusi level provinsi
+      const obj = answer.answer_json && typeof answer.answer_json === 'object' ? answer.answer_json : {};
+      const prov = obj.province_name;
+      const key = normalizedRegion ? (toBucketKey(prov) == null ? null : normalizeProvince(prov) || null) : toBucketKey(prov);
+      if (key == null) return;
+      bump(counts, key);
+      return;
+    }
+    const raw = answer.answer_value != null ? answer.answer_value : answer.answer_json;
+    const key = toBucketKey(raw);
+    if (key == null) return;
+    bump(counts, key);
+    if (type === 'rating_scale' || type === 'numeric_scale') {
+      const num = Number(key);
+      if (!Number.isNaN(num)) {
+        sum += num;
+        nNumeric += 1;
+      }
+    }
+  }
+
+  function summary() {
+    const base = {
+      id: question.id,
+      text: question.text,
+      type: question.type,
+      order_index: question.order_index,
+      total_answered: total,
+    };
+    if (type === 'multiple_choice') {
+      return { ...base, distribution: toDistribution(counts, total, buildLabelMap(question)) };
+    }
+    if (type === 'matrix') {
+      const labelMap = buildLabelMap(question); // label untuk nilai kolom (bila ada)
+      // Urutkan distribusi tiap baris mengikuti urutan KOLOM yang didefinisikan
+      // (bukan frekuensi/peringkat), agar mis. skala 1..10 tampil berurutan.
+      const columns =
+        question.options && Array.isArray(question.options.columns) ? question.options.columns : null;
+      return {
+        ...base,
+        rows: rowNames.map((rowName) => ({
+          row: rowName,
+          total_answered: rowTotals.get(rowName),
+          distribution: toDistribution(rowCounts.get(rowName), rowTotals.get(rowName), labelMap, columns),
+        })),
+      };
+    }
+    if (type === 'indonesia_region') {
+      let labelMap = {};
+      if (normalizedRegion) {
+        labelMap = {};
+        for (const k of counts.keys()) labelMap[k] = titleCaseProvince(k);
+      }
+      return { ...base, distribution: toDistribution(counts, total, labelMap) };
+    }
+    if (type === 'rating_scale' || type === 'numeric_scale') {
+      // Urutkan skala menaik (1,2,3,…) bukan berdasarkan frekuensi.
+      const scaleOrder = [...counts.keys()]
+        .filter((k) => k !== OTHER_BUCKET && !Number.isNaN(Number(k)))
+        .sort((a, b) => Number(a) - Number(b));
+      return {
+        ...base,
+        distribution: toDistribution(counts, total, {}, scaleOrder),
+        average: nNumeric > 0 ? Math.round((sum / nNumeric) * 100) / 100 : null,
+      };
+    }
+    // Pilihan tunggal (default)
+    return { ...base, distribution: toDistribution(counts, total, buildLabelMap(question)) };
+  }
+
+  function raw() {
+    if (type === 'matrix') {
+      const rows = new Map(rowNames.map((r) => [r, { total: rowTotals.get(r), counts: rowCounts.get(r) }]));
+      return { type, total, counts: new Map(), rows, sum: 0, nNumeric: 0 };
+    }
+    return { type, total, counts, rows: null, sum, nNumeric };
+  }
+
+  return { add, summary, raw };
+}
+
 /**
  * Hitung agregat satu pertanyaan dari daftar jawaban miliknya.
  * @returns objek ringkasan agregat untuk pertanyaan tsb.
  */
 function aggregateQuestion(question, answers) {
-  const base = {
-    id: question.id,
-    text: question.text,
-    type: question.type,
-    order_index: question.order_index,
-    total_answered: answers.length,
-  };
-
-  // ── Pilihan ganda (boleh banyak nilai per responden) ──────────────────────
-  if (question.type === 'multiple_choice') {
-    const labelMap = buildLabelMap(question);
-    const counts = new Map();
-    for (const a of answers) {
-      const vals = Array.isArray(a.answer_json) ? a.answer_json : [];
-      for (const v of vals) {
-        const key = toBucketKey(v);
-        if (key == null) continue;
-        counts.set(key, (counts.get(key) || 0) + 1);
-      }
-    }
-    return { ...base, distribution: toDistribution(counts, answers.length, labelMap) };
-  }
-
-  // ── Matriks: satu distribusi per baris ────────────────────────────────────
-  if (question.type === 'matrix') {
-    const labelMap = buildLabelMap(question); // label untuk nilai kolom (bila ada)
-    const rowNames =
-      question.options && Array.isArray(question.options.rows) ? question.options.rows : [];
-    // Urutkan distribusi tiap baris mengikuti urutan KOLOM yang didefinisikan
-    // (bukan frekuensi/peringkat), agar mis. skala 1..10 tampil berurutan.
-    const columns =
-      question.options && Array.isArray(question.options.columns) ? question.options.columns : null;
-    const rowCounts = new Map(rowNames.map((r) => [r, new Map()]));
-    const rowTotals = new Map(rowNames.map((r) => [r, 0]));
-
-    for (const a of answers) {
-      const obj = a.answer_json && typeof a.answer_json === 'object' ? a.answer_json : {};
-      for (const rowName of rowNames) {
-        const key = toBucketKey(obj[rowName]);
-        if (key == null) continue;
-        const cm = rowCounts.get(rowName);
-        cm.set(key, (cm.get(key) || 0) + 1);
-        rowTotals.set(rowName, rowTotals.get(rowName) + 1);
-      }
-    }
-
-    return {
-      ...base,
-      rows: rowNames.map((rowName) => ({
-        row: rowName,
-        total_answered: rowTotals.get(rowName),
-        distribution: toDistribution(rowCounts.get(rowName), rowTotals.get(rowName), labelMap, columns),
-      })),
-    };
-  }
-
-  // ── Wilayah Indonesia: distribusi level provinsi ──────────────────────────
-  if (question.type === 'indonesia_region') {
-    const counts = new Map();
-    for (const a of answers) {
-      const obj = a.answer_json && typeof a.answer_json === 'object' ? a.answer_json : {};
-      const prov = obj.province_name;
-      const key = toBucketKey(prov);
-      if (key == null) continue;
-      counts.set(key, (counts.get(key) || 0) + 1);
-    }
-    return { ...base, distribution: toDistribution(counts, answers.length, {}) };
-  }
-
-  // ── Skala (rating / numeric): distribusi + rata-rata ──────────────────────
-  if (question.type === 'rating_scale' || question.type === 'numeric_scale') {
-    const counts = new Map();
-    let sum = 0;
-    let n = 0;
-    for (const a of answers) {
-      const raw = a.answer_value != null ? a.answer_value : a.answer_json;
-      const key = toBucketKey(raw);
-      if (key == null) continue;
-      counts.set(key, (counts.get(key) || 0) + 1);
-      const num = Number(key);
-      if (!Number.isNaN(num)) {
-        sum += num;
-        n += 1;
-      }
-    }
-    // Urutkan skala menaik (1,2,3,…) bukan berdasarkan frekuensi.
-    const scaleOrder = [...counts.keys()]
-      .filter((k) => k !== OTHER_BUCKET && !Number.isNaN(Number(k)))
-      .sort((a, b) => Number(a) - Number(b));
-    return {
-      ...base,
-      distribution: toDistribution(counts, answers.length, {}, scaleOrder),
-      average: n > 0 ? Math.round((sum / n) * 100) / 100 : null,
-    };
-  }
-
-  // ── Pilihan tunggal (default) ─────────────────────────────────────────────
-  const labelMap = buildLabelMap(question);
-  const counts = new Map();
-  for (const a of answers) {
-    const raw = a.answer_value != null ? a.answer_value : a.answer_json;
-    const key = toBucketKey(raw);
-    if (key == null) continue;
-    counts.set(key, (counts.get(key) || 0) + 1);
-  }
-  return { ...base, distribution: toDistribution(counts, answers.length, labelMap) };
+  const acc = createQuestionAccumulator(question);
+  for (const a of answers) acc.add(a);
+  return acc.summary();
 }
 
 /**
@@ -219,6 +265,7 @@ function aggregateQuestion(question, answers) {
  * @throws {Error} bila survei tidak ditemukan (error.status = 404)
  */
 async function buildSnapshot(surveyId, options = {}) {
+  const { Survey, Question, Response, Answer, SurveyorQuota } = models();
   const questionIds = Array.isArray(options.questionIds) && options.questionIds.length > 0
     ? options.questionIds
     : null;
@@ -320,6 +367,7 @@ async function buildSnapshot(surveyId, options = {}) {
  * @throws {Error} status 404 bila survei tidak ada
  */
 async function buildMonitoringSnapshot(surveyId) {
+  const { Survey, Question, Response, Answer, SurveyorQuota } = models();
   const survey = await Survey.findByPk(surveyId, {
     attributes: ['id', 'title', 'type', 'region_targets'],
   });
@@ -398,4 +446,14 @@ async function buildMonitoringSnapshot(surveyId) {
   };
 }
 
-module.exports = { buildSnapshot, buildMonitoringSnapshot, aggregateQuestion, AGGREGATABLE_TYPES };
+module.exports = {
+  buildSnapshot,
+  buildMonitoringSnapshot,
+  aggregateQuestion,
+  createQuestionAccumulator,
+  AGGREGATABLE_TYPES,
+  COMMITTED_FILTER,
+  OTHER_BUCKET,
+  toBucketKey,
+  buildLabelMap,
+};

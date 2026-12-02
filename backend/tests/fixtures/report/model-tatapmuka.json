@@ -1,0 +1,808 @@
+{
+ "version": 2,
+ "survey": {
+  "id": "f1c2a3b4-0000-4000-8000-000000000201",
+  "title": "Survei Contoh Kebijakan Daerah Jawa Bagian Tengah-Timur",
+  "mode": "tatap_muka",
+  "waveCode": "Okt 26"
+ },
+ "chrome": {
+  "footerText": "PERIODE SURVEI: 28 SEPTEMBER – 3 OKTOBER 2026",
+  "confidential": true,
+  "confidentialText": "RAHASIA - HANYA UNTUK KLIEN"
+ },
+ "meta": {
+  "title": "Laporan — Survei Contoh Kebijakan Daerah Jawa Bagian Tengah-Timur",
+  "subject": "Laporan Survei"
+ },
+ "slides": [
+  {
+   "key": "cover",
+   "kind": "cover",
+   "source": {
+    "kind": "fixed",
+    "block": "cover"
+   },
+   "notes": "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)\nBatas negara & provinsi: geoBoundaries (Runfola dkk. 2020) dari OpenStreetMap, lisensi ODbL 1.0 — © kontributor OpenStreetMap.\nBatas kab/kota: geoBoundaries dari BPS/WFP/OCHA (2020), lisensi CC BY 3.0 IGO.\nDiolah (disederhanakan & dikuantisasi) oleh Populi Center; kode wilayah mengikuti data wilayah aplikasi.",
+   "modeLabel": "SURVEI TATAP MUKA",
+   "titleLines": [
+    "KEBIJAKAN DAERAH JAWA",
+    "BAGIAN TENGAH-TIMUR"
+   ],
+   "client": "Dinas Contoh Provinsi",
+   "periodHeading": "PERIODE SURVEI",
+   "periodText": "28 SEPTEMBER - 3 OKTOBER 2026",
+   "map": {
+    "kind": "geo",
+    "level": "provinsi",
+    "codes": [
+     "33",
+     "34",
+     "35"
+    ],
+    "label": "Jawa Tengah, DI Yogyakarta, Jawa Timur"
+   },
+   "mapCredit": false
+  },
+  {
+   "key": "methodology",
+   "kind": "methodology",
+   "source": {
+    "kind": "fixed",
+    "block": "methodology"
+   },
+   "notes": null,
+   "title": "METODE SURVEI",
+   "columns": [
+    [
+     {
+      "id": "key_facts",
+      "type": "facts",
+      "priority": 1,
+      "lines": [
+       {
+        "text": "Jumlah sampel 1.230 responden",
+        "color": "0070C0"
+       },
+       {
+        "text": "Margin of error ±2,8%",
+        "color": "0070C0"
+       },
+       {
+        "text": "pada tingkat kepercayaan 95%",
+        "color": "000000"
+       },
+       {
+        "text": "Periode Pengambilan Data",
+        "color": "0070C0"
+       },
+       {
+        "text": "28 September - 3 Oktober 2026",
+        "color": "000000"
+       }
+      ]
+     },
+     {
+      "id": "design_items",
+      "type": "numbered",
+      "priority": 1,
+      "heading": null,
+      "size": 7,
+      "items": [
+       [
+        {
+         "text": "Populasi: ",
+         "bold": true
+        },
+        {
+         "text": "warga negara Indonesia berusia 17 tahun ke atas atau sudah menikah di tiga provinsi contoh."
+        }
+       ],
+       [
+        {
+         "text": "Metode wawancara: ",
+         "bold": true
+        },
+        {
+         "text": "tatap muka oleh pewawancara terlatih menggunakan aplikasi survei Populi Center."
+        }
+       ],
+       [
+        {
+         "text": "Kontrol kualitas: ",
+         "bold": true
+        },
+        {
+         "text": "pemeriksaan ulang (spot check) terhadap 20% responden, rekaman audio, foto, dan lokasi GPS."
+        }
+       ]
+      ]
+     },
+     {
+      "id": "wave_history_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "Tren Data Survei",
+      "color": "003366",
+      "size": 9,
+      "align": "left"
+     },
+     {
+      "id": "wave_history",
+      "type": "table",
+      "priority": 2,
+      "style": "grey",
+      "columns": [
+       {
+        "label": "Survei",
+        "w": 0.442,
+        "align": "center"
+       },
+       {
+        "label": "Periode",
+        "w": 1.018,
+        "align": "center"
+       },
+       {
+        "label": "Metode",
+        "w": 0.79,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "Okt 26",
+        "28 September - 3 Oktober 2026",
+        "Survei Tatap Muka"
+       ],
+       [
+        "Apr 26",
+        "6-12 April 2026",
+        "Survei Tatap Muka"
+       ]
+      ],
+      "size": 6,
+      "rowH": 0.145,
+      "footnote": null
+     }
+    ],
+    [
+     {
+      "id": "sample_design",
+      "type": "bullets",
+      "priority": 1,
+      "heading": "DESAIN SAMPEL",
+      "bullet": "arrow",
+      "size": 7.5,
+      "items": [
+       "Sampel dipilih secara acak bertingkat (multistage random sampling) dengan memperhatikan proporsi populasi antarprovinsi.",
+       "Di setiap RT terpilih diwawancarai 10 responden dengan komposisi laki-laki dan perempuan seimbang.",
+       "Cakupan wilayah: 3 provinsi, 41 kabupaten/kota."
+      ]
+     },
+     {
+      "id": "moe",
+      "type": "paragraph",
+      "priority": 1,
+      "heading": "MARGIN OF ERROR",
+      "text": "Dengan jumlah sampel 1.230 responden, margin of error ±2,8% pada tingkat kepercayaan 95% (asumsi simple random sampling).",
+      "size": 7.5
+     },
+     {
+      "id": "extra_notes",
+      "type": "bullets",
+      "priority": 3,
+      "heading": "CATATAN",
+      "bullet": "arrow",
+      "size": 7.5,
+      "items": [
+       "Angka dibulatkan satu desimal."
+      ]
+     }
+    ],
+    [
+     {
+      "id": "profile_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "PROFIL SAMPEL",
+      "color": "003366",
+      "size": 9,
+      "align": "left"
+     },
+     {
+      "id": "profile_q-gender",
+      "type": "table",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Jenis Kelamin",
+        "w": 1.24,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.38,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.5,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "Laki-laki",
+        "615",
+        "50,0"
+       ],
+       [
+        "Perempuan",
+        "615",
+        "50,0"
+       ]
+      ],
+      "size": 7,
+      "rowH": 0.2,
+      "footnote": null
+     },
+     {
+      "id": "profile_q-age",
+      "type": "table",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Kelompok Usia",
+        "w": 1.24,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.38,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.5,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "17-25 tahun",
+        "210",
+        "17,1"
+       ],
+       [
+        "26-35 tahun",
+        "258",
+        "21,0"
+       ],
+       [
+        "36-45 tahun",
+        "246",
+        "20,0"
+       ],
+       [
+        "46-55 tahun",
+        "221",
+        "18,0"
+       ],
+       [
+        "56 tahun ke atas",
+        "295",
+        "24,0"
+       ]
+      ],
+      "size": 7,
+      "rowH": 0.2,
+      "footnote": null
+     }
+    ],
+    [
+     {
+      "id": "province_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "SEBARAN SAMPEL PER PROVINSI",
+      "color": "003366",
+      "size": 9,
+      "align": "center"
+     },
+     {
+      "id": "province_table",
+      "type": "splitTable",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Provinsi",
+        "w": 0.87,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.345,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.345,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "DI Yogyakarta",
+        "148",
+        "12,0"
+       ],
+       [
+        "Jawa Tengah",
+        "492",
+        "40,0"
+       ],
+       [
+        "Jawa Timur",
+        "590",
+        "48,0"
+       ]
+      ],
+      "size": 6.5,
+      "rowH": 0.185,
+      "footnote": null
+     }
+    ]
+   ],
+   "footnotes": [
+    "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)"
+   ]
+  },
+  {
+   "key": "profile:1",
+   "kind": "profile",
+   "source": {
+    "kind": "fixed",
+    "block": "profile"
+   },
+   "notes": null,
+   "title": "PROFIL RESPONDEN",
+   "panels": [
+    {
+     "question": "Jenis kelamin",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "Laki-laki",
+        "role": "substantive"
+       },
+       {
+        "label": "Perempuan",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Okt 26",
+        "role": "current",
+        "values": [
+         50,
+         50
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    },
+    {
+     "question": "Kelompok usia",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "17-25 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "26-35 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "36-45 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "46-55 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "56 tahun ke atas",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Okt 26",
+        "role": "current",
+        "values": [
+         17.1,
+         21,
+         20,
+         18,
+         24
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    },
+    {
+     "question": "Wilayah tempat tinggal",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "Perkotaan",
+        "role": "substantive"
+       },
+       {
+        "label": "Perdesaan",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Okt 26",
+        "role": "current",
+        "values": [
+         47.1,
+         52.9
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "section:_all",
+   "kind": "section",
+   "source": {
+    "kind": "section",
+    "group_id": "_all"
+   },
+   "notes": null,
+   "title": "Hasil Survei",
+   "subtitle": null,
+   "size": 36
+  },
+  {
+   "key": "q:q-setuju",
+   "kind": "question",
+   "source": {
+    "kind": "question",
+    "question_id": "q-setuju"
+   },
+   "notes": "P1. n = 1.230. Gelombang: Apr 26, Okt 26.",
+   "narrative": {
+    "key": "q-setuju",
+    "text": "Sebanyak 53,1 persen responden memilih \"Sangat setuju\" atau \"Setuju\" (Sangat setuju 12 persen; Setuju 41,1 persen). Sementara itu, 38,9 persen memilih \"Tidak setuju\" atau \"Sangat tidak setuju\".",
+    "auto": "Sebanyak 53,1 persen responden memilih \"Sangat setuju\" atau \"Setuju\" (Sangat setuju 12 persen; Setuju 41,1 persen). Sementara itu, 38,9 persen memilih \"Tidak setuju\" atau \"Sangat tidak setuju\".",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "DUKUNGAN TERHADAP KEBIJAKAN CONTOH",
+   "question": "Apakah Anda setuju atau tidak setuju dengan kebijakan contoh pemerintah daerah?",
+   "chart": {
+    "type": "bar",
+    "categories": [
+     {
+      "label": "Sangat setuju",
+      "role": "substantive"
+     },
+     {
+      "label": "Setuju",
+      "role": "substantive"
+     },
+     {
+      "label": "Tidak setuju",
+      "role": "substantive"
+     },
+     {
+      "label": "Sangat tidak setuju",
+      "role": "substantive"
+     },
+     {
+      "label": "Tidak tahu",
+      "role": "nonSubstantive"
+     }
+    ],
+    "series": [
+     {
+      "name": "Apr 26",
+      "role": "previous",
+      "values": [
+       10,
+       38,
+       33,
+       10,
+       9
+      ]
+     },
+     {
+      "name": "Okt 26",
+      "role": "current",
+      "values": [
+       12,
+       41.1,
+       30,
+       8.9,
+       8
+      ]
+     }
+    ],
+    "axisMax": null
+   },
+   "brackets": [
+    {
+     "from": 0,
+     "to": 1
+    },
+    {
+     "from": 2,
+     "to": 3
+    }
+   ]
+  },
+  {
+   "key": "q:q-masalah",
+   "kind": "question",
+   "source": {
+    "kind": "question",
+    "question_id": "q-masalah"
+   },
+   "notes": "P2. n = 1.230. Gelombang: Okt 26.",
+   "narrative": {
+    "key": "q-masalah",
+    "text": "Jawaban yang paling banyak dipilih adalah \"Harga kebutuhan pokok\" (47,1 persen), diikuti \"Lapangan kerja\" (37,5 persen) dan \"Pelayanan kesehatan\" (22,2 persen). Responden dapat memilih lebih dari satu jawaban.",
+    "auto": "Jawaban yang paling banyak dipilih adalah \"Harga kebutuhan pokok\" (47,1 persen), diikuti \"Lapangan kerja\" (37,5 persen) dan \"Pelayanan kesehatan\" (22,2 persen). Responden dapat memilih lebih dari satu jawaban.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "MASALAH UTAMA DAERAH",
+   "question": "Menurut Anda, apa saja masalah utama di daerah Anda saat ini? (boleh lebih dari satu)",
+   "chart": {
+    "type": "bar",
+    "categories": [
+     {
+      "label": "Harga kebutuhan pokok",
+      "role": "substantive"
+     },
+     {
+      "label": "Lapangan kerja",
+      "role": "substantive"
+     },
+     {
+      "label": "Pelayanan kesehatan",
+      "role": "substantive"
+     },
+     {
+      "label": "Pendidikan",
+      "role": "substantive"
+     },
+     {
+      "label": "Infrastruktur jalan",
+      "role": "substantive"
+     },
+     {
+      "label": "Air bersih",
+      "role": "substantive"
+     },
+     {
+      "label": "Keamanan",
+      "role": "substantive"
+     },
+     {
+      "label": "Korupsi",
+      "role": "substantive"
+     },
+     {
+      "label": "Lingkungan hidup",
+      "role": "substantive"
+     },
+     {
+      "label": "Lainnya",
+      "role": "other"
+     },
+     {
+      "label": "Tidak tahu",
+      "role": "nonSubstantive"
+     }
+    ],
+    "series": [
+     {
+      "name": "Okt 26",
+      "role": "current",
+      "values": [
+       47.1,
+       37.5,
+       22.2,
+       17.6,
+       17.7,
+       8.8,
+       8.9,
+       13.5,
+       5.3,
+       3.7,
+       3.3
+      ]
+     }
+    ],
+    "axisMax": null
+   },
+   "brackets": []
+  },
+  {
+   "key": "q:q-nilai",
+   "kind": "rating",
+   "source": {
+    "kind": "question",
+    "question_id": "q-nilai"
+   },
+   "notes": "P3. n = 1.230. Gelombang: Okt 26.",
+   "narrative": {
+    "key": "q-nilai",
+    "text": "Sebanyak 71,9 persen responden memberi nilai 6–10 dan 28,1 persen memberi nilai 1–5.",
+    "auto": "Sebanyak 71,9 persen responden memberi nilai 6–10 dan 28,1 persen memberi nilai 1–5.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "PENILAIAN KINERJA KEPALA DAERAH",
+   "question": "Dari skala 1 sampai 10, berapa nilai Anda untuk kinerja kepala daerah contoh?",
+   "table": {
+    "scale": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "groups": [
+     {
+      "label": "(1-5)",
+      "from": 1,
+      "to": 5,
+      "tone": "low"
+     },
+     {
+      "label": "(6-10)",
+      "from": 6,
+      "to": 10,
+      "tone": "high"
+     }
+    ],
+    "rows": [
+     {
+      "wave": "Okt 26",
+      "values": {
+       "1": 3,
+       "2": 2,
+       "3": 4.1,
+       "4": 6,
+       "5": 13,
+       "6": 14,
+       "7": 18.9,
+       "8": 20,
+       "9": 11,
+       "10": 8
+      },
+      "subtotals": [
+       28.1,
+       71.9
+      ],
+      "n": 1230
+     }
+    ],
+    "showN": true
+   },
+   "trend": null
+  },
+  {
+   "key": "xt-divider:q-setuju",
+   "kind": "section",
+   "source": {
+    "kind": "crosstab",
+    "question_id": "q-setuju"
+   },
+   "notes": null,
+   "title": "Dukungan terhadap kebijakan contoh",
+   "subtitle": "Tabulasi silang (indikatif)",
+   "size": 32
+  },
+  {
+   "key": "xt:q-setuju:bd_gender",
+   "kind": "crosstab",
+   "source": {
+    "kind": "crosstab",
+    "question_id": "q-setuju",
+    "breakdown_id": "bd_gender"
+   },
+   "notes": "P1 × Jenis kelamin. n = 1.230.",
+   "narrative": {
+    "key": "xt:q-setuju:bd_gender",
+    "text": "Dukungan laki-laki dan perempuan terhadap kebijakan contoh relatif setara. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "auto": "Dukungan laki-laki dan perempuan terhadap kebijakan contoh relatif setara. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "KATEGORI JENIS KELAMIN: INDIKATIF",
+   "columns": [
+    "SANGAT SETUJU",
+    "SETUJU",
+    "TIDAK SETUJU",
+    "SANGAT TIDAK SETUJU",
+    "TIDAK TAHU",
+    "TOTAL"
+   ],
+   "baseline": {
+    "label": "BASELINE",
+    "values": [
+     12,
+     41.1,
+     30,
+     8.9,
+     8,
+     100
+    ]
+   },
+   "rows": [
+    {
+     "label": "Laki-laki",
+     "sublabel": null,
+     "values": [
+      10.7,
+      42,
+      28.3,
+      11.9,
+      7.2,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "Perempuan",
+     "sublabel": null,
+     "values": [
+      10.2,
+      34.5,
+      34.5,
+      9.9,
+      10.9,
+      100
+     ],
+     "lowN": false
+    }
+   ],
+   "footnote": null
+  },
+  {
+   "key": "closing",
+   "kind": "closing",
+   "source": {
+    "kind": "fixed",
+    "block": "closing"
+   },
+   "notes": null
+  }
+ ]
+}

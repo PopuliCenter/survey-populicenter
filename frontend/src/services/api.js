@@ -58,7 +58,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       if (!window.location.pathname.includes('/login')) {
-        clearAuth(); // hapus di localStorage + penyimpanan natif
+        clearAuth({ keepUserData: true }); // sesi habis: hapus sesi, simpan cermin draf (berkunci id pengguna)
         window.location.href = '/login';
       }
     }

@@ -9,7 +9,6 @@ const { stringify } = require('csv-stringify');
 const { Response, Answer, Question, User, Survey, ExportJob, AuditLog } = require('../models');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { queue: exportQueue } = require('../config/queue');
-const { buildSnapshot } = require('../utils/aggregateResults');
 const { buildReportPptx } = require('../utils/buildReportPptx');
 
 const router = express.Router();
@@ -656,53 +655,40 @@ router.get('/exports/:jobId/download', authMiddleware, requireRole(['admin', 'su
 
 /**
  * POST /reports/surveys/:id/export/pptx
- * Hasilkan deck laporan survei (PPTX) bergaya template Populi dari data agregat.
- * Sinkron (jumlah slide ~ jumlah pertanyaan). Narasi otomatis; bisa ditimpa via
- * body.narratives { [questionId]: teks } dan body.methodology.
+ * Hasilkan deck laporan survei (PPTX) bergaya template Populi lewat pipeline
+ * laporan v2 (konfigurasi tersimpan; draf editor TIDAK dipakai di sini).
+ * Sinkron. Body (kontrak lama, override sekali-pakai, tidak disimpan):
+ *   { question_ids?: string[], narratives?: { [key]: teks }, methodology?: string }
+ * Header: Content-Disposition (nama berkas), X-Report-Warnings = jumlah SEMUA Issue
+ * berlevel selain 'info' dari semua lapisan (data, konfigurasi, model, tata letak,
+ * render) — sama dengan pipeline.warningCount; bukan hanya peringatan tata letak.
+ * Viewer/partner lokal: survei draf → 404.
  *
  * Requires: authMiddleware + requireRole(['admin', 'supervisor', 'viewer'])
  */
 router.post('/surveys/:id/export/pptx', authMiddleware, requireRole(['admin', 'supervisor', 'viewer']), async (req, res, next) => {
   try {
-    const { id: survey_id } = req.params;
-
-    const survey = await Survey.findByPk(survey_id, {
-      attributes: ['id', 'title', 'type', 'start_date', 'end_date', 'report_config'],
-    });
-    if (!survey) {
-      return res.status(404).json({ error: 'Survei tidak ditemukan' });
-    }
-
     const { question_ids: questionIds, narratives, methodology } = req.body || {};
-    const snapshot = await buildSnapshot(survey_id, {
-      questionIds: Array.isArray(questionIds) && questionIds.length > 0 ? questionIds : null,
+    const overrides = {};
+    if (narratives && typeof narratives === 'object' && !Array.isArray(narratives)) overrides.narratives = narratives;
+    if (typeof methodology === 'string') overrides.methodology = methodology;
+
+    const { buffer, warnings, filename } = await buildReportPptx(req.params.id, {
+      user: req.user,
+      questionIds: Array.isArray(questionIds) && questionIds.length > 0 ? questionIds : undefined,
+      overrides,
     });
 
-    // Gabungkan konfigurasi tersimpan dengan override sekali-pakai dari body.
-    const cfg = survey.report_config && typeof survey.report_config === 'object' ? survey.report_config : {};
-    const buffer = await buildReportPptx({
-      survey: {
-        title: survey.title,
-        type: survey.type,
-        start_date: survey.start_date,
-        end_date: survey.end_date,
-      },
-      snapshot,
-      options: {
-        narratives: { ...(cfg.narratives || {}), ...(narratives && typeof narratives === 'object' ? narratives : {}) },
-        methodology: typeof methodology === 'string' ? methodology : cfg.methodology,
-        demographics: Array.isArray(cfg.demographics) ? cfg.demographics : [],
-        sections: cfg.sections && typeof cfg.sections === 'object' ? cfg.sections : {},
-      },
-    });
-
-    const safeTitle = (survey.title || 'laporan').replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_').substring(0, 50);
-    const dateStr = new Date().toISOString().slice(0, 10);
+    // = pipeline.warningCount (semua lapisan, tanpa info); dihitung di sini agar rute tak bergantung pada modul pipeline.
+    const count = (Array.isArray(warnings) ? warnings : []).filter((w) => w && w.level !== 'info').length;
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
-    res.setHeader('Content-Disposition', `attachment; filename="${safeTitle}_laporan_${dateStr}.pptx"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('X-Report-Warnings', String(count));
+    res.setHeader('Cache-Control', 'private, no-store');
     res.send(buffer);
   } catch (error) {
-    if (error.status === 404) return res.status(404).json({ error: error.message });
+    if (error.status === 404) return res.status(404).json({ error: 'Survei tidak ditemukan' });
+    if (error.code === 'REPORT_BUILD_FAILED') return res.status(500).json({ error: 'Gagal menyusun laporan' });
     next(error);
   }
 });

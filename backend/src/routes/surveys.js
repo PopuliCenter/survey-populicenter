@@ -547,6 +547,27 @@ router.delete('/:id', authMiddleware, requireRole(['admin', 'supervisor'], { den
 });
 
 /**
+ * Konfigurasi laporan untuk survei hasil clone (laporan v2, PLAN WP2 §8):
+ * pengaturan disalin dengan ID pertanyaan baru; narasi & nilai yang bergantung
+ * data (periode, n, MoE, …) dibuang; gambar peta sampul kustom kembali otomatis;
+ * survei sumber — bila bukan draf — ditautkan sebagai gelombang sebelumnya dengan
+ * pemetaan pertanyaan persis. Gagal → undefined (clone tetap berjalan, config kosong).
+ */
+function cloneReportConfigFor(source, sourceQuestions, idMap, newId) {
+  try {
+    const { upgradeReportConfig, cloneReportConfig, toStored } = require('../utils/report/config');
+    const questions = sourceQuestions.map((q) => ({ id: q.id, type: q.type, order_index: q.order_index, options: q.options }));
+    const up = upgradeReportConfig(source.report_config, { questions, surveyId: source.id });
+    if (up.future) return undefined;
+    const linkedSource = source.status === 'draft' ? null : source.id;
+    return toStored(cloneReportConfig(up.config, idMap, linkedSource, newId, { questions }));
+  } catch (err) {
+    console.warn('[clone] konfigurasi laporan tidak ikut tersalin:', err && err.message);
+    return undefined;
+  }
+}
+
+/**
  * POST /surveys/:id/clone
  * Clone/duplikasi survei (admin dan supervisor)
  * Membuat survei baru berstatus draft dengan semua pertanyaan dari survei sumber.
@@ -561,9 +582,27 @@ router.post('/:id/clone', authMiddleware, requireRole(['admin', 'supervisor'], {
       const source = await Survey.findOne({ where: { id }, transaction: t });
       if (!source) return null; // sinyal 404
 
-      // 2. Buat survei baru
+      // 2. Ambil semua pertanyaan sumber (sebelum survei baru dibuat: peta ID
+      //    dibutuhkan konfigurasi laporan yang ikut tersalin)
+      const sourceQuestions = await Question.findAll({
+        where: { survey_id: id },
+        order: [['order_index', 'ASC']],
+        transaction: t,
+      });
+
+      // 3. Bangun peta ID lama → ID baru
+      const idMap = {};
+      sourceQuestions.forEach((q) => {
+        idMap[q.id] = uuidv4();
+      });
+
+      // 4. Buat survei baru — konfigurasi laporan terbawa: survei sumber
+      //    ditautkan sebagai gelombang sebelumnya dengan pemetaan pertanyaan persis.
+      const newId = uuidv4();
+      const reportConfig = cloneReportConfigFor(source, sourceQuestions, idMap, newId);
       const cloned = await Survey.create(
         {
+          id: newId,
           title: `Salinan dari ${source.title}`,
           description: source.description,
           status: 'draft',
@@ -571,22 +610,10 @@ router.post('/:id/clone', authMiddleware, requireRole(['admin', 'supervisor'], {
           start_date: null,
           end_date: null,
           field_tools_settings: source.field_tools_settings,
+          ...(reportConfig ? { report_config: reportConfig } : {}),
         },
         { transaction: t }
       );
-
-      // 3. Ambil semua pertanyaan sumber
-      const sourceQuestions = await Question.findAll({
-        where: { survey_id: id },
-        order: [['order_index', 'ASC']],
-        transaction: t,
-      });
-
-      // 4. Bangun peta ID lama → ID baru
-      const idMap = {};
-      sourceQuestions.forEach((q) => {
-        idMap[q.id] = uuidv4();
-      });
 
       // 5. Remap skip_logic dan buat pertanyaan baru
       const clonedQuestions = sourceQuestions.map((q) => ({
@@ -705,72 +732,8 @@ router.put('/:id/region-targets', authMiddleware, requireRole(['admin', 'supervi
   }
 });
 
-/**
- * GET /surveys/:id/report-config
- * Konfigurasi laporan PPTX (metodologi, narasi, demografi, section).
- */
-router.get('/:id/report-config', authMiddleware, requireRole(['admin', 'supervisor']), async (req, res, next) => {
-  try {
-    const survey = await Survey.findByPk(req.params.id, { attributes: ['id', 'report_config'] });
-    if (!survey) return res.status(404).json({ error: 'Survei tidak ditemukan' });
-    res.json(survey.report_config && typeof survey.report_config === 'object' ? survey.report_config : {});
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
- * PUT /surveys/:id/report-config
- * Simpan konfigurasi laporan PPTX.
- * Body: { methodology?, narratives?, demographics?, sections? }
- */
-router.put('/:id/report-config', authMiddleware, requireRole(['admin', 'supervisor']), async (req, res, next) => {
-  try {
-    const survey = await Survey.findByPk(req.params.id);
-    if (!survey) return res.status(404).json({ error: 'Survei tidak ditemukan' });
-
-    const body = req.body || {};
-    const clean = {};
-
-    if (typeof body.methodology === 'string') clean.methodology = body.methodology;
-
-    if (body.narratives && typeof body.narratives === 'object') {
-      const n = {};
-      for (const [k, v] of Object.entries(body.narratives)) {
-        if (typeof v === 'string' && v.trim()) n[k] = v;
-      }
-      clean.narratives = n;
-    }
-
-    if (Array.isArray(body.demographics)) {
-      clean.demographics = body.demographics.filter((x) => typeof x === 'string');
-    }
-
-    if (body.sections && typeof body.sections === 'object') {
-      const s = {};
-      for (const [k, v] of Object.entries(body.sections)) {
-        if (typeof v === 'string' && v.trim()) s[k] = v.trim();
-      }
-      clean.sections = s;
-    }
-
-    await survey.update({ report_config: clean });
-
-    await AuditLog.create({
-      user_id: req.user.id,
-      action: 'UPDATE_REPORT_CONFIG',
-      entity_type: 'survey',
-      entity_id: survey.id,
-      old_value: null,
-      new_value: { keys: Object.keys(clean) },
-      ip_address: req.ip,
-    });
-
-    res.json(clean);
-  } catch (error) {
-    next(error);
-  }
-});
+// Konfigurasi laporan PPTX (GET/PUT /:id/report-config, /editor, /resolve) kini
+// ditangani routes/reportConfig.js, dipasang SEBELUM router ini di app.js.
 
 /**
  * GET /surveys/:id/publication

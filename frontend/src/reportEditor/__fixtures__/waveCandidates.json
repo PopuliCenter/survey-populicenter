@@ -1,0 +1,60 @@
+{
+  "current": {
+    "survey_id": "f1c2a3b4-0000-4000-8000-000000000001",
+    "fieldwork": {
+      "start_date": "2026-11-16",
+      "end_date": "2026-11-19"
+    },
+    "suggested_code": "Nov II 26"
+  },
+  "candidates": [
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000004",
+      "title": "Survei Contoh Persiapan Gelombang Desember",
+      "status": "draft",
+      "type": "daerah",
+      "mode": null,
+      "response_count": 0,
+      "fieldwork": {
+        "start_date": null,
+        "end_date": null
+      },
+      "suggested_code": null,
+      "linked": false,
+      "linkable": false,
+      "reason": "Survei draf tidak bisa ditautkan"
+    },
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000002",
+      "title": "Survei Contoh Kepuasan Layanan Publik [Nov I 26]",
+      "status": "inactive",
+      "type": "daerah",
+      "mode": "online",
+      "response_count": 1195,
+      "fieldwork": {
+        "start_date": "2026-11-02",
+        "end_date": "2026-11-05"
+      },
+      "suggested_code": "Nov I 26",
+      "linked": true,
+      "linkable": true,
+      "reason": null
+    },
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000003",
+      "title": "Survei Contoh Kepuasan Layanan Publik [Okt 26]",
+      "status": "inactive",
+      "type": "daerah",
+      "mode": "online",
+      "response_count": 1204,
+      "fieldwork": {
+        "start_date": "2026-10-12",
+        "end_date": "2026-10-15"
+      },
+      "suggested_code": "Okt 26",
+      "linked": true,
+      "linkable": true,
+      "reason": null
+    }
+  ]
+}

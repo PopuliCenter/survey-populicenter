@@ -137,3 +137,71 @@ describe('aggregateQuestion', () => {
     expect(JSON.stringify(result)).not.toContain('Bandung');
   });
 });
+
+// ─── Laporan v2 (WP1): akumulator & ekspor bersama ─────────────────────────
+const {
+  createQuestionAccumulator, COMMITTED_FILTER, OTHER_BUCKET, toBucketKey, buildLabelMap, AGGREGATABLE_TYPES,
+} = require('../../src/utils/aggregateResults');
+
+describe('createQuestionAccumulator', () => {
+  test('summary() = aggregateQuestion() untuk jawaban yang sama', () => {
+    const q = {
+      id: 'q1', text: 'Setuju?', type: 'single_choice', order_index: 0,
+      options: [{ value: 'a', label: 'Setuju' }, { value: 'b', label: 'Tidak' }],
+    };
+    const answers = [{ answer_value: 'a' }, { answer_value: '__other__:rahasia' }, { answer_value: null }, { answer_value: 'b' }];
+    const acc = createQuestionAccumulator(q);
+    for (const a of answers) acc.add(a);
+    expect(acc.summary()).toEqual(aggregateQuestion(q, answers));
+  });
+
+  test('raw(): total = jumlah jawaban (termasuk kosong); hitungan & rata-rata mentah', () => {
+    const q = { id: 'q2', text: 'Skor', type: 'rating_scale', order_index: 0, options: { min: 1, max: 5 } };
+    const acc = createQuestionAccumulator(q);
+    for (const v of ['5', '4', null, '5']) acc.add({ answer_value: v });
+    const raw = acc.raw();
+    expect(raw).toMatchObject({ type: 'rating_scale', total: 4, rows: null, sum: 14, nNumeric: 3 });
+    expect([...raw.counts]).toEqual([['5', 2], ['4', 1]]);
+  });
+
+  test('matriks: raw().rows per baris', () => {
+    const q = { id: 'q3', text: 'M', type: 'matrix', order_index: 0, options: { rows: ['R1', 'R2'], columns: ['ya', 'tidak'] } };
+    const acc = createQuestionAccumulator(q);
+    acc.add({ answer_json: { R1: 'ya' } });
+    acc.add({ answer_json: { R1: 'tidak', R2: 'ya' } });
+    const raw = acc.raw();
+    expect(raw.total).toBe(2);
+    expect(raw.rows.get('R1')).toEqual({ total: 2, counts: new Map([['ya', 1], ['tidak', 1]]) });
+    expect(raw.rows.get('R2')).toEqual({ total: 1, counts: new Map([['ya', 1]]) });
+  });
+
+  test("regionKey 'normalized': kunci normalizeProvince & label nama tampil; bawaan tetap mentah", () => {
+    const q = { id: 'q4', text: 'Wilayah', type: 'indonesia_region', order_index: 0, options: null };
+    const answers = [
+      { answer_json: { province_name: 'DKI Jakarta' } },
+      { answer_json: { province_name: 'Prov. DKI Jakarta' } },
+      { answer_json: { province_name: 'D.I. Yogyakarta' } },
+    ];
+    const norm = createQuestionAccumulator(q, { regionKey: 'normalized' });
+    for (const a of answers) norm.add(a);
+    expect([...norm.raw().counts]).toEqual([['JAKARTA', 2], ['YOGYAKARTA', 1]]);
+    expect(norm.summary().distribution.map((d) => [d.value, d.label, d.count])).toEqual([
+      ['JAKARTA', 'DKI Jakarta', 2], ['YOGYAKARTA', 'DI Yogyakarta', 1],
+    ]);
+    const raw = createQuestionAccumulator(q);
+    for (const a of answers) raw.add(a);
+    expect(raw.summary()).toEqual(aggregateQuestion(q, answers));
+    expect(raw.summary().distribution.map((d) => d.label)).toEqual(['DKI Jakarta', 'Prov. DKI Jakarta', 'D.I. Yogyakarta']);
+  });
+
+  test('ekspor bersama untuk lapisan data laporan', () => {
+    expect(COMMITTED_FILTER.excluded).toBe(false);
+    expect(OTHER_BUCKET).toBe('__other__');
+    expect(toBucketKey('__other__:teks')).toBe('__other__');
+    expect(toBucketKey('')).toBeNull();
+    expect(toBucketKey(3)).toBe('3');
+    expect(buildLabelMap({ options: [{ value: 1, label: 'Satu' }, { value: 2 }] })).toEqual({ 1: 'Satu', 2: '2' });
+    expect(AGGREGATABLE_TYPES.has('matrix')).toBe(true);
+    expect(AGGREGATABLE_TYPES.has('long_text')).toBe(false);
+  });
+});

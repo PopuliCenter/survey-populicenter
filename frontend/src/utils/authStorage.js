@@ -23,6 +23,12 @@ import { localStore } from './safeStorage';
 
 const KEYS = ['token', 'user'];
 
+/**
+ * Prefiks data lokal milik pengguna yang dihapus saat LOGOUT (PC bersama):
+ * cermin draf Editor Laporan (`reportEditor/state/draftStore.js` DRAFT_PREFIX).
+ */
+export const USER_DATA_PREFIXES = Object.freeze(['reportEditor:draft:']);
+
 function isNative() {
   try {
     return typeof window !== 'undefined' && !!window.Capacitor?.isNativePlatform?.();
@@ -64,10 +70,24 @@ export function purgeSensitiveCaches() {
   } catch { /* non-kritis */ }
 }
 
-/** Hapus sesi di SEMUA lapisan (logout / 401 / token kedaluwarsa). */
-export function clearAuth() {
+/**
+ * Hapus sesi di SEMUA lapisan (logout / 401 / token kedaluwarsa).
+ *
+ * Bawaan (logout) juga menghapus data lokal milik pengguna (USER_DATA_PREFIXES,
+ * mis. cermin draf Editor Laporan). Jalur sesi kedaluwarsa (401 / token habis)
+ * memanggil `{ keepUserData: true }`: cermin draf berkunci id pengguna, jadi
+ * aman disimpan agar perubahan bisa dipulihkan setelah login ulang.
+ *
+ * @param {{ keepUserData?: boolean }} [opts]
+ */
+export function clearAuth({ keepUserData = false } = {}) {
   localStore.removeItem('token');
   localStore.removeItem('user');
+  if (!keepUserData) {
+    USER_DATA_PREFIXES.forEach((prefix) => {
+      try { localStore.removeByPrefix(prefix); } catch { /* non-kritis */ }
+    });
+  }
   purgeSensitiveCaches();
   if (!isNative()) return;
   // Fire-and-forget: pemanggil sinkron (interceptor/route guard) tak perlu menunggu.

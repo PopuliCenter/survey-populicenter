@@ -1,0 +1,558 @@
+{
+  "sources": [
+    {
+      "question_id": "q-gender",
+      "text": "Jenis kelamin responden",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Laki-laki"
+        },
+        {
+          "value": "2",
+          "label": "Perempuan"
+        }
+      ],
+      "kinds": [
+        "question"
+      ],
+      "suggestion": {
+        "id": "bd_gender",
+        "label": "Jenis Kelamin",
+        "source": {
+          "kind": "question",
+          "question_id": "q-gender",
+          "groups": null,
+          "rest_label": null
+        }
+      }
+    },
+    {
+      "question_id": "q-age",
+      "text": "Kelompok usia responden",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "17-25 tahun"
+        },
+        {
+          "value": "2",
+          "label": "26-35 tahun"
+        },
+        {
+          "value": "3",
+          "label": "36-45 tahun"
+        },
+        {
+          "value": "4",
+          "label": "46-55 tahun"
+        },
+        {
+          "value": "5",
+          "label": "56 tahun ke atas"
+        }
+      ],
+      "kinds": [
+        "question"
+      ],
+      "suggestion": {
+        "id": "bd_age",
+        "label": "Kelompok Usia",
+        "source": {
+          "kind": "question",
+          "question_id": "q-age",
+          "groups": null,
+          "rest_label": null
+        }
+      }
+    },
+    {
+      "question_id": "q-prov",
+      "text": "Provinsi tempat tinggal responden",
+      "type": "indonesia_region",
+      "options": null,
+      "kinds": [
+        "province_region"
+      ],
+      "suggestion": {
+        "id": "bd_region",
+        "label": "Wilayah",
+        "source": {
+          "kind": "province_region",
+          "question_id": "q-prov",
+          "scheme": "populi4",
+          "groups": null
+        }
+      }
+    },
+    {
+      "question_id": "q-puas",
+      "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Sangat puas"
+        },
+        {
+          "value": "2",
+          "label": "Puas"
+        },
+        {
+          "value": "3",
+          "label": "Tidak puas"
+        },
+        {
+          "value": "4",
+          "label": "Sangat tidak puas"
+        },
+        {
+          "value": "8",
+          "label": "Tidak tahu"
+        }
+      ],
+      "kinds": [
+        "question"
+      ],
+      "suggestion": null
+    },
+    {
+      "question_id": "q-arah",
+      "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Jauh meningkat"
+        },
+        {
+          "value": "2",
+          "label": "Sedikit meningkat"
+        },
+        {
+          "value": "3",
+          "label": "Sama saja"
+        },
+        {
+          "value": "4",
+          "label": "Sedikit menurun"
+        },
+        {
+          "value": "5",
+          "label": "Jauh menurun"
+        },
+        {
+          "value": "8",
+          "label": "Tidak tahu"
+        }
+      ],
+      "kinds": [
+        "question"
+      ],
+      "suggestion": null
+    },
+    {
+      "question_id": "q-rating",
+      "text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)?",
+      "type": "rating_scale",
+      "options": {
+        "min": 1,
+        "max": 10
+      },
+      "kinds": [
+        "question"
+      ],
+      "suggestion": null
+    }
+  ],
+  "targets": [
+    {
+      "question_id": "q-gender",
+      "text": "Jenis kelamin responden",
+      "type": "single_choice",
+      "matrix_rows": null
+    },
+    {
+      "question_id": "q-age",
+      "text": "Kelompok usia responden",
+      "type": "single_choice",
+      "matrix_rows": null
+    },
+    {
+      "question_id": "q-puas",
+      "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+      "type": "single_choice",
+      "matrix_rows": null
+    },
+    {
+      "question_id": "q-arah",
+      "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+      "type": "single_choice",
+      "matrix_rows": null
+    },
+    {
+      "question_id": "q-rating",
+      "text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)?",
+      "type": "rating_scale",
+      "matrix_rows": null
+    },
+    {
+      "question_id": "q-matrix",
+      "text": "Bagaimana penilaian Anda terhadap fasilitas berikut?",
+      "type": "matrix",
+      "matrix_rows": [
+        "Kebersihan",
+        "Keamanan",
+        "Transportasi umum"
+      ]
+    }
+  ],
+  "region_schemes": {
+    "populi4": {
+      "label": "4 wilayah (template Populi)",
+      "groups": [
+        {
+          "key": "sumatera",
+          "label": "Sumatera",
+          "note": null,
+          "provinces": [
+            "ACEH",
+            "SUMATERA UTARA",
+            "SUMATERA BARAT",
+            "RIAU",
+            "KEPULAUAN RIAU",
+            "JAMBI",
+            "SUMATERA SELATAN",
+            "KEPULAUAN BANGKA BELITUNG",
+            "BENGKULU",
+            "LAMPUNG"
+          ]
+        },
+        {
+          "key": "jawa_barat",
+          "label": "Jawa bagian barat",
+          "note": "DKI Jakarta, Banten, Jawa Barat",
+          "provinces": [
+            "JAKARTA",
+            "BANTEN",
+            "JAWA BARAT"
+          ]
+        },
+        {
+          "key": "jawa_tengah_timur",
+          "label": "Jawa bagian tengah/timur",
+          "note": "Jawa Timur, Jawa Tengah, DIY",
+          "provinces": [
+            "JAWA TIMUR",
+            "JAWA TENGAH",
+            "YOGYAKARTA"
+          ]
+        },
+        {
+          "key": "indonesia_timur",
+          "label": "Indonesia Timur",
+          "note": null,
+          "provinces": [
+            "BALI",
+            "NUSA TENGGARA BARAT",
+            "NUSA TENGGARA TIMUR",
+            "KALIMANTAN BARAT",
+            "KALIMANTAN TENGAH",
+            "KALIMANTAN SELATAN",
+            "KALIMANTAN TIMUR",
+            "KALIMANTAN UTARA",
+            "SULAWESI UTARA",
+            "GORONTALO",
+            "SULAWESI TENGAH",
+            "SULAWESI BARAT",
+            "SULAWESI SELATAN",
+            "SULAWESI TENGGARA",
+            "MALUKU",
+            "MALUKU UTARA",
+            "PAPUA",
+            "PAPUA BARAT",
+            "PAPUA BARAT DAYA",
+            "PAPUA TENGAH",
+            "PAPUA PEGUNUNGAN",
+            "PAPUA SELATAN"
+          ]
+        }
+      ]
+    },
+    "pulau7": {
+      "label": "7 pulau besar",
+      "groups": [
+        {
+          "key": "sumatera",
+          "label": "Sumatera",
+          "note": null,
+          "provinces": [
+            "ACEH",
+            "SUMATERA UTARA",
+            "SUMATERA BARAT",
+            "RIAU",
+            "KEPULAUAN RIAU",
+            "JAMBI",
+            "SUMATERA SELATAN",
+            "KEPULAUAN BANGKA BELITUNG",
+            "BENGKULU",
+            "LAMPUNG"
+          ]
+        },
+        {
+          "key": "jawa",
+          "label": "Jawa",
+          "note": null,
+          "provinces": [
+            "JAKARTA",
+            "JAWA BARAT",
+            "BANTEN",
+            "JAWA TENGAH",
+            "YOGYAKARTA",
+            "JAWA TIMUR"
+          ]
+        },
+        {
+          "key": "bali_nusra",
+          "label": "Bali & Nusa Tenggara",
+          "note": null,
+          "provinces": [
+            "BALI",
+            "NUSA TENGGARA BARAT",
+            "NUSA TENGGARA TIMUR"
+          ]
+        },
+        {
+          "key": "kalimantan",
+          "label": "Kalimantan",
+          "note": null,
+          "provinces": [
+            "KALIMANTAN BARAT",
+            "KALIMANTAN TENGAH",
+            "KALIMANTAN SELATAN",
+            "KALIMANTAN TIMUR",
+            "KALIMANTAN UTARA"
+          ]
+        },
+        {
+          "key": "sulawesi",
+          "label": "Sulawesi",
+          "note": null,
+          "provinces": [
+            "SULAWESI UTARA",
+            "GORONTALO",
+            "SULAWESI TENGAH",
+            "SULAWESI BARAT",
+            "SULAWESI SELATAN",
+            "SULAWESI TENGGARA"
+          ]
+        },
+        {
+          "key": "maluku",
+          "label": "Maluku",
+          "note": null,
+          "provinces": [
+            "MALUKU",
+            "MALUKU UTARA"
+          ]
+        },
+        {
+          "key": "papua",
+          "label": "Papua",
+          "note": null,
+          "provinces": [
+            "PAPUA",
+            "PAPUA BARAT",
+            "PAPUA BARAT DAYA",
+            "PAPUA TENGAH",
+            "PAPUA PEGUNUNGAN",
+            "PAPUA SELATAN"
+          ]
+        }
+      ]
+    }
+  },
+  "default_age_bands": [
+    {
+      "label": "17-25 tahun",
+      "min": 17,
+      "max": 25
+    },
+    {
+      "label": "26-35 tahun",
+      "min": 26,
+      "max": 35
+    },
+    {
+      "label": "36-45 tahun",
+      "min": 36,
+      "max": 45
+    },
+    {
+      "label": "46-55 tahun",
+      "min": 46,
+      "max": 55
+    },
+    {
+      "label": "56 tahun ke atas",
+      "min": 56,
+      "max": null
+    }
+  ],
+  "provinces": [
+    {
+      "key": "ACEH",
+      "label": "Aceh"
+    },
+    {
+      "key": "BALI",
+      "label": "Bali"
+    },
+    {
+      "key": "BANTEN",
+      "label": "Banten"
+    },
+    {
+      "key": "BENGKULU",
+      "label": "Bengkulu"
+    },
+    {
+      "key": "YOGYAKARTA",
+      "label": "DI Yogyakarta"
+    },
+    {
+      "key": "JAKARTA",
+      "label": "DKI Jakarta"
+    },
+    {
+      "key": "GORONTALO",
+      "label": "Gorontalo"
+    },
+    {
+      "key": "JAMBI",
+      "label": "Jambi"
+    },
+    {
+      "key": "JAWA BARAT",
+      "label": "Jawa Barat"
+    },
+    {
+      "key": "JAWA TENGAH",
+      "label": "Jawa Tengah"
+    },
+    {
+      "key": "JAWA TIMUR",
+      "label": "Jawa Timur"
+    },
+    {
+      "key": "KALIMANTAN BARAT",
+      "label": "Kalimantan Barat"
+    },
+    {
+      "key": "KALIMANTAN SELATAN",
+      "label": "Kalimantan Selatan"
+    },
+    {
+      "key": "KALIMANTAN TENGAH",
+      "label": "Kalimantan Tengah"
+    },
+    {
+      "key": "KALIMANTAN TIMUR",
+      "label": "Kalimantan Timur"
+    },
+    {
+      "key": "KALIMANTAN UTARA",
+      "label": "Kalimantan Utara"
+    },
+    {
+      "key": "KEPULAUAN BANGKA BELITUNG",
+      "label": "Kepulauan Bangka Belitung"
+    },
+    {
+      "key": "KEPULAUAN RIAU",
+      "label": "Kepulauan Riau"
+    },
+    {
+      "key": "LAMPUNG",
+      "label": "Lampung"
+    },
+    {
+      "key": "MALUKU",
+      "label": "Maluku"
+    },
+    {
+      "key": "MALUKU UTARA",
+      "label": "Maluku Utara"
+    },
+    {
+      "key": "NUSA TENGGARA BARAT",
+      "label": "Nusa Tenggara Barat"
+    },
+    {
+      "key": "NUSA TENGGARA TIMUR",
+      "label": "Nusa Tenggara Timur"
+    },
+    {
+      "key": "PAPUA",
+      "label": "Papua"
+    },
+    {
+      "key": "PAPUA BARAT",
+      "label": "Papua Barat"
+    },
+    {
+      "key": "PAPUA BARAT DAYA",
+      "label": "Papua Barat Daya"
+    },
+    {
+      "key": "PAPUA PEGUNUNGAN",
+      "label": "Papua Pegunungan"
+    },
+    {
+      "key": "PAPUA SELATAN",
+      "label": "Papua Selatan"
+    },
+    {
+      "key": "PAPUA TENGAH",
+      "label": "Papua Tengah"
+    },
+    {
+      "key": "RIAU",
+      "label": "Riau"
+    },
+    {
+      "key": "SULAWESI BARAT",
+      "label": "Sulawesi Barat"
+    },
+    {
+      "key": "SULAWESI SELATAN",
+      "label": "Sulawesi Selatan"
+    },
+    {
+      "key": "SULAWESI TENGAH",
+      "label": "Sulawesi Tengah"
+    },
+    {
+      "key": "SULAWESI TENGGARA",
+      "label": "Sulawesi Tenggara"
+    },
+    {
+      "key": "SULAWESI UTARA",
+      "label": "Sulawesi Utara"
+    },
+    {
+      "key": "SUMATERA BARAT",
+      "label": "Sumatera Barat"
+    },
+    {
+      "key": "SUMATERA SELATAN",
+      "label": "Sumatera Selatan"
+    },
+    {
+      "key": "SUMATERA UTARA",
+      "label": "Sumatera Utara"
+    }
+  ]
+}

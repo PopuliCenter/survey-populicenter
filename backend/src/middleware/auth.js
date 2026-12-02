@@ -78,6 +78,23 @@ const ROLE_INHERITS = {
 };
 
 /**
+ * roleAllowed - versi murni dari pemeriksaan requireRole (tanpa req/res), untuk
+ * keputusan di dalam handler (mis. `can_edit`, body diabaikan bagi non-editor).
+ * @param {string} role - role pengguna
+ * @param {string | string[]} roles - role yang diizinkan
+ * @param {{ deny?: string[] }} [options] - role yang ditolak walau mewarisi
+ * @returns {boolean}
+ */
+function roleAllowed(role, roles, options = {}) {
+  const allowedRoles = Array.isArray(roles) ? roles : [roles];
+  const denied = (options && options.deny) || [];
+  if (denied.includes(role)) return false;
+  if (allowedRoles.includes(role)) return true;
+  const base = ROLE_INHERITS[role];
+  return Boolean(base && allowedRoles.includes(base));
+}
+
+/**
  * requireRole - Check req.user.role matches one of the allowed roles
  * (atau role dasarnya bila role turunan). Returns 403 for access denied.
  * @param {string | string[]} roles - Single role or array of allowed roles
@@ -85,16 +102,12 @@ const ROLE_INHERITS = {
  *        (mis. asisten_supervisor pada rute manajemen survei).
  */
 function requireRole(roles, options = {}) {
-  const allowedRoles = new Set(Array.isArray(roles) ? roles : [roles]);
-  const denied = new Set(options.deny || []);
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ error: 'Sesi telah berakhir, silakan login kembali' });
     }
 
-    const role = req.user.role;
-    const base = ROLE_INHERITS[role];
-    const permitted = !denied.has(role) && (allowedRoles.has(role) || (base && allowedRoles.has(base)));
+    const permitted = roleAllowed(req.user.role, roles, options);
 
     if (!permitted) {
       return res.status(403).json({ error: 'Anda tidak memiliki izin untuk mengakses resource ini' });
@@ -116,5 +129,6 @@ function isValidRole(roleStr) {
 module.exports = {
   authMiddleware,
   requireRole,
+  roleAllowed,
   isValidRole,
 };

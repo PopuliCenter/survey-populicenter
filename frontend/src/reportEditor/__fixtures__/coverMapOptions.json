@@ -1,0 +1,75 @@
+{
+  "provinces": [
+    {
+      "code": "31",
+      "name": "DKI Jakarta"
+    },
+    {
+      "code": "32",
+      "name": "Jawa Barat"
+    },
+    {
+      "code": "33",
+      "name": "Jawa Tengah"
+    },
+    {
+      "code": "34",
+      "name": "DI Yogyakarta"
+    },
+    {
+      "code": "35",
+      "name": "Jawa Timur"
+    },
+    {
+      "code": "36",
+      "name": "Banten"
+    }
+  ],
+  "regencies": [
+    {
+      "code": "3171",
+      "name": "Kota Adm. Jakarta Pusat",
+      "province_code": "31"
+    },
+    {
+      "code": "3172",
+      "name": "Kota Adm. Jakarta Utara",
+      "province_code": "31"
+    },
+    {
+      "code": "3201",
+      "name": "Kab. Bogor",
+      "province_code": "32"
+    },
+    {
+      "code": "3204",
+      "name": "Kab. Bandung",
+      "province_code": "32"
+    },
+    {
+      "code": "3273",
+      "name": "Kota Bandung",
+      "province_code": "32"
+    },
+    {
+      "code": "3374",
+      "name": "Kota Semarang",
+      "province_code": "33"
+    },
+    {
+      "code": "3471",
+      "name": "Kota Yogyakarta",
+      "province_code": "34"
+    },
+    {
+      "code": "3578",
+      "name": "Kota Surabaya",
+      "province_code": "35"
+    },
+    {
+      "code": "3671",
+      "name": "Kota Tangerang",
+      "province_code": "36"
+    }
+  ]
+}

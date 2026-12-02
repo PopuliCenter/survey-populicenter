@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import Layout from '../components/Layout';
 import SurveySelector from '../components/SurveySelector';
@@ -6,9 +7,10 @@ import PublicationPanel from '../components/PublicationPanel';
 import MonitoringPanel from '../components/MonitoringPanel';
 import SpreadsheetFeedPanel from '../components/SpreadsheetFeedPanel';
 import SamplingTargetModal from '../components/SamplingTargetModal';
-import ReportConfigModal from '../components/ReportConfigModal';
 import { useToast } from '../components/Toast';
 import api from '../services/api';
+import { localStore } from '../utils/safeStorage';
+import { readBlobError, saveBlobResponse } from '../utils/download';
 
 // ─── Job Status Badge ─────────────────────────────────────────────────────────
 /**
@@ -90,23 +92,10 @@ function ExportJobTracker({ job, onDone }) {
     api
       .get(`/reports/exports/${job.jobId}/download`, { responseType: 'blob' })
       .then((res) => {
-        const contentDisposition = res.headers['content-disposition'] || '';
-        const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
-        const filename =
-          filenameMatch?.[1] ||
-          `export_${job.jobId}.${job.format === 'xlsx' ? 'xlsx' : 'csv'}`;
-
-        const blobUrl = window.URL.createObjectURL(new Blob([res.data]));
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(blobUrl);
+        saveBlobResponse(res, `export_${job.jobId}.${job.format === 'xlsx' ? 'xlsx' : 'csv'}`);
       })
-      .catch((err) => {
-        setError(err.response?.data?.message || err.message || 'Gagal mengunduh file.');
+      .catch(async (err) => {
+        setError(await readBlobError(err, 'Gagal mengunduh file.'));
       });
   }
 
@@ -174,6 +163,9 @@ function ExportJobTracker({ job, onDone }) {
   );
 }
 
+const EDITOR_LINK_CLASS =
+  'inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300';
+
 // ─── Reports Page ─────────────────────────────────────────────────────────────
 /**
  * Reports & Export page for admin.
@@ -193,10 +185,14 @@ function Reports() {
 
   // ── Current user ────────────────────────────────────────────────────────────
   const currentUser = (() => {
-    try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
+    try { return JSON.parse(localStore.getItem('user') || '{}'); } catch { return {}; }
   })();
   const isViewer = ['viewer', 'partner_lokal'].includes(currentUser.role);
   const isAdmin = currentUser.role === 'admin';
+  // Editor laporan: admin/supervisor (+ asisten) mengubah; viewer & partner lokal hanya melihat.
+  const canEditReport = ['admin', 'supervisor', 'asisten_supervisor'].includes(currentUser.role);
+  const [searchParams] = useSearchParams();
+  const surveyFromUrl = searchParams.get('survey') || '';
 
   // ── Dropdown data ───────────────────────────────────────────────────────────
   const [surveys, setSurveys] = useState([]);
@@ -204,7 +200,8 @@ function Reports() {
   const [tpdList, setTpdList] = useState([]);
 
   // ── Filter state ────────────────────────────────────────────────────────────
-  const [selectedSurveyId, setSelectedSurveyId] = useState('');
+  // ?survey=<id> (mis. dari tautan kembali Editor Laporan) memilih survei itu sejak awal.
+  const [selectedSurveyId, setSelectedSurveyId] = useState(surveyFromUrl);
   const [selectedTpdId, setSelectedTpdId] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -222,8 +219,6 @@ function Reports() {
 
   // ── Modal target sampling per provinsi ──────────────────────────────────────
   const [showTargets, setShowTargets] = useState(false);
-  // ── Modal konfigurasi laporan PPTX ──────────────────────────────────────────
-  const [showReportConfig, setShowReportConfig] = useState(false);
 
   // ── Load dropdown data on mount ─────────────────────────────────────────────
   useEffect(() => {
@@ -261,20 +256,9 @@ function Reports() {
   }
 
   // ── Handle sync download (blob response) ────────────────────────────────────
-  function triggerBlobDownload(blobData, headers, format) {
-    const contentDisposition = headers['content-disposition'] || '';
-    const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+  function triggerBlobDownload(res, format) {
     const ext = format === 'xlsx' ? 'xlsx' : format === 'pptx' ? 'pptx' : 'csv';
-    const filename = filenameMatch?.[1] || `export_${selectedSurveyId}.${ext}`;
-
-    const blobUrl = window.URL.createObjectURL(new Blob([blobData]));
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(blobUrl);
+    saveBlobResponse(res, `export_${selectedSurveyId}.${ext}`);
   }
 
   // ── Handle export ───────────────────────────────────────────────────────────
@@ -320,7 +304,7 @@ function Reports() {
         }
       } else {
         // Sync export: trigger browser download
-        triggerBlobDownload(res.data, res.headers, format);
+        triggerBlobDownload(res, format);
         toast.success(`Ekspor ${format.toUpperCase()} berhasil diunduh.`);
       }
     } catch (err) {
@@ -374,15 +358,10 @@ function Reports() {
         {},
         { responseType: 'blob' }
       );
-      triggerBlobDownload(res.data, res.headers, 'pptx');
+      triggerBlobDownload(res, 'pptx');
       toast.success('Laporan PPTX berhasil diunduh.');
     } catch (err) {
-      let msg = 'Gagal membuat laporan PPTX.';
-      if (err.response?.data instanceof Blob) {
-        try { msg = JSON.parse(await err.response.data.text()).error || msg; } catch { /* keep default */ }
-      } else {
-        msg = err.response?.data?.error || err.message || msg;
-      }
+      const msg = await readBlobError(err, 'Gagal membuat laporan PPTX.');
       setExportError(msg);
       toast.error(msg);
     } finally {
@@ -658,21 +637,24 @@ function Reports() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (!selectedSurveyId) { setExportError('Pilih survei terlebih dahulu.'); return; }
-                setShowReportConfig(true);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
-              aria-label="Konfigurasi laporan PPTX"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              Konfigurasi laporan
-            </button>
+            {selectedSurveyId ? (
+              <Link
+                to={`/reports/${encodeURIComponent(selectedSurveyId)}/editor`}
+                className={EDITOR_LINK_CLASS}
+              >
+                <Icon name="sliders" className="w-4 h-4" />
+                {canEditReport ? 'Editor laporan' : 'Pratinjau laporan'}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setExportError('Pilih survei terlebih dahulu.')}
+                className={EDITOR_LINK_CLASS}
+              >
+                <Icon name="sliders" className="w-4 h-4" />
+                {canEditReport ? 'Editor laporan' : 'Pratinjau laporan'}
+              </button>
+            )}
           </div>
 
           <p className="text-xs text-gray-500">
@@ -745,14 +727,6 @@ function Reports() {
             surveyId={selectedSurveyId}
             surveyTitle={getSelectedSurveyTitle()}
             onClose={() => setShowTargets(false)}
-          />
-        )}
-
-        {showReportConfig && selectedSurveyId && (
-          <ReportConfigModal
-            surveyId={selectedSurveyId}
-            surveyTitle={getSelectedSurveyTitle()}
-            onClose={() => setShowReportConfig(false)}
           />
         )}
 

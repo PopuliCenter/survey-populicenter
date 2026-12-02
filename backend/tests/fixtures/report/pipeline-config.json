@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "rev": 5,
+  "updated_at": "2026-11-20T08:00:00.000Z",
+  "updated_by": { "id": "f1c2a3b4-0000-4000-8000-0000000000aa", "email": "analis@example.org" },
+  "mode": "online",
+  "cover": {
+    "client": { "value": "Lembaga Contoh" },
+    "map": { "mode": "provinsi", "codes": ["32"], "image": null }
+  },
+  "confidential": { "enabled": true },
+  "methodology_fields": {
+    "extra_notes": { "value": ["Catatan contoh untuk uji asap pipeline laporan."] }
+  },
+  "demographics": ["q-gender", "q-prov"],
+  "section_groups": [
+    {
+      "id": "g_kinerja01",
+      "title": "Kinerja Layanan",
+      "subtitle": "Penilaian warga terhadap layanan publik",
+      "show_divider": true,
+      "question_ids": ["q-puas", "q-rating", "q-matrix"]
+    },
+    {
+      "id": "g_politik01",
+      "title": "Ekonomi dan Politik",
+      "show_divider": true,
+      "question_ids": ["q-arah", "q-partai", "q-media"]
+    }
+  ],
+  "questions": {
+    "q-puas": { "chart": "line" },
+    "q-partai": { "chart": "bar" },
+    "q-rating": { "chart": "auto" }
+  },
+  "narratives": {
+    "q-arah": "Narasi manual contoh: kondisi ekonomi rumah tangga responden relatif stabil dibandingkan tahun lalu.",
+    "xt:q-puas:bd_gender": "Narasi manual contoh: kepuasan laki-laki dan perempuan tidak jauh berbeda."
+  },
+  "waves": {
+    "current_code": null,
+    "chart_max": 7,
+    "line_max": 12,
+    "history_max": 12,
+    "items": [
+      { "id": "w_s1", "survey_id": "f1c2a3b4-0000-4000-8000-000000000101", "code": null, "order": 5, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_s2", "survey_id": "f1c2a3b4-0000-4000-8000-000000000102", "code": null, "order": 4, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_s3", "survey_id": "f1c2a3b4-0000-4000-8000-000000000103", "code": null, "order": 3, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_s4", "survey_id": "f1c2a3b4-0000-4000-8000-000000000104", "code": null, "order": 2, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_s5", "survey_id": "f1c2a3b4-0000-4000-8000-000000000105", "code": null, "order": 1, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_s6", "survey_id": "f1c2a3b4-0000-4000-8000-000000000106", "code": null, "order": 0, "in_charts": true, "in_history": true, "period_override": null, "mode_override": null },
+      { "id": "w_manual", "survey_id": null, "code": "Ags 25", "order": -1, "in_charts": false, "in_history": true, "period_override": "4-8 Agustus 2025", "mode_override": "tatap_muka" }
+    ]
+  },
+  "question_map": {
+    "q-puas": { "f1c2a3b4-0000-4000-8000-000000000106": "p6-puas" }
+  },
+  "crosstabs": {
+    "low_n_threshold": 30,
+    "min_n_display": 0,
+    "mark_low_n": true,
+    "breakdowns": [
+      { "id": "bd_gender", "label": "Jenis Kelamin", "source": { "kind": "question", "question_id": "q-gender", "groups": null, "rest_label": null } },
+      { "id": "bd_region", "label": "Wilayah", "source": { "kind": "province_region", "question_id": "q-prov", "scheme": "populi4", "groups": null } },
+      {
+        "id": "bd_age",
+        "label": "Kelompok Usia",
+        "source": {
+          "kind": "age_bands",
+          "question_id": "q-age",
+          "bands": [
+            { "label": "17-25 tahun", "min": 17, "max": 25 },
+            { "label": "26-35 tahun", "min": 26, "max": 35 },
+            { "label": "36-45 tahun", "min": 36, "max": 45 },
+            { "label": "46-55 tahun", "min": 46, "max": 55 },
+            { "label": "56 tahun ke atas", "min": 56, "max": null }
+          ]
+        }
+      }
+    ],
+    "targets": [
+      { "question_id": "q-puas", "matrix_row": null, "breakdown_ids": null, "column_groups": null, "title": "Kepuasan terhadap layanan publik" },
+      { "question_id": "q-partai", "matrix_row": null, "breakdown_ids": ["bd_gender", "bd_region"], "column_groups": null, "title": null },
+      { "question_id": "q-matrix", "matrix_row": "Keamanan", "breakdown_ids": ["bd_gender"], "column_groups": null, "title": null }
+    ]
+  }
+}

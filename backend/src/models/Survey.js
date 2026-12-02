@@ -93,7 +93,10 @@ module.exports = (sequelize) => {
       type: DataTypes.JSONB,
       allowNull: false,
       defaultValue: {},
-      // { methodology, narratives:{qid:text}, demographics:[qid], sections:{qid:label} }
+      // v2: lihat utils/report/config/reportConfig.js (version, rev, mode, cover, confidential,
+      // methodology_fields, demographics, section_groups, questions, narratives, narrative_meta,
+      // slides, waves, question_map, crosstabs) + cermin v1 (sections, methodology). Tanpa
+      // validator model: rute adalah satu-satunya validator.
     },
     // ── Tarik ke Spreadsheet (feed CSV bertoken) ──────────────────────────────
     // Token rahasia pada URL memberi akses BACA CSV tanpa login, agar Google

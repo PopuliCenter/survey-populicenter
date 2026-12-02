@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import { clearAuth } from './utils/authStorage';
 import { localStore } from './utils/safeStorage';
 import { isTokenExpired, getValidSession, homePathForUser } from './utils/session';
+import { prefetchKeysForRole } from './utils/routePrefetch';
 
 // ─── Lazy-loaded pages (code-splitting per rute) ──────────────────────────────
 // Tiap halaman jadi chunk terpisah → bundle awal kecil. Importer dipakai ulang
@@ -20,6 +21,7 @@ const importers = {
   responses: () => import('./pages/Responses'),
   responseDetail: () => import('./pages/ResponseDetail'),
   reports: () => import('./pages/Reports'),
+  reportEditor: () => import('./pages/ReportEditor'),
   map: () => import('./pages/MapView'),
   audit: () => import('./pages/AuditLog'),
   cleanup: () => import('./pages/Cleanup'),
@@ -37,6 +39,7 @@ const SurveyBuilder = lazy(importers.builder);
 const Responses = lazy(importers.responses);
 const ResponseDetail = lazy(importers.responseDetail);
 const Reports = lazy(importers.reports);
+const ReportEditor = lazy(importers.reportEditor);
 const MapView = lazy(importers.map);
 const AuditLog = lazy(importers.audit);
 const Cleanup = lazy(importers.cleanup);
@@ -52,9 +55,12 @@ const PublicResults = lazy(() => import('./public/PublicResults'));
 const PublicMonitor = lazy(() => import('./public/PublicMonitor'));
 
 // Prefetch chunk rute dashboard saat browser idle → klik menu jadi instan
-// (chunk sudah ter-cache, tidak ada layar kosong + spinner).
+// (chunk sudah ter-cache, tidak ada layar kosong + spinner). Hanya rute yang
+// boleh dibuka peran pengguna (TPD tidak mengunduh Editor Laporan dsb.).
 function prefetchRoutes() {
-  Object.values(importers).forEach((fn) => { fn().catch(() => {}); });
+  const session = getValidSession();
+  const role = session && session.user ? session.user.role : null;
+  prefetchKeysForRole(role, Object.keys(importers)).forEach((k) => { importers[k]().catch(() => {}); });
 }
 
 // Fallback saat chunk halaman sedang diunduh.
@@ -96,7 +102,7 @@ function ProtectedRoute({ children, role }) {
 
   if (!token || isTokenExpired(token)) {
     if (token) {
-      clearAuth(); // hapus di localStorage + penyimpanan natif
+      clearAuth({ keepUserData: true }); // token kedaluwarsa: hapus sesi, simpan cermin draf (berkunci id pengguna)
     }
     return <Navigate to="/login" replace />;
   }
@@ -240,6 +246,16 @@ function App() {
           element={
             <ProtectedRoute role={['admin', 'supervisor', 'viewer']}>
               <Reports />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Editor laporan PPTX per survei (viewer & partner lokal: lihat saja) */}
+        <Route
+          path="/reports/:surveyId/editor"
+          element={
+            <ProtectedRoute role={['admin', 'supervisor', 'viewer']}>
+              <ReportEditor />
             </ProtectedRoute>
           }
         />

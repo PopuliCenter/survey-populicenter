@@ -81,3 +81,38 @@ describe('berkas kerja tidak ikut artefak', () => {
     expect(fs.readFileSync(path.resolve(FE, 'scripts/release-android.cjs'), 'utf8')).toMatch(/findPrivateAssets\(path\.join\(ANDROID_DIR/);
   });
 });
+
+describe('pratinjau laporan selalu terang', () => {
+  // Slide & pratinjau tabel silang adalah gambar dokumen: tetap putih di mode malam.
+  const PREVIEW_DIR = 'reportEditor/preview';
+  const walkSrc = (dir, out = []) => {
+    for (const e of fs.readdirSync(path.resolve(SRC, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) {
+        if (e.name !== '__tests__') walkSrc(rel, out);
+      } else if (/\.(js|jsx)$/.test(e.name)) {
+        out.push(rel);
+      }
+    }
+    return out;
+  };
+
+  test('SlideCanvas & CrosstabTablePreview berlatar paper', () => {
+    expect(read(`${PREVIEW_DIR}/SlideCanvas.jsx`)).toMatch(/bg-paper/);
+    expect(read('reportEditor/crosstab/CrosstabTablePreview.jsx')).toMatch(/bg-paper/);
+  });
+
+  test('tidak ada token var(), varian dark:, atau CHART_THEMED di pratinjau', () => {
+    const files = [...walkSrc(PREVIEW_DIR), 'reportEditor/crosstab/CrosstabTablePreview.jsx'];
+    expect(files.length).toBeGreaterThan(5);
+    const found = files.filter((f) => /var\(--|dark:|CHART_THEMED/.test(read(f)));
+    expect(found).toEqual([]);
+  });
+
+  // Modal lama sudah dihapus WP5; penjaga ini mencegahnya kembali / diimpor lagi.
+  test('ReportConfigModal.jsx sudah dihapus dan tidak diimpor', () => {
+    expect(fs.existsSync(path.resolve(SRC, 'components/ReportConfigModal.jsx'))).toBe(false);
+    const importers = walkSrc('.').filter((f) => /ReportConfigModal/.test(read(f)));
+    expect(importers).toEqual([]);
+  });
+});

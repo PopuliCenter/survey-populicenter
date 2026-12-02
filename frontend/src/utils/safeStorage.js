@@ -25,6 +25,12 @@ function makeStore(kind) {
     store = null;
   }
   const mem = new Map();
+  function removeItem(key) {
+    try {
+      if (store) store.removeItem(key);
+    } catch { /* abaikan */ }
+    mem.delete(key);
+  }
   return {
     getItem(key) {
       if (mem.has(key)) return mem.get(key); // nilai terbaru yang gagal ditulis ke store
@@ -39,11 +45,22 @@ function makeStore(kind) {
       } catch { /* jatuh ke memori */ }
       mem.set(key, String(value));
     },
-    removeItem(key) {
+    removeItem,
+    /** Hapus semua kunci berawalan `prefix` (storage asli + memori). Mengembalikan jumlahnya. */
+    removeByPrefix(prefix) {
+      if (typeof prefix !== 'string' || !prefix) return 0;
+      const found = new Set();
       try {
-        if (store) store.removeItem(key);
-      } catch { /* abaikan */ }
-      mem.delete(key);
+        if (store) {
+          for (let i = 0; i < store.length; i += 1) {
+            const k = store.key(i);
+            if (typeof k === 'string' && k.startsWith(prefix)) found.add(k);
+          }
+        }
+      } catch { /* storage tak bisa dienumerasi — cukup memori */ }
+      for (const k of mem.keys()) if (k.startsWith(prefix)) found.add(k);
+      found.forEach(removeItem);
+      return found.size;
     },
   };
 }

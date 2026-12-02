@@ -103,13 +103,18 @@ app.use(cors({
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Device-Id', 'X-Device-Label'],
-  exposedHeaders: ['Content-Disposition', 'X-Total-Count', 'X-Page', 'X-Page-Size'],
+  exposedHeaders: ['Content-Disposition', 'X-Total-Count', 'X-Page', 'X-Page-Size', 'X-Report-Warnings'],
 }));
 
 // Explicit OPTIONS handler untuk preflight requests
 app.options('*', cors());
 
 // ─── Body Parsing ─────────────────────────────────────────────────────────────
+// Laporan v2: draf konfigurasi (narasi, gelombang, tabel silang) bisa melewati
+// batas bawaan 100 KB. Batas lebih longgar HANYA untuk rute ini (nginx 10M);
+// konfigurasi tersimpan tetap dibatasi 512 KB oleh normaliser.
+app.use(['/surveys/:id/report-config', '/reports/surveys/:id/deck-spec', '/reports/surveys/:id/waves/match',
+  '/reports/surveys/:id/crosstab-preview'], express.json({ limit: '900kb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -258,10 +263,15 @@ const { buildUserRoleRouter } = require('./routes/_userRoleRouter');
 app.use('/partner-lokal', buildUserRoleRouter({ role: 'partner_lokal', label: 'Partner Lokal' }));
 app.use('/asisten-supervisor', buildUserRoleRouter({ role: 'asisten_supervisor', label: 'Asisten Supervisor' }));
 app.use('/surveyors', require('./routes/surveyors'));
+// Laporan v2: dipasang SEBELUM router surveys agar /surveys/:id/report-config*
+// ditangani rute baru (router kosong → jatuh ke handler lama di surveys.js).
+app.use('/surveys', require('./routes/reportConfig'));
 app.use('/surveys', require('./routes/surveys'));
 app.use('/', require('./routes/questions'));
 app.use('/responses', require('./routes/responses'));
 app.use('/reports', require('./routes/reports'));
+app.use('/reports', require('./routes/reportData'));
+app.use('/reports', require('./routes/reportDeck'));
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/monitoring', require('./routes/monitoring'));
 app.use('/storage', require('./routes/storage'));

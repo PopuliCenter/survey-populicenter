@@ -8,8 +8,10 @@
  * menyentuh data response mentah. Aman diekspos ke internet.
  */
 
+const fs = require('fs');
 const express = require('express');
 const { stringify } = require('csv-stringify');
+const { PUBLIC_ASSETS, assetPath } = require('../utils/report/theme/theme');
 const { PublishedResult, MonitoringReport, Survey, Question, AppRelease } = require('../models');
 const { toPublicRelease } = require('../utils/appRelease');
 const { buildSnapshot, buildMonitoringSnapshot } = require('../utils/aggregateResults');
@@ -227,6 +229,40 @@ router.get('/feed/:token/mentah.csv', async (req, res, next) => {
     streamCsv(res, 'mentah.csv', headers, rows);
   } catch (error) {
     next(error);
+  }
+});
+
+// Aset merek laporan (watermark, latar titik, logo) dimuat sekali per proses.
+const reportAssetCache = new Map();
+
+/**
+ * GET /public/report-assets/:name — aset merek untuk pratinjau laporan v2
+ * (editor memuatnya sebagai blob). name ∈ watermark | dots | logo, TANPA
+ * ekstensi agar regex statis nginx `\.(png|jpg…)$` tidak menyambarnya. Hanya
+ * aset merek (tanpa data survei), jadi boleh di-cache publik 7 hari — header
+ * ditimpa di sini karena middleware di atas memasang `private, no-store`.
+ */
+router.get('/report-assets/:name', async (req, res, next) => {
+  try {
+    const name = String(req.params.name || '');
+    if (!Object.prototype.hasOwnProperty.call(PUBLIC_ASSETS, name)) {
+      return res.status(404).json({ error: 'Aset tidak ditemukan' });
+    }
+    const asset = PUBLIC_ASSETS[name];
+    let buf = reportAssetCache.get(name);
+    if (!buf) {
+      try {
+        buf = await fs.promises.readFile(assetPath(asset.file));
+      } catch {
+        return res.status(404).json({ error: 'Aset tidak ditemukan' });
+      }
+      reportAssetCache.set(name, buf);
+    }
+    res.set('Cache-Control', 'public, max-age=604800');
+    res.type(asset.type);
+    return res.send(buf);
+  } catch (error) {
+    return next(error);
   }
 });
 

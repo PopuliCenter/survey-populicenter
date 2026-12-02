@@ -1,0 +1,13 @@
+{
+  "narratives": {
+    "q-puas": "Narasi lama contoh: mayoritas responden menyatakan puas terhadap layanan publik.",
+    "q-partai": "Narasi lama contoh: preferensi partai masih tersebar."
+  },
+  "demographics": ["q-gender"],
+  "sections": {
+    "q-puas": "Kinerja Layanan",
+    "q-rating": "Kinerja Layanan",
+    "q-partai": "Preferensi Politik"
+  },
+  "methodology": "Catatan metodologi lama baris 1\nCatatan metodologi lama baris 2"
+}

@@ -1,0 +1,1865 @@
+{
+  "survey": {
+    "id": "f1c2a3b4-0000-4000-8000-000000000001",
+    "title": "Survei Contoh Kepuasan Layanan Publik",
+    "status": "active",
+    "type": "daerah",
+    "start_date": "2026-11-15T17:00:00.000Z",
+    "end_date": "2026-11-19T16:59:59.000Z"
+  },
+  "permissions": {
+    "can_edit": true
+  },
+  "config": {
+    "version": 2,
+    "rev": 4,
+    "updated_at": "2026-11-21T03:10:00.000Z",
+    "updated_by": {
+      "id": "f1c2a3b4-0000-4000-8000-0000000000aa",
+      "email": "analis@example.org"
+    },
+    "mode": "online",
+    "cover": {
+      "client": {
+        "value": "Dinas Contoh"
+      },
+      "map": {
+        "mode": "provinsi",
+        "codes": [
+          "31"
+        ],
+        "image": null
+      }
+    },
+    "methodology_fields": {
+      "weighting_note": {
+        "value": "Persentase dalam laporan ini tidak dibobot; komposisi sampel dapat dilihat pada tabel Profil Sampel."
+      },
+      "extra_notes": {
+        "value": [
+          "Total responden yang dianalisis tidak termasuk respons yang dikecualikan setelah pemeriksaan kualitas data."
+        ]
+      }
+    },
+    "demographics": [
+      "q-gender",
+      "q-age"
+    ],
+    "section_groups": [
+      {
+        "id": "g_layanan",
+        "title": "Kinerja Layanan",
+        "subtitle": "Penilaian warga",
+        "question_ids": [
+          "q-prov",
+          "q-puas",
+          "q-arah",
+          "q-rating",
+          "q-matrix"
+        ]
+      }
+    ],
+    "questions": {
+      "q-age": {
+        "sort": "questionnaire"
+      },
+      "q-prov": {
+        "hidden": true
+      },
+      "q-arah": {
+        "chart": "line"
+      }
+    },
+    "narratives": {
+      "q-rating": "Mayoritas responden memberi nilai 6–10 untuk kinerja pelayanan kelurahan."
+    },
+    "narrative_meta": {
+      "q-rating": {
+        "basis_hash": "0123456789ab",
+        "edited_at": "2026-11-20T08:00:00.000Z"
+      }
+    },
+    "waves": {
+      "current_code": null,
+      "chart_max": 7,
+      "line_max": 12,
+      "history_max": 12,
+      "items": [
+        {
+          "id": "w_ags25",
+          "survey_id": null,
+          "code": "Ags 25",
+          "order": 0,
+          "in_charts": false,
+          "in_history": true,
+          "period_override": "4-8 Agustus 2025",
+          "mode_override": "tatap_muka"
+        },
+        {
+          "id": "w_okt26",
+          "survey_id": "f1c2a3b4-0000-4000-8000-000000000003",
+          "code": null,
+          "order": 1,
+          "in_charts": true,
+          "in_history": true,
+          "period_override": null,
+          "mode_override": null
+        },
+        {
+          "id": "w_novi26",
+          "survey_id": "f1c2a3b4-0000-4000-8000-000000000002",
+          "code": null,
+          "order": 2,
+          "in_charts": true,
+          "in_history": true,
+          "period_override": null,
+          "mode_override": null
+        }
+      ]
+    },
+    "question_map": {
+      "q-arah": {
+        "f1c2a3b4-0000-4000-8000-000000000003": "p2-arah"
+      }
+    },
+    "crosstabs": {
+      "low_n_threshold": 30,
+      "min_n_display": 0,
+      "mark_low_n": true,
+      "breakdowns": [
+        {
+          "id": "bd_gender",
+          "label": "Jenis Kelamin",
+          "source": {
+            "kind": "question",
+            "question_id": "q-gender",
+            "groups": null,
+            "rest_label": null
+          }
+        },
+        {
+          "id": "bd_age",
+          "label": "Kelompok Usia",
+          "source": {
+            "kind": "question",
+            "question_id": "q-age",
+            "groups": null,
+            "rest_label": null
+          }
+        }
+      ],
+      "targets": [
+        {
+          "question_id": "q-puas",
+          "matrix_row": null,
+          "breakdown_ids": [
+            "bd_gender"
+          ],
+          "column_groups": null,
+          "title": "Kepuasan terhadap layanan publik"
+        }
+      ]
+    },
+    "sections": {
+      "q-prov": "Kinerja Layanan",
+      "q-puas": "Kinerja Layanan",
+      "q-arah": "Kinerja Layanan",
+      "q-rating": "Kinerja Layanan",
+      "q-matrix": "Kinerja Layanan"
+    },
+    "methodology": "Total responden yang dianalisis tidak termasuk respons yang dikecualikan setelah pemeriksaan kualitas data."
+  },
+  "_meta": {
+    "stored_version": 2,
+    "upgraded": false,
+    "can_edit": true,
+    "legacy_keys": [],
+    "warnings": []
+  },
+  "field_specs": [
+    {
+      "hideable": false,
+      "allowEmpty": true,
+      "group": "cover",
+      "key": "mode_label",
+      "kind": "text",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Label jenis survei",
+      "auto_kind": "derived",
+      "maxLength": 40,
+      "help": "Kosongkan bila sampul tidak perlu label jenis survei."
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "cover",
+      "key": "title_lines",
+      "kind": "lines",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Judul sampul",
+      "auto_kind": "derived",
+      "maxItems": 2,
+      "maxLength": 60,
+      "warnLength": 28,
+      "help": "Maksimal 2 baris; ditampilkan huruf kapital."
+    },
+    {
+      "hideable": false,
+      "allowEmpty": true,
+      "group": "cover",
+      "key": "client",
+      "kind": "text",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Klien",
+      "auto_kind": "none",
+      "maxLength": 120,
+      "help": "Tampil di sampul di bawah judul.",
+      "placeholder": "Mis. Dinas Contoh"
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "cover",
+      "key": "period_text",
+      "kind": "text",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Teks periode di sampul",
+      "auto_kind": "derived",
+      "maxLength": 60,
+      "help": "Ubah tanggalnya di tab Metodologi. Isi di sini hanya untuk teks khusus, mis. 'NOVEMBER 2026'."
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "title",
+      "kind": "text",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Judul slide metodologi",
+      "auto_kind": "boilerplate",
+      "maxLength": 80
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "sample_size",
+      "kind": "int",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": {
+        "online": "Data masuk (responden)",
+        "tatap_muka": "Jumlah sampel (responden)"
+      },
+      "auto_kind": "data",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "fieldwork_period",
+      "kind": "daterange",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Periode pengambilan data",
+      "auto_kind": "data"
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "province_count",
+      "kind": "int",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Jumlah provinsi",
+      "auto_kind": "data",
+      "min": 1,
+      "max": 38
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "data_summary",
+      "kind": "textarea",
+      "modes": [
+        "online"
+      ],
+      "label": "Ringkasan data dan sampel",
+      "auto_kind": "derived",
+      "maxLength": 400
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "design_notes",
+      "kind": "list",
+      "modes": [
+        "online"
+      ],
+      "label": "Catatan desain survei",
+      "auto_kind": "boilerplate",
+      "minItems": 1,
+      "maxItems": 8,
+      "maxLength": 400,
+      "help": "Gunakan **tebal** dan *miring* untuk penekanan."
+    },
+    {
+      "hideable": false,
+      "allowEmpty": true,
+      "group": "methodology",
+      "key": "population_sources",
+      "kind": "list",
+      "modes": [
+        "online"
+      ],
+      "label": "Sumber data target populasi",
+      "auto_kind": "none",
+      "maxItems": 8,
+      "maxLength": 400,
+      "placeholder": "Mis. Usia: data kependudukan 2025"
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "population",
+      "kind": "textarea",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Populasi",
+      "auto_kind": "boilerplate",
+      "maxLength": 600
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "sampling_method",
+      "kind": "textarea",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Metode penarikan sampel",
+      "auto_kind": "boilerplate",
+      "maxLength": 800
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "coverage",
+      "kind": "text",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Cakupan wilayah",
+      "auto_kind": "data",
+      "maxLength": 300
+    },
+    {
+      "hideable": false,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "confidence_level",
+      "kind": "select",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Tingkat kepercayaan",
+      "auto_kind": "boilerplate",
+      "options": [
+        90,
+        95,
+        99
+      ]
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "moe",
+      "kind": "pct",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Margin of error",
+      "auto_kind": "derived",
+      "min": 0.1,
+      "max": 20,
+      "decimals": 2,
+      "help": "Otomatis: z × √(0,25/n) (z = 1,96 pada tingkat kepercayaan 95%); asumsi simple random sampling."
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "interview_method",
+      "kind": "textarea",
+      "modes": [
+        "tatap_muka"
+      ],
+      "label": "Metode wawancara",
+      "auto_kind": "boilerplate",
+      "maxLength": 600
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "quality_control",
+      "kind": "textarea",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Kontrol kualitas",
+      "auto_kind": {
+        "online": "none",
+        "tatap_muka": "boilerplate"
+      },
+      "maxLength": 800
+    },
+    {
+      "hideable": false,
+      "allowEmpty": true,
+      "group": "methodology",
+      "key": "weighting_note",
+      "kind": "textarea",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Catatan pembobotan",
+      "auto_kind": "none",
+      "maxLength": 800,
+      "help": "Persentase di laporan ini **tidak dibobot**. Isi hanya untuk penjelasan; kosongkan agar tidak tampil."
+    },
+    {
+      "hideable": false,
+      "allowEmpty": true,
+      "group": "methodology",
+      "key": "extra_notes",
+      "kind": "list",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Catatan tambahan",
+      "auto_kind": "none",
+      "maxItems": 20,
+      "maxLength": 400,
+      "help": "Poin tambahan di slide metodologi."
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "wave_history",
+      "kind": "toggle",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Tabel riwayat gelombang",
+      "auto_kind": "data"
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "sample_profile",
+      "kind": "toggle",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Tabel profil sampel",
+      "auto_kind": "data"
+    },
+    {
+      "hideable": true,
+      "allowEmpty": false,
+      "group": "methodology",
+      "key": "province_table",
+      "kind": "toggle",
+      "modes": [
+        "online",
+        "tatap_muka"
+      ],
+      "label": "Tabel sebaran provinsi",
+      "auto_kind": "data"
+    }
+  ],
+  "stats": {
+    "n_valid": 1230,
+    "excluded_count": 12,
+    "reviewed_count": 400,
+    "fieldwork": {
+      "source": "responses",
+      "n": 1230,
+      "start_date": "2026-11-16",
+      "end_date": "2026-11-19",
+      "first_at": "2026-11-16T01:02:03.000Z",
+      "last_at": "2026-11-19T14:40:00.000Z",
+      "days": [
+        {
+          "date": "2026-11-16",
+          "n": 301
+        },
+        {
+          "date": "2026-11-17",
+          "n": 352
+        },
+        {
+          "date": "2026-11-18",
+          "n": 318
+        },
+        {
+          "date": "2026-11-19",
+          "n": 259
+        }
+      ],
+      "main_range": {
+        "start_date": "2026-11-16",
+        "end_date": "2026-11-19"
+      },
+      "outliers": []
+    },
+    "schedule": {
+      "start": "2026-11-16",
+      "end": "2026-11-19"
+    },
+    "province": {
+      "question_id": "q-prov",
+      "count": 6,
+      "provinces": [
+        {
+          "key": "JAWA BARAT",
+          "label": "Jawa Barat",
+          "n": 312
+        },
+        {
+          "key": "JAWA TIMUR",
+          "label": "Jawa Timur",
+          "n": 297
+        },
+        {
+          "key": "JAWA TENGAH",
+          "label": "Jawa Tengah",
+          "n": 268
+        },
+        {
+          "key": "JAKARTA",
+          "label": "DKI Jakarta",
+          "n": 154
+        },
+        {
+          "key": "BANTEN",
+          "label": "Banten",
+          "n": 121
+        },
+        {
+          "key": "YOGYAKARTA",
+          "label": "DI Yogyakarta",
+          "n": 76
+        }
+      ],
+      "unknown": [
+        {
+          "raw": "Luar Negeri",
+          "n": 2
+        }
+      ]
+    },
+    "target": {
+      "total": 1200,
+      "source": "region_targets"
+    },
+    "design": {
+      "rt_selection": false,
+      "rt_selection_count": 1,
+      "gender_parity": false,
+      "verifications": []
+    }
+  },
+  "resolved": {
+    "mode": {
+      "value": "online",
+      "is_auto": false
+    },
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-19",
+      "text_method": "16-19 November 2026",
+      "text_cover": "16 - 19 NOVEMBER 2026",
+      "text_footer": "16 – 19 NOVEMBER 2026"
+    },
+    "wave_code": "Nov II 26",
+    "cover": {
+      "fields": {
+        "mode_label": {
+          "key": "mode_label",
+          "group": "cover",
+          "applicable": true,
+          "value": "SURVEI ONLINE",
+          "display": "SURVEI ONLINE",
+          "is_auto": true,
+          "auto_kind": "derived",
+          "auto_value": "SURVEI ONLINE",
+          "auto_display": "SURVEI ONLINE",
+          "source": "Dari mode survei",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "title_lines": {
+          "key": "title_lines",
+          "group": "cover",
+          "applicable": true,
+          "value": [
+            "CONTOH KEPUASAN",
+            "LAYANAN PUBLIK"
+          ],
+          "display": [
+            "CONTOH KEPUASAN",
+            "LAYANAN PUBLIK"
+          ],
+          "is_auto": true,
+          "auto_kind": "derived",
+          "auto_value": [
+            "CONTOH KEPUASAN",
+            "LAYANAN PUBLIK"
+          ],
+          "auto_display": [
+            "CONTOH KEPUASAN",
+            "LAYANAN PUBLIK"
+          ],
+          "source": "Dari judul survei",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "client": {
+          "key": "client",
+          "group": "cover",
+          "applicable": true,
+          "value": "Dinas Contoh",
+          "display": "Dinas Contoh",
+          "is_auto": false,
+          "auto_kind": "none",
+          "auto_value": null,
+          "auto_display": null,
+          "source": null,
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "period_text": {
+          "key": "period_text",
+          "group": "cover",
+          "applicable": true,
+          "value": "16 - 19 NOVEMBER 2026",
+          "display": "16 - 19 NOVEMBER 2026",
+          "is_auto": true,
+          "auto_kind": "derived",
+          "auto_value": "16 - 19 NOVEMBER 2026",
+          "auto_display": "16 - 19 NOVEMBER 2026",
+          "source": "Dari periode di Metodologi",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        }
+      },
+      "mode_label": "SURVEI ONLINE",
+      "title_lines": [
+        "CONTOH KEPUASAN",
+        "LAYANAN PUBLIK"
+      ],
+      "client": "Dinas Contoh",
+      "period_heading": "PERIODE SURVEI",
+      "period_text": "16 - 19 NOVEMBER 2026",
+      "map": {
+        "mode": "provinsi",
+        "codes": [
+          "31"
+        ],
+        "image": null
+      }
+    },
+    "footer_text": "PERIODE SURVEI: 16 – 19 NOVEMBER 2026",
+    "confidential": {
+      "enabled": true,
+      "text": "CONFIDENTIAL - TIDAK UNTUK PUBLIKASI"
+    },
+    "methodology": {
+      "title": "METODE SURVEI",
+      "fields": {
+        "title": {
+          "key": "title",
+          "group": "methodology",
+          "applicable": true,
+          "value": "METODE SURVEI",
+          "display": "METODE SURVEI",
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": "METODE SURVEI",
+          "auto_display": "METODE SURVEI",
+          "source": "Teks baku",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "sample_size": {
+          "key": "sample_size",
+          "group": "methodology",
+          "applicable": true,
+          "value": 1230,
+          "display": "1.230",
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": 1230,
+          "auto_display": "1.230",
+          "source": "1.230 respons valid (tidak termasuk 12 yang dikecualikan)",
+          "hidden": false,
+          "visible": true,
+          "warnings": [
+            {
+              "code": "I_TARGET",
+              "level": "info",
+              "message": "Capaian 1.230 dari target 1.200 (102,5%).",
+              "path": "methodology_fields.sample_size"
+            }
+          ]
+        },
+        "fieldwork_period": {
+          "key": "fieldwork_period",
+          "group": "methodology",
+          "applicable": true,
+          "value": {
+            "start": "2026-11-16",
+            "end": "2026-11-19"
+          },
+          "display": "16-19 November 2026",
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": {
+            "start": "2026-11-16",
+            "end": "2026-11-19"
+          },
+          "auto_display": "16-19 November 2026",
+          "source": "Tanggal wawancara pertama–terakhir",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "province_count": {
+          "key": "province_count",
+          "group": "methodology",
+          "applicable": true,
+          "value": 6,
+          "display": "6",
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": 6,
+          "auto_display": "6",
+          "source": "Provinsi tercatat di pertanyaan wilayah",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "data_summary": {
+          "key": "data_summary",
+          "group": "methodology",
+          "applicable": true,
+          "value": "Survei online (WA blast): 1.230 responden di 6 provinsi, pada 16-19 November 2026.",
+          "display": "Survei online (WA blast): 1.230 responden di 6 provinsi, pada 16-19 November 2026.",
+          "is_auto": true,
+          "auto_kind": "derived",
+          "auto_value": "Survei online (WA blast): 1.230 responden di 6 provinsi, pada 16-19 November 2026.",
+          "auto_display": "Survei online (WA blast): 1.230 responden di 6 provinsi, pada 16-19 November 2026.",
+          "source": "Dari jumlah sampel, provinsi, dan periode",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "design_notes": {
+          "key": "design_notes",
+          "group": "methodology",
+          "applicable": true,
+          "value": [
+            "Survei menggunakan pendekatan **non-probability sampling**.",
+            "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+            "**Pengumpulan data dilakukan** secara daring (*online survey*) melalui mekanisme *blast* undangan survei via platform **WhatsApp**.",
+            "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center."
+          ],
+          "display": [
+            "Survei menggunakan pendekatan **non-probability sampling**.",
+            "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+            "**Pengumpulan data dilakukan** secara daring (*online survey*) melalui mekanisme *blast* undangan survei via platform **WhatsApp**.",
+            "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center."
+          ],
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": [
+            "Survei menggunakan pendekatan **non-probability sampling**.",
+            "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+            "**Pengumpulan data dilakukan** secara daring (*online survey*) melalui mekanisme *blast* undangan survei via platform **WhatsApp**.",
+            "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center."
+          ],
+          "auto_display": [
+            "Survei menggunakan pendekatan **non-probability sampling**.",
+            "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+            "**Pengumpulan data dilakukan** secara daring (*online survey*) melalui mekanisme *blast* undangan survei via platform **WhatsApp**.",
+            "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center."
+          ],
+          "source": "Teks baku survei online",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "population_sources": {
+          "key": "population_sources",
+          "group": "methodology",
+          "applicable": true,
+          "value": null,
+          "display": null,
+          "is_auto": true,
+          "auto_kind": "none",
+          "auto_value": null,
+          "auto_display": null,
+          "source": null,
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "population": {
+          "key": "population",
+          "group": "methodology",
+          "applicable": false,
+          "value": "Warga negara Indonesia yang telah memiliki hak pilih, yaitu berusia 17 tahun ke atas atau sudah menikah, dan berdomisili di wilayah survei.",
+          "display": "Warga negara Indonesia yang telah memiliki hak pilih, yaitu berusia 17 tahun ke atas atau sudah menikah, dan berdomisili di wilayah survei.",
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": "Warga negara Indonesia yang telah memiliki hak pilih, yaitu berusia 17 tahun ke atas atau sudah menikah, dan berdomisili di wilayah survei.",
+          "auto_display": "Warga negara Indonesia yang telah memiliki hak pilih, yaitu berusia 17 tahun ke atas atau sudah menikah, dan berdomisili di wilayah survei.",
+          "source": "Teks baku (survei daerah)",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "sampling_method": {
+          "key": "sampling_method",
+          "group": "methodology",
+          "applicable": false,
+          "value": "Multistage random sampling (penarikan sampel acak bertingkat): wilayah sampel, rumah tangga, hingga responden dipilih secara acak secara berjenjang.",
+          "display": "Multistage random sampling (penarikan sampel acak bertingkat): wilayah sampel, rumah tangga, hingga responden dipilih secara acak secara berjenjang.",
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": "Multistage random sampling (penarikan sampel acak bertingkat): wilayah sampel, rumah tangga, hingga responden dipilih secara acak secara berjenjang.",
+          "auto_display": "Multistage random sampling (penarikan sampel acak bertingkat): wilayah sampel, rumah tangga, hingga responden dipilih secara acak secara berjenjang.",
+          "source": "Teks baku + pengaturan alat lapangan",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "coverage": {
+          "key": "coverage",
+          "group": "methodology",
+          "applicable": false,
+          "value": "6 provinsi di Indonesia",
+          "display": "6 provinsi di Indonesia",
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": "6 provinsi di Indonesia",
+          "auto_display": "6 provinsi di Indonesia",
+          "source": "Dari pertanyaan wilayah",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "confidence_level": {
+          "key": "confidence_level",
+          "group": "methodology",
+          "applicable": false,
+          "value": 95,
+          "display": "95%",
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": 95,
+          "auto_display": "95%",
+          "source": "Bawaan",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "moe": {
+          "key": "moe",
+          "group": "methodology",
+          "applicable": false,
+          "value": 2.7943,
+          "display": "±2,8%",
+          "is_auto": true,
+          "auto_kind": "derived",
+          "auto_value": 2.7943,
+          "auto_display": "±2,8%",
+          "source": "Rumus 1,96 × √(0,25/n), n = 1.230; asumsi simple random sampling",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "interview_method": {
+          "key": "interview_method",
+          "group": "methodology",
+          "applicable": false,
+          "value": "Wawancara tatap muka oleh pewawancara terlatih menggunakan kuesioner terstruktur pada aplikasi survei Populi Center.",
+          "display": "Wawancara tatap muka oleh pewawancara terlatih menggunakan kuesioner terstruktur pada aplikasi survei Populi Center.",
+          "is_auto": true,
+          "auto_kind": "boilerplate",
+          "auto_value": "Wawancara tatap muka oleh pewawancara terlatih menggunakan kuesioner terstruktur pada aplikasi survei Populi Center.",
+          "auto_display": "Wawancara tatap muka oleh pewawancara terlatih menggunakan kuesioner terstruktur pada aplikasi survei Populi Center.",
+          "source": "Teks baku",
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "quality_control": {
+          "key": "quality_control",
+          "group": "methodology",
+          "applicable": true,
+          "value": null,
+          "display": null,
+          "is_auto": true,
+          "auto_kind": "none",
+          "auto_value": null,
+          "auto_display": null,
+          "source": null,
+          "hidden": false,
+          "visible": false,
+          "warnings": []
+        },
+        "weighting_note": {
+          "key": "weighting_note",
+          "group": "methodology",
+          "applicable": true,
+          "value": "Persentase dalam laporan ini tidak dibobot; komposisi sampel dapat dilihat pada tabel Profil Sampel.",
+          "display": "Persentase dalam laporan ini tidak dibobot; komposisi sampel dapat dilihat pada tabel Profil Sampel.",
+          "is_auto": false,
+          "auto_kind": "none",
+          "auto_value": null,
+          "auto_display": null,
+          "source": null,
+          "hidden": false,
+          "visible": true,
+          "warnings": [
+            {
+              "code": "I_WEIGHTING_NOTE",
+              "level": "info",
+              "message": "Persentase di laporan ini tidak dibobot. Pastikan catatan tidak menyiratkan sebaliknya.",
+              "path": "methodology_fields.weighting_note"
+            }
+          ]
+        },
+        "extra_notes": {
+          "key": "extra_notes",
+          "group": "methodology",
+          "applicable": true,
+          "value": [
+            "Total responden yang dianalisis tidak termasuk respons yang dikecualikan setelah pemeriksaan kualitas data."
+          ],
+          "display": [
+            "Total responden yang dianalisis tidak termasuk respons yang dikecualikan setelah pemeriksaan kualitas data."
+          ],
+          "is_auto": false,
+          "auto_kind": "none",
+          "auto_value": null,
+          "auto_display": null,
+          "source": null,
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "wave_history": {
+          "key": "wave_history",
+          "group": "methodology",
+          "applicable": true,
+          "value": true,
+          "display": null,
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": true,
+          "auto_display": null,
+          "source": "4 baris riwayat gelombang",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "sample_profile": {
+          "key": "sample_profile",
+          "group": "methodology",
+          "applicable": true,
+          "value": true,
+          "display": null,
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": true,
+          "auto_display": null,
+          "source": "2 pertanyaan profil",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        },
+        "province_table": {
+          "key": "province_table",
+          "group": "methodology",
+          "applicable": true,
+          "value": true,
+          "display": null,
+          "is_auto": true,
+          "auto_kind": "data",
+          "auto_value": true,
+          "auto_display": null,
+          "source": "Pertanyaan wilayah tersedia",
+          "hidden": false,
+          "visible": true,
+          "warnings": []
+        }
+      }
+    },
+    "outline": {
+      "profile": [
+        "q-gender",
+        "q-age"
+      ],
+      "groups": [
+        {
+          "id": "g_layanan",
+          "title": "Kinerja Layanan",
+          "subtitle": "Penilaian warga",
+          "show_divider": true,
+          "hidden": false,
+          "implicit": false,
+          "question_ids": [
+            "q-prov",
+            "q-puas",
+            "q-arah",
+            "q-rating",
+            "q-matrix"
+          ]
+        }
+      ]
+    },
+    "questions": {
+      "q-gender": {
+        "id": "q-gender",
+        "type": "single_choice",
+        "role": "profile",
+        "group_id": null,
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "PROFIL RESPONDEN",
+        "title_is_auto": true,
+        "question_text": "Jenis kelamin responden",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Sebanyak 50,2 persen responden menjawab \"Perempuan\", diikuti \"Laki-laki\" (49,8 persen).",
+        "narrative_is_auto": true,
+        "auto_narrative": "Sebanyak 50,2 persen responden menjawab \"Perempuan\", diikuti \"Laki-laki\" (49,8 persen).",
+        "auto_narrative_hash": "14ebf45a9eff",
+        "narrative_stale": false
+      },
+      "q-age": {
+        "id": "q-age",
+        "type": "single_choice",
+        "role": "profile",
+        "group_id": null,
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "PROFIL RESPONDEN",
+        "title_is_auto": true,
+        "question_text": "Kelompok usia responden",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "questionnaire",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Sebanyak 23,1 persen responden menjawab \"26-35 tahun\", diikuti \"36-45 tahun\" (22,2 persen) dan \"17-25 tahun\" (20,2 persen).",
+        "narrative_is_auto": true,
+        "auto_narrative": "Sebanyak 23,1 persen responden menjawab \"26-35 tahun\", diikuti \"36-45 tahun\" (22,2 persen) dan \"17-25 tahun\" (20,2 persen).",
+        "auto_narrative_hash": "8e8774335713",
+        "narrative_stale": false
+      },
+      "q-prov": {
+        "id": "q-prov",
+        "type": "indonesia_region",
+        "role": "result",
+        "group_id": "g_layanan",
+        "hidden": true,
+        "hidden_is_auto": false,
+        "title": "KINERJA LAYANAN",
+        "title_is_auto": true,
+        "question_text": "Provinsi tempat tinggal responden",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Sebanyak 25,4 persen responden menjawab \"Jawa Barat\", diikuti \"Jawa Timur\" (24,1 persen) dan \"Jawa Tengah\" (21,8 persen).",
+        "narrative_is_auto": true,
+        "auto_narrative": "Sebanyak 25,4 persen responden menjawab \"Jawa Barat\", diikuti \"Jawa Timur\" (24,1 persen) dan \"Jawa Tengah\" (21,8 persen).",
+        "auto_narrative_hash": "8632cf21c3fd",
+        "narrative_stale": false
+      },
+      "q-puas": {
+        "id": "q-puas",
+        "type": "single_choice",
+        "role": "result",
+        "group_id": "g_layanan",
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "KINERJA LAYANAN",
+        "title_is_auto": true,
+        "question_text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+        "narrative_is_auto": true,
+        "auto_narrative": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+        "auto_narrative_hash": "e207ca115848",
+        "narrative_stale": false
+      },
+      "q-arah": {
+        "id": "q-arah",
+        "type": "single_choice",
+        "role": "result",
+        "group_id": "g_layanan",
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "KINERJA LAYANAN",
+        "title_is_auto": true,
+        "question_text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+        "question_text_is_auto": true,
+        "chart": "line",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+        "narrative_is_auto": true,
+        "auto_narrative": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+        "auto_narrative_hash": "04ce9171404d",
+        "narrative_stale": false
+      },
+      "q-rating": {
+        "id": "q-rating",
+        "type": "rating_scale",
+        "role": "result",
+        "group_id": "g_layanan",
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "KINERJA LAYANAN",
+        "title_is_auto": true,
+        "question_text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)?",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Mayoritas responden memberi nilai 6–10 untuk kinerja pelayanan kelurahan.",
+        "narrative_is_auto": false,
+        "auto_narrative": "Sebanyak 72,8 persen responden memberi nilai 6–10 dan 27,2 persen memberi nilai 1–5. Rata-rata penilaian 6,7.",
+        "auto_narrative_hash": "01c6c8efd532",
+        "narrative_stale": true
+      },
+      "q-matrix": {
+        "id": "q-matrix",
+        "type": "matrix",
+        "role": "result",
+        "group_id": "g_layanan",
+        "hidden": false,
+        "hidden_is_auto": true,
+        "title": "KINERJA LAYANAN",
+        "title_is_auto": true,
+        "question_text": "Bagaimana penilaian Anda terhadap fasilitas berikut?",
+        "question_text_is_auto": true,
+        "chart": "auto",
+        "sort": "auto",
+        "trend": true,
+        "brackets": "auto",
+        "narrative": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+        "narrative_is_auto": true,
+        "auto_narrative": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+        "auto_narrative_hash": "a6a8cac628b8",
+        "narrative_stale": false
+      }
+    },
+    "slides": {
+      "order": [
+        "cover",
+        "methodology",
+        "profile",
+        "results",
+        "crosstabs",
+        "closing"
+      ],
+      "enabled": {
+        "cover": true,
+        "methodology": true,
+        "profile": true,
+        "results": true,
+        "crosstabs": true,
+        "closing": true
+      },
+      "estimated_count": 11
+    },
+    "warnings": [
+      {
+        "code": "I_TARGET",
+        "level": "info",
+        "message": "Capaian 1.230 dari target 1.200 (102,5%).",
+        "path": "methodology_fields.sample_size"
+      },
+      {
+        "code": "I_WEIGHTING_NOTE",
+        "level": "info",
+        "message": "Persentase di laporan ini tidak dibobot. Pastikan catatan tidak menyiratkan sebaliknya.",
+        "path": "methodology_fields.weighting_note"
+      },
+      {
+        "code": "W_NARRATIVE_STALE",
+        "level": "warning",
+        "message": "Data berubah sejak narasi ini ditulis. Periksa angka di narasi.",
+        "path": "narratives.q-rating"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q-gender",
+      "order_index": 0,
+      "text": "Jenis kelamin responden",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Laki-laki"
+        },
+        {
+          "value": "2",
+          "label": "Perempuan"
+        }
+      ],
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "2",
+          "label": "Perempuan",
+          "count": 618,
+          "pct": 50.2,
+          "tag": null
+        },
+        {
+          "key": "1",
+          "label": "Laki-laki",
+          "count": 612,
+          "pct": 49.8,
+          "tag": null
+        }
+      ],
+      "matched_waves": 2,
+      "chart_options": [
+        "auto",
+        "bar",
+        "line"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire",
+        "value"
+      ],
+      "suggest_demographic": true,
+      "auto": {
+        "title": "PROFIL RESPONDEN",
+        "narrative": "Sebanyak 50,2 persen responden menjawab \"Perempuan\", diikuti \"Laki-laki\" (49,8 persen).",
+        "narrative_hash": "14ebf45a9eff",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-age",
+      "order_index": 1,
+      "text": "Kelompok usia responden",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "17-25 tahun"
+        },
+        {
+          "value": "2",
+          "label": "26-35 tahun"
+        },
+        {
+          "value": "3",
+          "label": "36-45 tahun"
+        },
+        {
+          "value": "4",
+          "label": "46-55 tahun"
+        },
+        {
+          "value": "5",
+          "label": "56 tahun ke atas"
+        }
+      ],
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "1",
+          "label": "17-25 tahun",
+          "count": 249,
+          "pct": 20.2,
+          "tag": null
+        },
+        {
+          "key": "2",
+          "label": "26-35 tahun",
+          "count": 284,
+          "pct": 23.1,
+          "tag": null
+        },
+        {
+          "key": "3",
+          "label": "36-45 tahun",
+          "count": 273,
+          "pct": 22.2,
+          "tag": null
+        },
+        {
+          "key": "4",
+          "label": "46-55 tahun",
+          "count": 228,
+          "pct": 18.5,
+          "tag": null
+        },
+        {
+          "key": "5",
+          "label": "56 tahun ke atas",
+          "count": 196,
+          "pct": 15.9,
+          "tag": null
+        }
+      ],
+      "matched_waves": 2,
+      "chart_options": [
+        "auto",
+        "bar",
+        "line"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire",
+        "value"
+      ],
+      "suggest_demographic": true,
+      "auto": {
+        "title": "PROFIL RESPONDEN",
+        "narrative": "Sebanyak 23,1 persen responden menjawab \"26-35 tahun\", diikuti \"36-45 tahun\" (22,2 persen) dan \"17-25 tahun\" (20,2 persen).",
+        "narrative_hash": "8e8774335713",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-prov",
+      "order_index": 2,
+      "text": "Provinsi tempat tinggal responden",
+      "type": "indonesia_region",
+      "options": null,
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "JAWA BARAT",
+          "label": "Jawa Barat",
+          "count": 312,
+          "pct": 25.4,
+          "tag": null
+        },
+        {
+          "key": "JAWA TIMUR",
+          "label": "Jawa Timur",
+          "count": 297,
+          "pct": 24.1,
+          "tag": null
+        },
+        {
+          "key": "JAWA TENGAH",
+          "label": "Jawa Tengah",
+          "count": 268,
+          "pct": 21.8,
+          "tag": null
+        },
+        {
+          "key": "JAKARTA",
+          "label": "DKI Jakarta",
+          "count": 154,
+          "pct": 12.5,
+          "tag": null
+        },
+        {
+          "key": "BANTEN",
+          "label": "Banten",
+          "count": 121,
+          "pct": 9.8,
+          "tag": null
+        },
+        {
+          "key": "YOGYAKARTA",
+          "label": "DI Yogyakarta",
+          "count": 76,
+          "pct": 6.2,
+          "tag": null
+        },
+        {
+          "key": "LUAR NEGERI",
+          "label": "Luar Negeri",
+          "count": 2,
+          "pct": 0.2,
+          "tag": null
+        }
+      ],
+      "matched_waves": 0,
+      "chart_options": [
+        "auto",
+        "bar"
+      ],
+      "sort_options": [
+        "auto",
+        "value"
+      ],
+      "suggest_demographic": true,
+      "auto": {
+        "title": "KINERJA LAYANAN",
+        "narrative": "Sebanyak 25,4 persen responden menjawab \"Jawa Barat\", diikuti \"Jawa Timur\" (24,1 persen) dan \"Jawa Tengah\" (21,8 persen).",
+        "narrative_hash": "8632cf21c3fd",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-puas",
+      "order_index": 3,
+      "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Sangat puas"
+        },
+        {
+          "value": "2",
+          "label": "Puas"
+        },
+        {
+          "value": "3",
+          "label": "Tidak puas"
+        },
+        {
+          "value": "4",
+          "label": "Sangat tidak puas"
+        },
+        {
+          "value": "8",
+          "label": "Tidak tahu"
+        }
+      ],
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "1",
+          "label": "Sangat puas",
+          "count": 71,
+          "pct": 5.8,
+          "tag": null
+        },
+        {
+          "key": "2",
+          "label": "Puas",
+          "count": 471,
+          "pct": 38.3,
+          "tag": null
+        },
+        {
+          "key": "3",
+          "label": "Tidak puas",
+          "count": 452,
+          "pct": 36.7,
+          "tag": null
+        },
+        {
+          "key": "4",
+          "label": "Sangat tidak puas",
+          "count": 165,
+          "pct": 13.4,
+          "tag": null
+        },
+        {
+          "key": "8",
+          "label": "Tidak tahu",
+          "count": 71,
+          "pct": 5.8,
+          "tag": "DK"
+        }
+      ],
+      "matched_waves": 2,
+      "chart_options": [
+        "auto",
+        "bar",
+        "line"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire",
+        "value"
+      ],
+      "suggest_demographic": false,
+      "auto": {
+        "title": "KINERJA LAYANAN",
+        "narrative": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+        "narrative_hash": "e207ca115848",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-arah",
+      "order_index": 4,
+      "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "Jauh meningkat"
+        },
+        {
+          "value": "2",
+          "label": "Sedikit meningkat"
+        },
+        {
+          "value": "3",
+          "label": "Sama saja"
+        },
+        {
+          "value": "4",
+          "label": "Sedikit menurun"
+        },
+        {
+          "value": "5",
+          "label": "Jauh menurun"
+        },
+        {
+          "value": "8",
+          "label": "Tidak tahu"
+        }
+      ],
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "1",
+          "label": "Jauh meningkat",
+          "count": 101,
+          "pct": 8.2,
+          "tag": null
+        },
+        {
+          "key": "2",
+          "label": "Sedikit meningkat",
+          "count": 341,
+          "pct": 27.7,
+          "tag": null
+        },
+        {
+          "key": "3",
+          "label": "Sama saja",
+          "count": 452,
+          "pct": 36.7,
+          "tag": null
+        },
+        {
+          "key": "4",
+          "label": "Sedikit menurun",
+          "count": 218,
+          "pct": 17.7,
+          "tag": null
+        },
+        {
+          "key": "5",
+          "label": "Jauh menurun",
+          "count": 77,
+          "pct": 6.3,
+          "tag": null
+        },
+        {
+          "key": "8",
+          "label": "Tidak tahu",
+          "count": 41,
+          "pct": 3.3,
+          "tag": "DK"
+        }
+      ],
+      "matched_waves": 2,
+      "chart_options": [
+        "auto",
+        "bar",
+        "line"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire",
+        "value"
+      ],
+      "suggest_demographic": false,
+      "auto": {
+        "title": "KINERJA LAYANAN",
+        "narrative": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+        "narrative_hash": "04ce9171404d",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-rating",
+      "order_index": 5,
+      "text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)?",
+      "type": "rating_scale",
+      "options": {
+        "min": 1,
+        "max": 10
+      },
+      "n": 1230,
+      "distribution": [
+        {
+          "key": "10",
+          "label": "10",
+          "count": 94,
+          "pct": 7.6,
+          "tag": null
+        },
+        {
+          "key": "9",
+          "label": "9",
+          "count": 139,
+          "pct": 11.3,
+          "tag": null
+        },
+        {
+          "key": "8",
+          "label": "8",
+          "count": 268,
+          "pct": 21.8,
+          "tag": null
+        },
+        {
+          "key": "7",
+          "label": "7",
+          "count": 243,
+          "pct": 19.8,
+          "tag": null
+        },
+        {
+          "key": "6",
+          "label": "6",
+          "count": 151,
+          "pct": 12.3,
+          "tag": null
+        },
+        {
+          "key": "5",
+          "label": "5",
+          "count": 158,
+          "pct": 12.8,
+          "tag": null
+        },
+        {
+          "key": "4",
+          "label": "4",
+          "count": 64,
+          "pct": 5.2,
+          "tag": null
+        },
+        {
+          "key": "3",
+          "label": "3",
+          "count": 47,
+          "pct": 3.8,
+          "tag": null
+        },
+        {
+          "key": "2",
+          "label": "2",
+          "count": 27,
+          "pct": 2.2,
+          "tag": null
+        },
+        {
+          "key": "1",
+          "label": "1",
+          "count": 39,
+          "pct": 3.2,
+          "tag": null
+        }
+      ],
+      "matched_waves": 1,
+      "chart_options": [
+        "auto",
+        "bar",
+        "line",
+        "rating_table"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire"
+      ],
+      "suggest_demographic": false,
+      "auto": {
+        "title": "KINERJA LAYANAN",
+        "narrative": "Sebanyak 72,8 persen responden memberi nilai 6–10 dan 27,2 persen memberi nilai 1–5. Rata-rata penilaian 6,7.",
+        "narrative_hash": "01c6c8efd532",
+        "hidden": false
+      }
+    },
+    {
+      "id": "q-matrix",
+      "order_index": 6,
+      "text": "Bagaimana penilaian Anda terhadap fasilitas berikut?",
+      "type": "matrix",
+      "options": {
+        "rows": [
+          "Kebersihan",
+          "Keamanan",
+          "Transportasi umum"
+        ],
+        "columns": [
+          "Baik",
+          "Cukup",
+          "Buruk",
+          "Tidak tahu"
+        ]
+      },
+      "n": 1230,
+      "distribution": null,
+      "matched_waves": 0,
+      "chart_options": [
+        "auto"
+      ],
+      "sort_options": [
+        "auto",
+        "questionnaire"
+      ],
+      "suggest_demographic": false,
+      "auto": {
+        "title": "KINERJA LAYANAN",
+        "narrative": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+        "narrative_hash": "a6a8cac628b8",
+        "hidden": false
+      }
+    }
+  ],
+  "current_wave": {
+    "code": "Nov II 26",
+    "code_suggested": true
+  },
+  "waves_context": [
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000002",
+      "exists": true,
+      "title": "Survei Contoh Kepuasan Layanan Publik [Nov I 26]",
+      "status": "inactive",
+      "start_date": "2026-11-02",
+      "end_date": "2026-11-05",
+      "n": 1195,
+      "mode": "online",
+      "suggested_code": "Nov I 26"
+    },
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000003",
+      "exists": true,
+      "title": "Survei Contoh Kepuasan Layanan Publik [Okt 26]",
+      "status": "inactive",
+      "start_date": "2026-10-12",
+      "end_date": "2026-10-15",
+      "n": 1204,
+      "mode": "online",
+      "suggested_code": "Okt 26"
+    }
+  ],
+  "cover_map": {
+    "kind": "geo",
+    "level": "provinsi",
+    "label": "DKI Jakarta",
+    "codes": [
+      "31"
+    ],
+    "unknown": [],
+    "viewBox": "0 0 630 255.6",
+    "path": "M284.6 107.4L286 103.3L292.3 98.3L294.2 90.6L297.8 90.2L296.9 82L286.4 65.7L288.7 64.4L289.6 62.5L289.6 64.4L291.9 65.7L306.8 63.9L314.1 66.6L312.3 52.6L307.7 43.5L315.9 42.1L316.4 46.7L320.4 48.9L321.8 51.7L323.2 48L328.1 50.8L325.4 56.2L328.6 58.9L339.5 57.1L342.6 57.6L343.6 56.2L342.6 58.9L358.1 67.5L362.1 66.6L359.9 70.2L357.1 78.9L356.2 93.8L344 95.2L334.5 102L338.6 102.9L338.1 106L333.6 105.6L332.7 107.4L330 108.3L321.8 105.6L308.7 102.9L307.7 108.8L305 113.8L287.8 126.9L286 127.3L284.2 126.4L285.5 117.4L284.6 111.9L282.4 111L281.5 107.9ZM442.8 14L442.8 46.2L445.1 52.1L443.7 51.7L444.2 59.4L436.9 61.2L432.8 60.3L431.9 63.9L428.3 62.1L426.9 63L425.6 67.5L419.2 67.1L418.8 59.8L415.2 60.3L415.2 56.6L411.1 63L398.8 66.6L397.5 73.4L399.3 85.2L388 84.7L380.3 81.1L375.7 80.7L370.7 76.6L359.9 70.2L362.1 66.6L358.1 67.5L342.6 58.9L343.6 56.2L342.6 57.6L339.5 57.1L328.6 58.9L325.4 56.2L328.1 50.8L323.2 48L321.8 51.7L320.4 48.9L316.4 46.7L315.9 42.1L307.7 43.5L303.2 43.5L301.9 37.2L300 37.2L289.2 40.3L288.7 48L279.2 48.5L265.6 50.8L265.6 47.6L259.3 46.7L243.8 41.2L228 30.8L222.5 25.8L208 6.3L209.9 4.1L218 2.7L219.8 0L222.1 0.5L221.6 2.3L223.5 4.5L230.3 10L238.4 11.8L240.2 10L243.4 9.5L246.6 12.7L251.1 13.6L255.6 12.2L256.5 9.5L262.4 13.1L262.9 14.5L267 13.1L265.1 19L267 15.4L274.2 17.7L274.7 19.9L275.1 17.2L279.7 17.2L280.6 4.1L283.3 3.6L285.5 5.4L285.1 18.6L288.7 17.7L286.9 7.3L288.7 6.8L290.5 12.2L292.3 11.8L291.4 5L295.1 23.6L299.1 30.4L299.1 27.2L300.5 28.6L303.2 28.1L303.7 23.6L313.2 24.9L315.5 29L326.8 29L326.8 30.4L324.1 30.4L325 31.7L327.7 31.3L327.7 29.5L330.4 27.6L331.3 28.6L340.4 24.9L341.7 23.1L340.4 19.9L343.6 19L344 23.1L345.8 22.7L346.3 20.4L354.4 14L353.5 17.7L347.2 21.3L346.7 28.1L344.9 29.5L348.1 28.1L347.6 22.2L353.1 19.5L352.2 23.1L354.4 23.1L356.2 12.7L357.6 11.3L358.5 14.5L356.7 20.4L358.1 16.3L358.5 19L359.4 19L359.4 12.2L360.8 11.8L359.4 11.3L359.9 5.4L360.8 8.6L362.1 4.1L362.6 15.9L364.4 15.9L364.9 6.3L367.1 7.7L366.7 15.9L368 15.9L368.5 7.7L370.7 7.7L370.3 15.9L372.1 16.3L372.1 7.7L383.9 7.7L383.4 16.3L385.2 17.7L385.2 13.6L388.4 13.1L388.4 11.3L386.2 10.9L387.5 9.1L391.1 8.6L392.5 10.4L393.9 9.1L396.1 9.1L396.6 14L398.4 13.1L396.6 13.1L397.5 10.4L402.5 10L404.3 8.2L413.8 6.3L415.6 8.2L417.9 8.2L427.4 6.3L427.8 5L434.2 2.7L437.8 4.1L441.4 2.7ZM358.1 10.4L358.1 5L359.4 5L359 9.1ZM222.5 25.8L228 30.8L243.8 41.2L259.3 46.7L265.6 47.6L265.6 50.8L279.2 48.5L288.7 48L289.2 40.3L300 37.2L301.9 37.2L303.2 43.5L307.7 43.5L312.3 52.6L314.1 66.6L306.8 63.9L291.9 65.7L289.6 64.4L289.6 62.5L288.7 64.4L286.4 65.7L296.9 82L297.8 90.2L294.2 90.6L292.3 98.3L286 103.3L284.6 107.4L281.5 107.9L278.3 108.3L272.9 106.5L272.9 112.4L267.9 112.8L268.8 125.1L256.1 125.5L258.4 123.7L257 121.5L231.6 121.9L213.9 122.4L213.9 116.5L215.8 109.2L219.8 107.4L219.4 92.9L213 94.3L213 88.4L202.2 81.6L187.7 75.2L188.6 64.4L186.7 64.4L184.9 48.9L189.9 43.1L189.9 40.3L185.8 35.8L188.1 29L187.7 22.7L194.5 21.8L195.8 19.9L191.7 16.3L187.7 15.9L185.8 7.3L190.4 5.9L199.4 7.3L201.2 5.4L208 6.3ZM340.4 111.5L340.8 112.8L339.5 115.1L339.9 116.5L341.3 115.6L343.1 116.5L345.8 115.6L342.6 119.6L344 120.5L344 118.7L345.4 118.3L347.6 121.9L345.8 122.8L347.2 126.9L345.4 128.7L348.1 131.4L347.2 132.3L349 136L346.7 134.1L345.4 136L344.5 142.3L346.3 145.5L344.5 146.4L344.9 149.1L343.6 149.6L342.6 146.8L340.4 148.6L340.8 150.9L343.1 150.5L342.2 152.3L343.1 152.7L341.7 157.7L337.7 156.8L339.9 158.6L337.2 159.5L339.5 164.1L338.1 164.5L339.5 166.3L336.8 165.9L336.8 167.2L334.9 167.2L334.9 169.5L330.4 172.2L334 172.7L331.3 175.8L332.7 176.3L331.3 178.1L332.2 180.4L334.5 180.8L333.1 182.6L333.6 184.4L337.7 183.1L335.8 186.3L337.2 185.8L337.2 187.6L334 187.6L335.4 190.3L333.6 191.2L334.9 192.2L338.1 190.8L337.7 194.4L341.3 196.2L339.9 200.3L341.3 201.2L338.1 203.9L335.8 201.2L334.9 205.7L333.1 208.5L330.9 207.6L332.2 206.7L332.2 204.8L330 206.7L328.6 206.2L328.1 208L324.5 208L323.2 209.8L325.4 210.7L324.5 212.1L327.2 215.3L326.3 216.2L325.9 215.3L324.5 217.5L327.7 219.8L324.5 221.2L325 225.7L323.6 228L325.4 229.3L322.7 228.4L320.4 231.1L321.3 232L322.7 230.7L324.5 231.1L322.3 233.8L323.6 238.4L320.4 238.4L320.4 241.1L313.2 242.9L302.8 242L297.8 249.3L291 248.8L288.3 250.6L283.3 250.2L281.9 248.8L281.5 245.2L282.8 240.6L281.5 238.8L282.8 237.5L281.5 235.2L284.2 232.9L285.1 233.4L287.8 230.2L287.4 222.1L289.6 221.6L289.6 219.8L291.4 218.4L292.3 213.5L293.7 213L296.4 204.8L281.5 205.3L279.7 204.4L278.7 205.7L270.1 206.2L267.4 205.3L267 202.1L265.1 202.1L266.1 200.8L264.2 199.9L265.6 199L264.7 197.1L266.1 196.7L266.1 194.9L265.1 194.4L263.8 195.8L264.2 194L262 193.1L263.8 192.6L262.4 190.8L264.2 190.8L264.7 189.9L262.4 190.3L261.1 189L261.1 187.2L258.8 187.2L259.3 184L257.4 181.3L254.7 180.8L254.7 179.5L252 179L253.8 171.3L249.3 171.3L249.3 167.7L244.3 168.1L243.4 165.9L245.7 163.1L245.2 159.1L248.8 157.3L248.8 156.4L244.3 156.4L245.2 155L247 155L246.1 151.4L247 150.9L244.8 145.9L241.1 145.5L239.8 142.8L241.6 137.3L240.2 133.7L237.5 133.2L238.9 128.3L237.5 128.3L236.6 125.5L234.3 125.5L234.3 124.2L232.1 123.7L231.6 121.9L257 121.5L258.4 123.7L256.1 125.5L268.8 125.1L267.9 112.8L272.9 112.4L272.9 106.5L278.3 108.3L281.5 107.9L282.4 111L284.6 111.9L285.5 117.4L284.2 126.4L286 127.3L287.8 126.9L305 113.8L307.7 108.8L308.7 102.9L321.8 105.6L330 108.3L332.7 107.4ZM443.7 75.2L443.7 89.3L441.9 96.1L439.2 96.5L440.1 98.8L438.3 101.5L438.7 107L436 111L435.5 113.8L432.4 112.4L431.5 116.5L429.7 118.3L425.1 117.8L421.5 124.2L420.1 134.1L417 135.1L418.3 136L418.8 148.2L409.3 149.6L405.6 148.6L404.3 150L398.8 149.6L398.4 147.3L397 146.4L393.4 148.2L392.9 153.6L387.5 150.9L388 153.2L383.9 155L383 156.8L383.9 161.8L383 164.5L388 166.8L386.2 175.4L388.4 179.5L387.5 183.1L389.8 182.6L388 186.3L390.2 186.3L388.9 187.6L389.8 189.9L391.1 190.3L392.5 188.5L394.8 189.4L396.1 191.7L397.5 191.2L398.8 194.4L397.5 199L398.4 201.2L397 201.7L399.7 203.9L397.5 208L398.4 212.1L395.2 216.6L397.5 217.5L397.9 219.8L396.6 226.1L395.2 226.6L396.6 230.7L394.8 231.1L394.3 232.9L393.4 233.4L394.3 234.8L393.4 235.7L395.2 237L392.9 241.1L394.3 242.5L391.1 244.7L393.4 248.3L392 250.6L384.8 246.5L379.8 254.2L376.6 253.8L373.9 255.6L368.9 252.4L367.6 254.2L363.9 254.7L363.9 250.2L361.7 251.5L361.2 249.7L359 248.3L359.9 246.5L357.6 247.4L353.1 245.6L355.3 242.5L352.6 239.3L344.5 243.4L342.6 239.7L338.6 238.8L339.5 233.8L337.7 233.8L337.7 231.1L333.6 227.5L335.4 225.7L334.9 224.3L333.1 223.9L332.7 225.2L330.9 225.7L330 229.3L325.4 229.3L323.6 228L325 225.7L324.5 221.2L327.7 219.8L324.5 217.5L325.9 215.3L326.3 216.2L327.2 215.3L324.5 212.1L325.4 210.7L323.2 209.8L324.5 208L328.1 208L328.6 206.2L330 206.7L332.2 204.8L332.2 206.7L330.9 207.6L333.1 208.5L334.9 205.7L335.8 201.2L338.1 203.9L341.3 201.2L339.9 200.3L341.3 196.2L337.7 194.4L338.1 190.8L334.9 192.2L333.6 191.2L335.4 190.3L334 187.6L337.2 187.6L337.2 185.8L335.8 186.3L337.7 183.1L333.6 184.4L333.1 182.6L334.5 180.8L332.2 180.4L331.3 178.1L332.7 176.3L331.3 175.8L334 172.7L330.4 172.2L334.9 169.5L334.9 167.2L336.8 167.2L336.8 165.9L339.5 166.3L338.1 164.5L339.5 164.1L337.2 159.5L339.9 158.6L337.7 156.8L341.7 157.7L343.1 152.7L342.2 152.3L343.1 150.5L340.8 150.9L340.4 148.6L342.6 146.8L343.6 149.6L344.9 149.1L344.5 146.4L346.3 145.5L344.5 142.3L345.4 136L346.7 134.1L349 136L347.2 132.3L348.1 131.4L345.4 128.7L347.2 126.9L345.8 122.8L347.6 121.9L345.4 118.3L344 118.7L344 120.5L342.6 119.6L345.8 115.6L343.1 116.5L341.3 115.6L339.9 116.5L339.5 115.1L340.8 112.8L340.4 111.5L332.7 107.4L333.6 105.6L338.1 106L338.6 102.9L334.5 102L344 95.2L356.2 93.8L357.1 78.9L359.9 70.2L370.7 76.6L375.7 80.7L380.3 81.1L388 84.7L399.3 85.2L397.5 73.4L398.8 66.6L411.1 63L415.2 56.6L415.2 60.3L418.8 59.8L419.2 67.1L425.6 67.5L426.9 63L428.3 62.1L431.9 63.9L432.8 60.3L436.9 61.2L444.2 59.4Z"
+  },
+  "warnings": [
+    {
+      "code": "province_unknown",
+      "level": "info",
+      "message": "1 nama provinsi tidak dikenali: Luar Negeri.",
+      "context": {
+        "k": 1,
+        "names": [
+          "Luar Negeri"
+        ]
+      }
+    },
+    {
+      "code": "I_TARGET",
+      "level": "info",
+      "message": "Capaian 1.230 dari target 1.200 (102,5%).",
+      "path": "methodology_fields.sample_size"
+    },
+    {
+      "code": "I_WEIGHTING_NOTE",
+      "level": "info",
+      "message": "Persentase di laporan ini tidak dibobot. Pastikan catatan tidak menyiratkan sebaliknya.",
+      "path": "methodology_fields.weighting_note"
+    },
+    {
+      "code": "W_NARRATIVE_STALE",
+      "level": "warning",
+      "message": "Data berubah sejak narasi ini ditulis. Periksa angka di narasi.",
+      "path": "narratives.q-rating"
+    }
+  ]
+}

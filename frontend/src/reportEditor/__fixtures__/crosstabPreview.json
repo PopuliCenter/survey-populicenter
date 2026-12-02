@@ -1,0 +1,178 @@
+{
+  "total_n": 1230,
+  "breakdowns": [
+    {
+      "breakdown_id": "bd_gender",
+      "total": 1230,
+      "unclassified": 0,
+      "categories": [
+        {
+          "key": "1",
+          "label": "Laki-laki",
+          "note": null,
+          "n": 612
+        },
+        {
+          "key": "2",
+          "label": "Perempuan",
+          "note": null,
+          "n": 618
+        }
+      ]
+    },
+    {
+      "breakdown_id": "bd_age",
+      "total": 1230,
+      "unclassified": 0,
+      "categories": [
+        {
+          "key": "1",
+          "label": "17-25 tahun",
+          "note": null,
+          "n": 249
+        },
+        {
+          "key": "2",
+          "label": "26-35 tahun",
+          "note": null,
+          "n": 284
+        },
+        {
+          "key": "3",
+          "label": "36-45 tahun",
+          "note": null,
+          "n": 273
+        },
+        {
+          "key": "4",
+          "label": "46-55 tahun",
+          "note": null,
+          "n": 228
+        },
+        {
+          "key": "5",
+          "label": "56 tahun ke atas",
+          "note": null,
+          "n": 196
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "q-puas:bd_gender",
+      "slide_key": "xt:q-puas:bd_gender",
+      "target": {
+        "question_id": "q-puas",
+        "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+        "type": "single_choice",
+        "matrix_row": null,
+        "title": "Kepuasan terhadap layanan publik"
+      },
+      "breakdown": {
+        "id": "bd_gender",
+        "label": "Jenis Kelamin"
+      },
+      "title": "KATEGORI JENIS KELAMIN: INDIKATIF",
+      "columns": [
+        {
+          "key": "1",
+          "label": "Sangat puas",
+          "tag": null
+        },
+        {
+          "key": "2",
+          "label": "Puas",
+          "tag": null
+        },
+        {
+          "key": "3",
+          "label": "Tidak puas",
+          "tag": null
+        },
+        {
+          "key": "4",
+          "label": "Sangat tidak puas",
+          "tag": null
+        },
+        {
+          "key": "8",
+          "label": "Tidak tahu",
+          "tag": "DK"
+        }
+      ],
+      "has_total": true,
+      "baseline": {
+        "n": 1230,
+        "values": [
+          5.8,
+          38.3,
+          36.7,
+          13.4,
+          5.8
+        ],
+        "total": 100,
+        "positive_sum": 44.1,
+        "negative_sum": 50.1
+      },
+      "rows": [
+        {
+          "key": "L",
+          "label": "Laki-laki",
+          "note": null,
+          "n": 612,
+          "values": [
+            6.5,
+            39.2,
+            35.9,
+            13.1,
+            5.2
+          ],
+          "total": 100,
+          "low_n": false,
+          "suppressed": false,
+          "positive_sum": 45.7,
+          "negative_sum": 49
+        },
+        {
+          "key": "P",
+          "label": "Perempuan",
+          "note": null,
+          "n": 618,
+          "values": [
+            5,
+            37.4,
+            37.5,
+            13.8,
+            6.3
+          ],
+          "total": 100,
+          "low_n": false,
+          "suppressed": false,
+          "positive_sum": 42.4,
+          "negative_sum": 51.3
+        }
+      ],
+      "likert": {
+        "positive_keys": [
+          "1",
+          "2"
+        ],
+        "negative_keys": [
+          "3",
+          "4"
+        ]
+      },
+      "unclassified_n": 0,
+      "empty_categories": [],
+      "low_n_threshold": 30,
+      "low_n_present": false,
+      "mark_low_n": true,
+      "notes": [],
+      "narrative_key": "xt:q-puas:bd_gender",
+      "narrative_auto": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Laki-laki (45,7 persen) dan terendah pada Perempuan (42,4 persen), dibandingkan 44,1 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+      "narrative_hash": "4578514d0464"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,4887 @@
+{
+  "deck": {
+    "version": 2,
+    "meta": {
+      "title": "Laporan — Survei Contoh Kepuasan Layanan Publik",
+      "subject": "Laporan Survei",
+      "author": "Populi Center",
+      "company": "Populi Center",
+      "lang": "id-ID"
+    },
+    "theme": {
+      "id": "populi-2026",
+      "slide": {
+        "w": 10.833,
+        "h": 7.5,
+        "layoutName": "POPULI_A4",
+        "emu": {
+          "w": 9906000,
+          "h": 6858000
+        }
+      },
+      "fonts": {
+        "title": "Franklin Gothic Medium",
+        "body": "Calibri",
+        "cover": "Helvetica"
+      },
+      "lang": "id-ID",
+      "colors": {
+        "ink": "000000",
+        "confidential": "C00000",
+        "footer": "C00000",
+        "coverDate": "C00000",
+        "coverOrange": "F16022",
+        "coverBarGrey": "E5E5E7",
+        "current": "FF9300",
+        "pageNumber": "FFC000",
+        "baseline": "FF9900",
+        "currentTint": "FCD5B5",
+        "rule": "F79646",
+        "methodBlue": "0070C0",
+        "captionNavy": "003366",
+        "axisLine": "D9D9D9",
+        "grid": "D9D9D9",
+        "headerGrey": "BFBFBF",
+        "subGrey": "A6A6A6",
+        "cellGrey": "F2F2F2",
+        "cellInk": "010205",
+        "bubble": "558ED5",
+        "bubbleCurrent": "0070C0",
+        "link": "0000FF",
+        "nonSubstantive": "808080",
+        "muted": "595959",
+        "credit": "A6A6A6"
+      },
+      "assets": {
+        "watermark": "watermark-pc.png",
+        "dots": "bg-dots.png",
+        "logo": "populi-logo.png"
+      },
+      "chrome": {
+        "watermark": {
+          "x": 3.363,
+          "y": 0,
+          "w": 7.47,
+          "h": 7.5,
+          "transparency": 65
+        },
+        "confidential": {
+          "x": 7.149,
+          "y": 0.114,
+          "w": 3.167,
+          "h": 0.303,
+          "size": 12
+        },
+        "confidentialCover": {
+          "x": 7.054,
+          "y": 0.114,
+          "w": 3.167,
+          "h": 0.303,
+          "size": 12
+        },
+        "footer": {
+          "prefix": "PERIODE SURVEI: ",
+          "x": 4.6,
+          "y": 7.047,
+          "w": 5.6,
+          "h": 0.316,
+          "size": 14,
+          "align": "right"
+        },
+        "slideNumber": {
+          "x": 9.724,
+          "y": 7.08,
+          "w": 0.899,
+          "h": 0.25,
+          "size": 12,
+          "color": "FFC000",
+          "font": "title",
+          "align": "right"
+        }
+      },
+      "org": {
+        "web": "www.populicenter.org",
+        "webUrl": "https://www.populicenter.org",
+        "email": "info@populicenter.org",
+        "address": [
+          "Jl. Mampang Prapatan VIII No. 38",
+          "Jakarta Selatan"
+        ]
+      },
+      "chart": {
+        "gapWidth": 182,
+        "numFmt": "0.0",
+        "maxBarSeries": 8,
+        "stackedHideBelow": 3,
+        "stackedGapWidth": 60
+      },
+      "masters": {
+        "PC_COVER": {
+          "background": {
+            "color": "FFFFFF"
+          },
+          "watermark": false,
+          "confidential": true,
+          "footer": false,
+          "slideNumber": false,
+          "objects": [
+            {
+              "type": "shape",
+              "name": "Pita Alamat",
+              "shape": "rect",
+              "box": {
+                "x": 0,
+                "y": 6.91,
+                "w": 10.833,
+                "h": 0.59
+              },
+              "fill": "F16022",
+              "line": null,
+              "shadow": null,
+              "paras": null,
+              "style": null
+            },
+            {
+              "type": "text",
+              "name": "Alamat",
+              "box": {
+                "x": 0.15,
+                "y": 6.91,
+                "w": 5.6,
+                "h": 0.59
+              },
+              "paras": [
+                {
+                  "runs": [
+                    {
+                      "text": "Jl. Mampang Prapatan VIII No.38, Jakarta Selatan"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "font": "cover",
+                "size": 12,
+                "color": "FFFFFF",
+                "bold": false,
+                "valign": "middle",
+                "inset": {
+                  "l": 0,
+                  "r": 0,
+                  "t": 0,
+                  "b": 0
+                },
+                "fill": null,
+                "align": "left"
+              }
+            },
+            {
+              "type": "text",
+              "name": "Kontak",
+              "box": {
+                "x": 5.9,
+                "y": 6.91,
+                "w": 4.78,
+                "h": 0.59
+              },
+              "paras": [
+                {
+                  "runs": [
+                    {
+                      "text": "www.populicenter.org     info@populicenter.org"
+                    }
+                  ],
+                  "align": "right"
+                }
+              ],
+              "style": {
+                "font": "cover",
+                "size": 12,
+                "color": "FFFFFF",
+                "bold": false,
+                "valign": "middle",
+                "inset": {
+                  "l": 0,
+                  "r": 0,
+                  "t": 0,
+                  "b": 0
+                },
+                "fill": null,
+                "align": "right"
+              }
+            },
+            {
+              "type": "shape",
+              "name": "Bilah Sisi 1",
+              "shape": "rect",
+              "box": {
+                "x": 10.57,
+                "y": 0.93,
+                "w": 0.1,
+                "h": 0.56
+              },
+              "fill": "F16022",
+              "line": null,
+              "shadow": null,
+              "paras": null,
+              "style": null
+            },
+            {
+              "type": "shape",
+              "name": "Bilah Sisi 2",
+              "shape": "rect",
+              "box": {
+                "x": 10.57,
+                "y": 1.49,
+                "w": 0.1,
+                "h": 0.54
+              },
+              "fill": "E5E5E7",
+              "line": null,
+              "shadow": null,
+              "paras": null,
+              "style": null
+            },
+            {
+              "type": "image",
+              "name": "Logo",
+              "asset": "logo",
+              "box": {
+                "x": 0.54,
+                "y": 5.2,
+                "w": 2.55,
+                "h": 1.09
+              },
+              "transparency": 0,
+              "sizing": "contain"
+            }
+          ],
+          "placeholders": {
+            "coverPeriod": {
+              "box": {
+                "x": 0.377,
+                "y": 0.285,
+                "w": 3.859,
+                "h": 0.443
+              },
+              "font": "cover",
+              "size": 12,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Periode survei"
+            },
+            "coverTitle": {
+              "box": {
+                "x": 3.999,
+                "y": 5.167,
+                "w": 6.834,
+                "h": 1.371
+              },
+              "font": "cover",
+              "size": 28,
+              "bold": false,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul survei"
+            }
+          }
+        },
+        "PC_CONTENT": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.692,
+                "y": 0.6,
+                "w": 9.54,
+                "h": 0.64
+              },
+              "font": "title",
+              "size": 28,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul slide"
+            },
+            "question": {
+              "box": {
+                "x": 1.997,
+                "y": 1.582,
+                "w": 6.93,
+                "h": 0.64
+              },
+              "font": "body",
+              "size": 16,
+              "bold": false,
+              "align": "center",
+              "valign": "middle",
+              "prompt": "Teks pertanyaan (%)"
+            },
+            "narrative": {
+              "box": {
+                "x": 1.249,
+                "y": 5.967,
+                "w": 8.426,
+                "h": 0.909
+              },
+              "font": "body",
+              "size": 12,
+              "bold": false,
+              "align": "justify",
+              "valign": "top",
+              "prompt": "Tulis narasi di sini"
+            }
+          }
+        },
+        "PC_TREND": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.692,
+                "y": 0.6,
+                "w": 9.54,
+                "h": 0.64
+              },
+              "font": "title",
+              "size": 28,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul slide"
+            },
+            "question": {
+              "box": {
+                "x": 1,
+                "y": 1.45,
+                "w": 8.8,
+                "h": 0.8
+              },
+              "font": "body",
+              "size": 14,
+              "bold": false,
+              "align": "center",
+              "valign": "middle",
+              "prompt": "Teks pertanyaan (%)"
+            },
+            "narrative": {
+              "box": {
+                "x": 0.634,
+                "y": 6.13,
+                "w": 9.54,
+                "h": 0.909
+              },
+              "font": "body",
+              "size": 12,
+              "bold": false,
+              "align": "justify",
+              "valign": "top",
+              "prompt": "Tulis narasi di sini"
+            }
+          }
+        },
+        "PC_TABLE": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.692,
+                "y": 0.6,
+                "w": 9.54,
+                "h": 0.64
+              },
+              "font": "title",
+              "size": 28,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul slide"
+            },
+            "narrative": {
+              "box": {
+                "x": 0.928,
+                "y": 5.6,
+                "w": 8.9,
+                "h": 0.9
+              },
+              "font": "body",
+              "size": 12,
+              "bold": false,
+              "align": "justify",
+              "valign": "top",
+              "prompt": "Tulis narasi di sini"
+            }
+          }
+        },
+        "PC_TITLE_ONLY": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.692,
+                "y": 0.6,
+                "w": 9.54,
+                "h": 0.64
+              },
+              "font": "title",
+              "size": 28,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul slide"
+            }
+          }
+        },
+        "PC_SECTION": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.77,
+                "y": 3.208,
+                "w": 9.214,
+                "h": 1.083
+              },
+              "font": "title",
+              "size": 36,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul bagian"
+            }
+          }
+        },
+        "PC_CLOSING": {
+          "background": {
+            "image": "dots"
+          },
+          "watermark": true,
+          "confidential": true,
+          "footer": true,
+          "slideNumber": true,
+          "objects": [],
+          "placeholders": {
+            "title": {
+              "box": {
+                "x": 0.903,
+                "y": 3.292,
+                "w": 9.4,
+                "h": 0.917
+              },
+              "font": "title",
+              "size": 40,
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "prompt": "Judul slide"
+            },
+            "contacts": {
+              "box": {
+                "x": 0.917,
+                "y": 4.443,
+                "w": 5.403,
+                "h": 1.75
+              },
+              "font": "body",
+              "size": 14,
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "prompt": "Kontak"
+            }
+          }
+        }
+      }
+    },
+    "chrome": {
+      "footerText": "PERIODE SURVEI: 16 – 19 NOVEMBER 2026",
+      "confidential": true,
+      "confidentialText": "CONFIDENTIAL - TIDAK UNTUK PUBLIKASI"
+    },
+    "slides": [
+      {
+        "key": "cover",
+        "kind": "cover",
+        "master": "PC_COVER",
+        "number": 1,
+        "title": "CONTOH KEPUASAN LAYANAN PUBLIK",
+        "source": {
+          "kind": "fixed",
+          "block": "cover"
+        },
+        "narrative": null,
+        "notes": "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)\nBatas negara & provinsi: geoBoundaries (Runfola dkk. 2020) dari OpenStreetMap, lisensi ODbL 1.0 — © kontributor OpenStreetMap.\nBatas kab/kota: geoBoundaries dari BPS/WFP/OCHA (2020), lisensi CC BY 3.0 IGO.\nDiolah (disederhanakan & dikuantisasi) oleh Populi Center; kode wilayah mengikuti data wilayah aplikasi.",
+        "elements": [
+          {
+            "type": "map",
+            "name": "Peta Sampul",
+            "box": {
+              "x": 1,
+              "y": 1.3,
+              "w": 8.75,
+              "h": 3.55
+            },
+            "scope": {
+              "level": "provinsi",
+              "codes": [
+                "31"
+              ]
+            },
+            "fill": "F16022",
+            "shadow": "map",
+            "svg": {
+              "viewBox": "0 0 630 255.6",
+              "path": "M284.6 107.4L286 103.3L292.3 98.3L294.2 90.6L297.8 90.2L296.9 82L286.4 65.7L288.7 64.4L289.6 62.5L289.6 64.4L291.9 65.7L306.8 63.9L314.1 66.6L312.3 52.6L307.7 43.5L315.9 42.1L316.4 46.7L320.4 48.9L321.8 51.7L323.2 48L328.1 50.8L325.4 56.2L328.6 58.9L339.5 57.1L342.6 57.6L343.6 56.2L342.6 58.9L358.1 67.5L362.1 66.6L359.9 70.2L357.1 78.9L356.2 93.8L344 95.2L334.5 102L338.6 102.9L338.1 106L333.6 105.6L332.7 107.4L330 108.3L321.8 105.6L308.7 102.9L307.7 108.8L305 113.8L287.8 126.9L286 127.3L284.2 126.4L285.5 117.4L284.6 111.9L282.4 111L281.5 107.9ZM442.8 14L442.8 46.2L445.1 52.1L443.7 51.7L444.2 59.4L436.9 61.2L432.8 60.3L431.9 63.9L428.3 62.1L426.9 63L425.6 67.5L419.2 67.1L418.8 59.8L415.2 60.3L415.2 56.6L411.1 63L398.8 66.6L397.5 73.4L399.3 85.2L388 84.7L380.3 81.1L375.7 80.7L370.7 76.6L359.9 70.2L362.1 66.6L358.1 67.5L342.6 58.9L343.6 56.2L342.6 57.6L339.5 57.1L328.6 58.9L325.4 56.2L328.1 50.8L323.2 48L321.8 51.7L320.4 48.9L316.4 46.7L315.9 42.1L307.7 43.5L303.2 43.5L301.9 37.2L300 37.2L289.2 40.3L288.7 48L279.2 48.5L265.6 50.8L265.6 47.6L259.3 46.7L243.8 41.2L228 30.8L222.5 25.8L208 6.3L209.9 4.1L218 2.7L219.8 0L222.1 0.5L221.6 2.3L223.5 4.5L230.3 10L238.4 11.8L240.2 10L243.4 9.5L246.6 12.7L251.1 13.6L255.6 12.2L256.5 9.5L262.4 13.1L262.9 14.5L267 13.1L265.1 19L267 15.4L274.2 17.7L274.7 19.9L275.1 17.2L279.7 17.2L280.6 4.1L283.3 3.6L285.5 5.4L285.1 18.6L288.7 17.7L286.9 7.3L288.7 6.8L290.5 12.2L292.3 11.8L291.4 5L295.1 23.6L299.1 30.4L299.1 27.2L300.5 28.6L303.2 28.1L303.7 23.6L313.2 24.9L315.5 29L326.8 29L326.8 30.4L324.1 30.4L325 31.7L327.7 31.3L327.7 29.5L330.4 27.6L331.3 28.6L340.4 24.9L341.7 23.1L340.4 19.9L343.6 19L344 23.1L345.8 22.7L346.3 20.4L354.4 14L353.5 17.7L347.2 21.3L346.7 28.1L344.9 29.5L348.1 28.1L347.6 22.2L353.1 19.5L352.2 23.1L354.4 23.1L356.2 12.7L357.6 11.3L358.5 14.5L356.7 20.4L358.1 16.3L358.5 19L359.4 19L359.4 12.2L360.8 11.8L359.4 11.3L359.9 5.4L360.8 8.6L362.1 4.1L362.6 15.9L364.4 15.9L364.9 6.3L367.1 7.7L366.7 15.9L368 15.9L368.5 7.7L370.7 7.7L370.3 15.9L372.1 16.3L372.1 7.7L383.9 7.7L383.4 16.3L385.2 17.7L385.2 13.6L388.4 13.1L388.4 11.3L386.2 10.9L387.5 9.1L391.1 8.6L392.5 10.4L393.9 9.1L396.1 9.1L396.6 14L398.4 13.1L396.6 13.1L397.5 10.4L402.5 10L404.3 8.2L413.8 6.3L415.6 8.2L417.9 8.2L427.4 6.3L427.8 5L434.2 2.7L437.8 4.1L441.4 2.7ZM358.1 10.4L358.1 5L359.4 5L359 9.1ZM222.5 25.8L228 30.8L243.8 41.2L259.3 46.7L265.6 47.6L265.6 50.8L279.2 48.5L288.7 48L289.2 40.3L300 37.2L301.9 37.2L303.2 43.5L307.7 43.5L312.3 52.6L314.1 66.6L306.8 63.9L291.9 65.7L289.6 64.4L289.6 62.5L288.7 64.4L286.4 65.7L296.9 82L297.8 90.2L294.2 90.6L292.3 98.3L286 103.3L284.6 107.4L281.5 107.9L278.3 108.3L272.9 106.5L272.9 112.4L267.9 112.8L268.8 125.1L256.1 125.5L258.4 123.7L257 121.5L231.6 121.9L213.9 122.4L213.9 116.5L215.8 109.2L219.8 107.4L219.4 92.9L213 94.3L213 88.4L202.2 81.6L187.7 75.2L188.6 64.4L186.7 64.4L184.9 48.9L189.9 43.1L189.9 40.3L185.8 35.8L188.1 29L187.7 22.7L194.5 21.8L195.8 19.9L191.7 16.3L187.7 15.9L185.8 7.3L190.4 5.9L199.4 7.3L201.2 5.4L208 6.3ZM340.4 111.5L340.8 112.8L339.5 115.1L339.9 116.5L341.3 115.6L343.1 116.5L345.8 115.6L342.6 119.6L344 120.5L344 118.7L345.4 118.3L347.6 121.9L345.8 122.8L347.2 126.9L345.4 128.7L348.1 131.4L347.2 132.3L349 136L346.7 134.1L345.4 136L344.5 142.3L346.3 145.5L344.5 146.4L344.9 149.1L343.6 149.6L342.6 146.8L340.4 148.6L340.8 150.9L343.1 150.5L342.2 152.3L343.1 152.7L341.7 157.7L337.7 156.8L339.9 158.6L337.2 159.5L339.5 164.1L338.1 164.5L339.5 166.3L336.8 165.9L336.8 167.2L334.9 167.2L334.9 169.5L330.4 172.2L334 172.7L331.3 175.8L332.7 176.3L331.3 178.1L332.2 180.4L334.5 180.8L333.1 182.6L333.6 184.4L337.7 183.1L335.8 186.3L337.2 185.8L337.2 187.6L334 187.6L335.4 190.3L333.6 191.2L334.9 192.2L338.1 190.8L337.7 194.4L341.3 196.2L339.9 200.3L341.3 201.2L338.1 203.9L335.8 201.2L334.9 205.7L333.1 208.5L330.9 207.6L332.2 206.7L332.2 204.8L330 206.7L328.6 206.2L328.1 208L324.5 208L323.2 209.8L325.4 210.7L324.5 212.1L327.2 215.3L326.3 216.2L325.9 215.3L324.5 217.5L327.7 219.8L324.5 221.2L325 225.7L323.6 228L325.4 229.3L322.7 228.4L320.4 231.1L321.3 232L322.7 230.7L324.5 231.1L322.3 233.8L323.6 238.4L320.4 238.4L320.4 241.1L313.2 242.9L302.8 242L297.8 249.3L291 248.8L288.3 250.6L283.3 250.2L281.9 248.8L281.5 245.2L282.8 240.6L281.5 238.8L282.8 237.5L281.5 235.2L284.2 232.9L285.1 233.4L287.8 230.2L287.4 222.1L289.6 221.6L289.6 219.8L291.4 218.4L292.3 213.5L293.7 213L296.4 204.8L281.5 205.3L279.7 204.4L278.7 205.7L270.1 206.2L267.4 205.3L267 202.1L265.1 202.1L266.1 200.8L264.2 199.9L265.6 199L264.7 197.1L266.1 196.7L266.1 194.9L265.1 194.4L263.8 195.8L264.2 194L262 193.1L263.8 192.6L262.4 190.8L264.2 190.8L264.7 189.9L262.4 190.3L261.1 189L261.1 187.2L258.8 187.2L259.3 184L257.4 181.3L254.7 180.8L254.7 179.5L252 179L253.8 171.3L249.3 171.3L249.3 167.7L244.3 168.1L243.4 165.9L245.7 163.1L245.2 159.1L248.8 157.3L248.8 156.4L244.3 156.4L245.2 155L247 155L246.1 151.4L247 150.9L244.8 145.9L241.1 145.5L239.8 142.8L241.6 137.3L240.2 133.7L237.5 133.2L238.9 128.3L237.5 128.3L236.6 125.5L234.3 125.5L234.3 124.2L232.1 123.7L231.6 121.9L257 121.5L258.4 123.7L256.1 125.5L268.8 125.1L267.9 112.8L272.9 112.4L272.9 106.5L278.3 108.3L281.5 107.9L282.4 111L284.6 111.9L285.5 117.4L284.2 126.4L286 127.3L287.8 126.9L305 113.8L307.7 108.8L308.7 102.9L321.8 105.6L330 108.3L332.7 107.4ZM443.7 75.2L443.7 89.3L441.9 96.1L439.2 96.5L440.1 98.8L438.3 101.5L438.7 107L436 111L435.5 113.8L432.4 112.4L431.5 116.5L429.7 118.3L425.1 117.8L421.5 124.2L420.1 134.1L417 135.1L418.3 136L418.8 148.2L409.3 149.6L405.6 148.6L404.3 150L398.8 149.6L398.4 147.3L397 146.4L393.4 148.2L392.9 153.6L387.5 150.9L388 153.2L383.9 155L383 156.8L383.9 161.8L383 164.5L388 166.8L386.2 175.4L388.4 179.5L387.5 183.1L389.8 182.6L388 186.3L390.2 186.3L388.9 187.6L389.8 189.9L391.1 190.3L392.5 188.5L394.8 189.4L396.1 191.7L397.5 191.2L398.8 194.4L397.5 199L398.4 201.2L397 201.7L399.7 203.9L397.5 208L398.4 212.1L395.2 216.6L397.5 217.5L397.9 219.8L396.6 226.1L395.2 226.6L396.6 230.7L394.8 231.1L394.3 232.9L393.4 233.4L394.3 234.8L393.4 235.7L395.2 237L392.9 241.1L394.3 242.5L391.1 244.7L393.4 248.3L392 250.6L384.8 246.5L379.8 254.2L376.6 253.8L373.9 255.6L368.9 252.4L367.6 254.2L363.9 254.7L363.9 250.2L361.7 251.5L361.2 249.7L359 248.3L359.9 246.5L357.6 247.4L353.1 245.6L355.3 242.5L352.6 239.3L344.5 243.4L342.6 239.7L338.6 238.8L339.5 233.8L337.7 233.8L337.7 231.1L333.6 227.5L335.4 225.7L334.9 224.3L333.1 223.9L332.7 225.2L330.9 225.7L330 229.3L325.4 229.3L323.6 228L325 225.7L324.5 221.2L327.7 219.8L324.5 217.5L325.9 215.3L326.3 216.2L327.2 215.3L324.5 212.1L325.4 210.7L323.2 209.8L324.5 208L328.1 208L328.6 206.2L330 206.7L332.2 204.8L332.2 206.7L330.9 207.6L333.1 208.5L334.9 205.7L335.8 201.2L338.1 203.9L341.3 201.2L339.9 200.3L341.3 196.2L337.7 194.4L338.1 190.8L334.9 192.2L333.6 191.2L335.4 190.3L334 187.6L337.2 187.6L337.2 185.8L335.8 186.3L337.7 183.1L333.6 184.4L333.1 182.6L334.5 180.8L332.2 180.4L331.3 178.1L332.7 176.3L331.3 175.8L334 172.7L330.4 172.2L334.9 169.5L334.9 167.2L336.8 167.2L336.8 165.9L339.5 166.3L338.1 164.5L339.5 164.1L337.2 159.5L339.9 158.6L337.7 156.8L341.7 157.7L343.1 152.7L342.2 152.3L343.1 150.5L340.8 150.9L340.4 148.6L342.6 146.8L343.6 149.6L344.9 149.1L344.5 146.4L346.3 145.5L344.5 142.3L345.4 136L346.7 134.1L349 136L347.2 132.3L348.1 131.4L345.4 128.7L347.2 126.9L345.8 122.8L347.6 121.9L345.4 118.3L344 118.7L344 120.5L342.6 119.6L345.8 115.6L343.1 116.5L341.3 115.6L339.9 116.5L339.5 115.1L340.8 112.8L340.4 111.5L332.7 107.4L333.6 105.6L338.1 106L338.6 102.9L334.5 102L344 95.2L356.2 93.8L357.1 78.9L359.9 70.2L370.7 76.6L375.7 80.7L380.3 81.1L388 84.7L399.3 85.2L397.5 73.4L398.8 66.6L411.1 63L415.2 56.6L415.2 60.3L418.8 59.8L419.2 67.1L425.6 67.5L426.9 63L428.3 62.1L431.9 63.9L432.8 60.3L436.9 61.2L444.2 59.4Z"
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "coverPeriod",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "PERIODE SURVEI",
+                    "font": "cover",
+                    "size": 12,
+                    "bold": true,
+                    "color": "000000"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "16 - 19 NOVEMBER 2026",
+                    "font": "cover",
+                    "size": 14,
+                    "bold": true,
+                    "color": "C00000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "coverTitle",
+            "box": {
+              "x": 3.999,
+              "y": 4.938,
+              "w": 6.834,
+              "h": 1.6
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "SURVEI ONLINE",
+                    "font": "cover",
+                    "size": 20,
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "CONTOH KEPUASAN",
+                    "font": "cover",
+                    "size": 28,
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "LAYANAN PUBLIK",
+                    "font": "cover",
+                    "size": 28,
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Dinas Contoh",
+                    "font": "cover",
+                    "size": 14,
+                    "bold": false
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hash": "c18425fa41e3"
+      },
+      {
+        "key": "methodology",
+        "kind": "methodology",
+        "master": "PC_TITLE_ONLY",
+        "number": 2,
+        "title": "METODE SURVEI",
+        "source": {
+          "kind": "fixed",
+          "block": "methodology"
+        },
+        "narrative": null,
+        "notes": null,
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": {
+              "x": 0.389,
+              "y": 0.36,
+              "w": 9.54,
+              "h": 0.64
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "METODE SURVEI",
+                    "size": 26
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "shape",
+            "name": "Garis Kolom 2.56",
+            "shape": "line",
+            "box": {
+              "x": 2.56,
+              "y": 1,
+              "w": 0,
+              "h": 5.85
+            },
+            "fill": null,
+            "line": {
+              "color": "F79646",
+              "width": 2
+            },
+            "shadow": "soft",
+            "paras": null,
+            "style": null
+          },
+          {
+            "type": "shape",
+            "name": "Garis Kolom 5.16",
+            "shape": "line",
+            "box": {
+              "x": 5.16,
+              "y": 1,
+              "w": 0,
+              "h": 5.85
+            },
+            "fill": null,
+            "line": {
+              "color": "F79646",
+              "width": 2
+            },
+            "shadow": "soft",
+            "paras": null,
+            "style": null
+          },
+          {
+            "type": "shape",
+            "name": "Garis Kolom 7.4",
+            "shape": "line",
+            "box": {
+              "x": 7.4,
+              "y": 1,
+              "w": 0,
+              "h": 5.85
+            },
+            "fill": null,
+            "line": {
+              "color": "F79646",
+              "width": 2
+            },
+            "shadow": "soft",
+            "paras": null,
+            "style": null
+          },
+          {
+            "type": "text",
+            "name": "Fakta Kunci",
+            "box": {
+              "x": 0.25,
+              "y": 1,
+              "w": 2.25,
+              "h": 0.727
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Data masuk 1.230 responden",
+                    "bold": true,
+                    "color": "0070C0",
+                    "size": 10
+                  }
+                ],
+                "spaceAfter": 6
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Periode Pengambilan Data",
+                    "bold": true,
+                    "color": "0070C0",
+                    "size": 10
+                  }
+                ],
+                "spaceAfter": 6
+              },
+              {
+                "runs": [
+                  {
+                    "text": "16-19 November 2026",
+                    "bold": true,
+                    "color": "000000",
+                    "size": 10
+                  }
+                ],
+                "spaceAfter": 6
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 10,
+              "color": "000000",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "text",
+            "name": "Daftar Bernomor",
+            "box": {
+              "x": 0.25,
+              "y": 1.847,
+              "w": 2.25,
+              "h": 1.618
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Survei menggunakan pendekatan ",
+                    "size": 7
+                  },
+                  {
+                    "text": "non-probability sampling",
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": ".",
+                    "size": 7
+                  }
+                ],
+                "bullet": "number",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+                    "size": 7
+                  }
+                ],
+                "bullet": "number",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Pengumpulan data dilakukan",
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": " secara daring (",
+                    "size": 7
+                  },
+                  {
+                    "text": "online survey",
+                    "size": 7,
+                    "italic": true
+                  },
+                  {
+                    "text": ") melalui mekanisme ",
+                    "size": 7
+                  },
+                  {
+                    "text": "blast",
+                    "size": 7,
+                    "italic": true
+                  },
+                  {
+                    "text": " undangan survei via platform ",
+                    "size": 7
+                  },
+                  {
+                    "text": "WhatsApp",
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": ".",
+                    "size": 7
+                  }
+                ],
+                "bullet": "number",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center.",
+                    "size": 7
+                  }
+                ],
+                "bullet": "number",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 7,
+              "color": "000000",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "text",
+            "name": "Judul Tren Data Survei",
+            "box": {
+              "x": 0.25,
+              "y": 3.585,
+              "w": 2.25,
+              "h": 0.21
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Tren Data Survei",
+                    "size": 9,
+                    "bold": true,
+                    "color": "003366"
+                  }
+                ],
+                "align": "left"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 9,
+              "color": "003366",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "table",
+            "name": "pc-table:methodology:0",
+            "box": {
+              "x": 0.25,
+              "y": 3.915,
+              "w": 2.25,
+              "h": 0.725
+            },
+            "table": {
+              "colW": [
+                0.485,
+                0.933,
+                0.832
+              ],
+              "rowH": [
+                0.145,
+                0.145,
+                0.145,
+                0.145,
+                0.145
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 0.75
+              },
+              "inset": {
+                "l": 0.014,
+                "r": 0.014,
+                "t": 0.01,
+                "b": 0.01
+              },
+              "rows": [
+                [
+                  {
+                    "text": "Survei",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Periode",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Metode",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Nov II 26",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "16-19 November 2026",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Survei Online",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Nov I 26",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "2-5 November 2026",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Survei Online",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Okt 26",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "12-15 Oktober 2026",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Survei Online",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Ags 25",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "4-8 Agustus 2025",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "Survei Tatap Muka",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "name": "Data Dan Sampel",
+            "box": {
+              "x": 2.62,
+              "y": 1,
+              "w": 2.48,
+              "h": 0.713
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "DATA DAN SAMPEL",
+                    "size": 7.5,
+                    "bold": true
+                  }
+                ],
+                "spaceAfter": 1
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Survei online (WA blast): 1.230 responden di 6 provinsi, pada 16-19 November 2026.",
+                    "size": 7.5
+                  }
+                ],
+                "bullet": "arrow",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "12 respons dikeluarkan dari analisis setelah pemeriksaan kualitas data.",
+                    "size": 7.5
+                  }
+                ],
+                "bullet": "arrow",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 7.5,
+              "color": "000000",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "text",
+            "name": "Catatan Pembobotan",
+            "box": {
+              "x": 2.62,
+              "y": 1.833,
+              "w": 2.48,
+              "h": 0.574
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "CATATAN PEMBOBOTAN",
+                    "size": 7.5,
+                    "bold": true
+                  }
+                ],
+                "spaceAfter": 1
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Persentase dalam laporan ini tidak dibobot; komposisi sampel dapat dilihat pada tabel Profil Sampel.",
+                    "size": 7.5
+                  }
+                ],
+                "align": "justify",
+                "spaceAfter": 1
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 7.5,
+              "color": "000000",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "text",
+            "name": "Catatan",
+            "box": {
+              "x": 2.62,
+              "y": 2.527,
+              "w": 2.48,
+              "h": 0.574
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "CATATAN",
+                    "size": 7.5,
+                    "bold": true
+                  }
+                ],
+                "spaceAfter": 1
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Total responden yang dianalisis tidak termasuk respons yang dikecualikan setelah pemeriksaan kualitas data.",
+                    "size": 7.5
+                  }
+                ],
+                "bullet": "arrow",
+                "indent": 1,
+                "spaceAfter": 1,
+                "align": "justify"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 7.5,
+              "color": "000000",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "text",
+            "name": "Judul Profil Sampel",
+            "box": {
+              "x": 5.22,
+              "y": 1,
+              "w": 2.12,
+              "h": 0.21
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "PROFIL SAMPEL",
+                    "size": 9,
+                    "bold": true,
+                    "color": "003366"
+                  }
+                ],
+                "align": "left"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 9,
+              "color": "003366",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "table",
+            "name": "pc-table:methodology:1",
+            "box": {
+              "x": 5.22,
+              "y": 1.33,
+              "w": 2.12,
+              "h": 0.6
+            },
+            "table": {
+              "colW": [
+                1.21,
+                0.429,
+                0.481
+              ],
+              "rowH": [
+                0.2,
+                0.2,
+                0.2
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 0.5
+              },
+              "inset": {
+                "l": 0.04,
+                "r": 0.03,
+                "t": 0.01,
+                "b": 0.01
+              },
+              "rows": [
+                [
+                  {
+                    "text": "Jenis Kelamin",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "n",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "(%)",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Perempuan",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "618",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "50,2",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Laki-laki",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "612",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "49,8",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "table",
+            "name": "pc-table:methodology:2",
+            "box": {
+              "x": 5.22,
+              "y": 2.05,
+              "w": 2.12,
+              "h": 1.2
+            },
+            "table": {
+              "colW": [
+                1.25,
+                0.412,
+                0.458
+              ],
+              "rowH": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 0.5
+              },
+              "inset": {
+                "l": 0.04,
+                "r": 0.03,
+                "t": 0.01,
+                "b": 0.01
+              },
+              "rows": [
+                [
+                  {
+                    "text": "Kelompok Usia",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "n",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "(%)",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "17-25 tahun",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "249",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "20,2",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "26-35 tahun",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "284",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "23,1",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "36-45 tahun",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "273",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "22,2",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "46-55 tahun",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "228",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "18,5",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "56 tahun ke atas",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "196",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "15,9",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "name": "Judul Sebaran Sampel Per Provinsi",
+            "box": {
+              "x": 7.46,
+              "y": 1,
+              "w": 3.14,
+              "h": 0.21
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "SEBARAN SAMPEL PER PROVINSI",
+                    "size": 9,
+                    "bold": true,
+                    "color": "003366"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 9,
+              "color": "003366",
+              "bold": false,
+              "align": "center",
+              "valign": "top",
+              "inset": {
+                "l": 0.04,
+                "r": 0.04,
+                "t": 0.03,
+                "b": 0.03
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "table",
+            "name": "pc-table:methodology:3",
+            "box": {
+              "x": 7.46,
+              "y": 1.33,
+              "w": 3.12,
+              "h": 1.295
+            },
+            "table": {
+              "colW": [
+                1.712,
+                0.704,
+                0.704
+              ],
+              "rowH": [
+                0.185,
+                0.185,
+                0.185,
+                0.185,
+                0.185,
+                0.185,
+                0.185
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 0.5
+              },
+              "inset": {
+                "l": 0.04,
+                "r": 0.03,
+                "t": 0.01,
+                "b": 0.01
+              },
+              "rows": [
+                [
+                  {
+                    "text": "Provinsi",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFFFF",
+                    "size": 6.5,
+                    "bold": true,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "n",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 6.5,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "(%)",
+                    "paras": null,
+                    "fill": "000000",
+                    "color": "FFFF00",
+                    "size": 6.5,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Banten",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "121",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "9,8",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "DI Yogyakarta",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "76",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "6,2",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "DKI Jakarta",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "154",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "12,5",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Jawa Barat",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "312",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "25,4",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Jawa Tengah",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "268",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "21,8",
+                    "paras": null,
+                    "fill": "FFFFFF",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "Jawa Timur",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "left",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "297",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "24,1",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 6.5,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "name": "Catatan Kaki",
+            "box": {
+              "x": 0.25,
+              "y": 6.86,
+              "w": 4.2,
+              "h": 0.17
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)",
+                    "size": 6,
+                    "color": "A6A6A6"
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 6,
+              "color": "A6A6A6",
+              "bold": false,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          }
+        ],
+        "hash": "da65bd131e35"
+      },
+      {
+        "key": "profile:1",
+        "kind": "profile",
+        "master": "PC_TITLE_ONLY",
+        "number": 3,
+        "title": "PROFIL RESPONDEN",
+        "source": {
+          "kind": "fixed",
+          "block": "profile"
+        },
+        "narrative": null,
+        "notes": null,
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "PROFIL RESPONDEN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "name": "Pertanyaan Profil 1",
+            "box": {
+              "x": 0.5,
+              "y": 1.35,
+              "w": 4.85,
+              "h": 0.45
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Jenis kelamin responden",
+                    "size": 11,
+                    "bold": true
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 11,
+              "color": "000000",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.1,
+                "r": 0.1,
+                "t": 0.05,
+                "b": 0.05
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:profile:1:0",
+            "box": {
+              "x": 0.5,
+              "y": 1.8,
+              "w": 4.85,
+              "h": 2.2
+            },
+            "chart": {
+              "kind": "bar",
+              "categories": [
+                "Perempuan",
+                "Laki-laki"
+              ],
+              "series": [
+                {
+                  "name": "Nov II 26",
+                  "values": [
+                    50.2,
+                    49.8
+                  ],
+                  "displayValues": [
+                    "50,2",
+                    "49,8"
+                  ],
+                  "color": "FF9300",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": 55
+              },
+              "plotLayout": {
+                "x": 0.175,
+                "y": 0.02,
+                "w": 0.732,
+                "h": 0.957
+              },
+              "catAxis": {
+                "fontSize": 9,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": false,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "outEnd",
+                "hideBelow": null,
+                "boxed": false,
+                "pointPositions": null,
+                "lastPoint": null
+              },
+              "gapWidth": 182,
+              "line": null,
+              "gridlines": {
+                "value": null
+              },
+              "blanks": "gap"
+            }
+          },
+          {
+            "type": "text",
+            "name": "Pertanyaan Profil 2",
+            "box": {
+              "x": 5.5,
+              "y": 1.35,
+              "w": 4.85,
+              "h": 0.45
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Kelompok usia responden",
+                    "size": 11,
+                    "bold": true
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 11,
+              "color": "000000",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "inset": {
+                "l": 0.1,
+                "r": 0.1,
+                "t": 0.05,
+                "b": 0.05
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:profile:1:1",
+            "box": {
+              "x": 5.5,
+              "y": 1.8,
+              "w": 4.85,
+              "h": 2.2
+            },
+            "chart": {
+              "kind": "bar",
+              "categories": [
+                "17-25 tahun",
+                "26-35 tahun",
+                "36-45 tahun",
+                "46-55 tahun",
+                "56 tahun ke atas"
+              ],
+              "series": [
+                {
+                  "name": "Nov II 26",
+                  "values": [
+                    20.2,
+                    23.1,
+                    22.2,
+                    18.5,
+                    15.9
+                  ],
+                  "displayValues": [
+                    "20,2",
+                    "23,1",
+                    "22,2",
+                    "18,5",
+                    "15,9"
+                  ],
+                  "color": "FF9300",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": 25
+              },
+              "plotLayout": {
+                "x": 0.229,
+                "y": 0.02,
+                "w": 0.678,
+                "h": 0.957
+              },
+              "catAxis": {
+                "fontSize": 9,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": false,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "outEnd",
+                "hideBelow": null,
+                "boxed": false,
+                "pointPositions": null,
+                "lastPoint": null
+              },
+              "gapWidth": 182,
+              "line": null,
+              "gridlines": {
+                "value": null
+              },
+              "blanks": "gap"
+            }
+          }
+        ],
+        "hash": "ce663e172300"
+      },
+      {
+        "key": "section:g_layanan",
+        "kind": "section",
+        "master": "PC_SECTION",
+        "number": 4,
+        "title": "KINERJA LAYANAN",
+        "source": {
+          "kind": "section",
+          "group_id": "g_layanan"
+        },
+        "narrative": null,
+        "notes": null,
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": {
+              "x": 0.77,
+              "y": 3.166,
+              "w": 9.214,
+              "h": 1.167
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KINERJA LAYANAN",
+                    "size": 36
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "PENILAIAN WARGA",
+                    "size": 28,
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hash": "257caabcbb47"
+      },
+      {
+        "key": "q:q-puas",
+        "kind": "question",
+        "master": "PC_CONTENT",
+        "number": 5,
+        "title": "KINERJA LAYANAN",
+        "source": {
+          "kind": "question",
+          "question_id": "q-puas"
+        },
+        "narrative": {
+          "key": "q-puas",
+          "text": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+          "auto": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+          "is_custom": false,
+          "stale": false
+        },
+        "notes": "P4. n = 1.230. Gelombang: Okt 26, Nov I 26, Nov II 26.",
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KINERJA LAYANAN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "question",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda? (%)",
+                    "size": 16
+                  }
+                ],
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:q:q-puas:0",
+            "box": {
+              "x": 2.92,
+              "y": 2.342,
+              "w": 4.73,
+              "h": 3.525
+            },
+            "chart": {
+              "kind": "bar",
+              "categories": [
+                "Sangat puas",
+                "Puas",
+                "Tidak puas",
+                "Sangat tidak puas",
+                "Tidak tahu"
+              ],
+              "series": [
+                {
+                  "name": "Okt 26",
+                  "values": [
+                    4.6,
+                    34.1,
+                    40.7,
+                    15,
+                    5.7
+                  ],
+                  "displayValues": [
+                    "4,6",
+                    "34,1",
+                    "40,7",
+                    "15,0",
+                    "5,7"
+                  ],
+                  "color": "595959",
+                  "labels": {
+                    "size": 7,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Nov I 26",
+                  "values": [
+                    5,
+                    36,
+                    39.3,
+                    14.2,
+                    5.4
+                  ],
+                  "displayValues": [
+                    "5,0",
+                    "36,0",
+                    "39,3",
+                    "14,2",
+                    "5,4"
+                  ],
+                  "color": "404040",
+                  "labels": {
+                    "size": 7,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Nov II 26",
+                  "values": [
+                    5.8,
+                    38.3,
+                    36.7,
+                    13.4,
+                    5.8
+                  ],
+                  "displayValues": [
+                    "5,8",
+                    "38,3",
+                    "36,7",
+                    "13,4",
+                    "5,8"
+                  ],
+                  "color": "FF9300",
+                  "labels": {
+                    "size": 9,
+                    "bold": true,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": 45
+              },
+              "plotLayout": {
+                "x": 0.271,
+                "y": 0.02,
+                "w": 0.634,
+                "h": 0.881
+              },
+              "catAxis": {
+                "fontSize": 10,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": true,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "outEnd",
+                "hideBelow": null,
+                "boxed": false,
+                "pointPositions": null,
+                "lastPoint": null
+              },
+              "gapWidth": 182,
+              "line": null,
+              "gridlines": {
+                "value": null
+              },
+              "blanks": "gap"
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Bracket 1",
+            "shape": "rightBracket",
+            "box": {
+              "x": 7.113,
+              "y": 2.487,
+              "w": 0.079,
+              "h": 1.093
+            },
+            "fill": null,
+            "line": {
+              "color": "000000",
+              "width": 2
+            },
+            "shadow": "soft",
+            "paras": null,
+            "style": null
+          },
+          {
+            "type": "text",
+            "name": "Bracket Sum 1",
+            "box": {
+              "x": 7.253,
+              "y": 2.865,
+              "w": 0.7,
+              "h": 0.337
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "44,1",
+                    "size": 14,
+                    "bold": true
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 14,
+              "color": "000000",
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Bracket 2",
+            "shape": "rightBracket",
+            "box": {
+              "x": 7.273,
+              "y": 3.729,
+              "w": 0.079,
+              "h": 1.093
+            },
+            "fill": null,
+            "line": {
+              "color": "000000",
+              "width": 2
+            },
+            "shadow": "soft",
+            "paras": null,
+            "style": null
+          },
+          {
+            "type": "text",
+            "name": "Bracket Sum 2",
+            "box": {
+              "x": 7.413,
+              "y": 4.107,
+              "w": 0.7,
+              "h": 0.337
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "50,1",
+                    "size": 14,
+                    "bold": true
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 14,
+              "color": "000000",
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "narrative",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Sebanyak 44,1 persen responden memilih \"Sangat puas\" atau \"Puas\" (Sangat puas 5,8 persen; Puas 38,3 persen). Sementara itu, 50,1 persen memilih \"Tidak puas\" atau \"Sangat tidak puas\" (Tidak puas 36,7 persen; Sangat tidak puas 13,4 persen). Sisanya, 5,8 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 3,1 poin dari 41 persen.",
+                    "size": 12
+                  }
+                ],
+                "align": "justify"
+              }
+            ]
+          }
+        ],
+        "hash": "6c527fd76329"
+      },
+      {
+        "key": "q:q-arah",
+        "kind": "trend",
+        "master": "PC_TREND",
+        "number": 6,
+        "title": "KINERJA LAYANAN",
+        "source": {
+          "kind": "question",
+          "question_id": "q-arah"
+        },
+        "narrative": {
+          "key": "q-arah",
+          "text": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+          "auto": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+          "is_custom": false,
+          "stale": false
+        },
+        "notes": "P5. n = 1.230. Gelombang: Okt 26, Nov I 26, Nov II 26.",
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KINERJA LAYANAN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "question",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu? (%)",
+                    "size": 14
+                  }
+                ],
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "name": "Keterangan Tren",
+            "box": {
+              "x": 0.724,
+              "y": 2.413,
+              "w": 1.331,
+              "h": 0.404
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Tren gabungan",
+                    "size": 10,
+                    "bold": true
+                  }
+                ],
+                "align": "center"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "(Jauh meningkat + Sedikit meningkat)",
+                    "size": 8
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 10,
+              "color": "000000",
+              "bold": false,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0.1,
+                "r": 0.1,
+                "t": 0.05,
+                "b": 0.05
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Gelembung 1",
+            "shape": "ellipse",
+            "box": {
+              "x": 2,
+              "y": 2.38,
+              "w": 0.5,
+              "h": 0.5
+            },
+            "fill": "558ED5",
+            "line": {
+              "color": "000000",
+              "width": 0.75
+            },
+            "shadow": "soft",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "32,0",
+                    "size": 10,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "(Okt 26)",
+                    "size": 5,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 10,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Gelembung 2",
+            "shape": "ellipse",
+            "box": {
+              "x": 2.55,
+              "y": 2.38,
+              "w": 0.5,
+              "h": 0.5
+            },
+            "fill": "558ED5",
+            "line": {
+              "color": "000000",
+              "width": 0.75
+            },
+            "shadow": "soft",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "34,3",
+                    "size": 10,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "(Nov I 26)",
+                    "size": 5,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 10,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Gelembung 3",
+            "shape": "ellipse",
+            "box": {
+              "x": 3.1,
+              "y": 2.38,
+              "w": 0.5,
+              "h": 0.5
+            },
+            "fill": "0070C0",
+            "line": {
+              "color": "000000",
+              "width": 0.75
+            },
+            "shadow": "soft",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "35,9",
+                    "size": 10,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              },
+              {
+                "runs": [
+                  {
+                    "text": "(Nov II 26)",
+                    "size": 5,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 10,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:q:q-arah:0",
+            "box": {
+              "x": 0.9,
+              "y": 2.95,
+              "w": 7.7,
+              "h": 3.1
+            },
+            "chart": {
+              "kind": "line",
+              "categories": [
+                "Okt 26",
+                "Nov I 26",
+                "Nov II 26"
+              ],
+              "series": [
+                {
+                  "name": "Jauh meningkat",
+                  "values": [
+                    7.1,
+                    7.5,
+                    8.2
+                  ],
+                  "displayValues": [
+                    "7,1",
+                    "7,5",
+                    "8,2"
+                  ],
+                  "color": "0070C0",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Sedikit meningkat",
+                  "values": [
+                    24.9,
+                    26.8,
+                    27.7
+                  ],
+                  "displayValues": [
+                    "24,9",
+                    "26,8",
+                    "27,7"
+                  ],
+                  "color": "00B0F0",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Sama saja",
+                  "values": [
+                    39.9,
+                    39.3,
+                    36.7
+                  ],
+                  "displayValues": [
+                    "39,9",
+                    "39,3",
+                    "36,7"
+                  ],
+                  "color": "05B050",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Sedikit menurun",
+                  "values": [
+                    19.1,
+                    18.4,
+                    17.7
+                  ],
+                  "displayValues": [
+                    "19,1",
+                    "18,4",
+                    "17,7"
+                  ],
+                  "color": "C00000",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Jauh menurun",
+                  "values": [
+                    5.8,
+                    5,
+                    6.3
+                  ],
+                  "displayValues": [
+                    "5,8",
+                    "5,0",
+                    "6,3"
+                  ],
+                  "color": "FF0000",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Tidak tahu",
+                  "values": [
+                    3.2,
+                    2.9,
+                    3.3
+                  ],
+                  "displayValues": [
+                    "3,2",
+                    "2,9",
+                    "3,3"
+                  ],
+                  "color": "808080",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": 50
+              },
+              "plotLayout": {
+                "x": 0.03,
+                "y": 0.06,
+                "w": 0.86,
+                "h": 0.8
+              },
+              "catAxis": {
+                "fontSize": 9,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": false,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "t",
+                "hideBelow": null,
+                "boxed": true,
+                "pointPositions": [
+                  [
+                    "t",
+                    "t",
+                    "r"
+                  ],
+                  [
+                    "t",
+                    "t",
+                    "r"
+                  ],
+                  [
+                    "t",
+                    "t",
+                    "r"
+                  ],
+                  [
+                    "t",
+                    "t",
+                    "r"
+                  ],
+                  [
+                    "b",
+                    "b",
+                    "r"
+                  ],
+                  [
+                    "t",
+                    "t",
+                    "r"
+                  ]
+                ],
+                "lastPoint": {
+                  "size": 11,
+                  "bold": true,
+                  "position": "r",
+                  "dy": [
+                    -0.0688,
+                    0,
+                    0,
+                    -0.0007,
+                    -0.0153,
+                    0.0205
+                  ]
+                }
+              },
+              "gapWidth": 182,
+              "line": {
+                "width": 2.25,
+                "marker": "circle",
+                "markerSize": 5
+              },
+              "gridlines": {
+                "value": {
+                  "color": "D9D9D9",
+                  "width": 0.75
+                }
+              },
+              "blanks": "gap"
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Sama saja",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 3.678,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "05B050",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "SAMA SAJA",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Sedikit meningkat",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 4.124,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "00B0F0",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "SEDIKIT MENINGKAT",
+                    "size": 8,
+                    "bold": true,
+                    "color": "000000"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "000000",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Sedikit menurun",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 4.62,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "C00000",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "SEDIKIT MENURUN",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Jauh meningkat",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 5.091,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "0070C0",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "JAUH MENINGKAT",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Jauh menurun",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 5.391,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "FF0000",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "JAUH MENURUN",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip Tidak tahu",
+            "shape": "rect",
+            "box": {
+              "x": 8.75,
+              "y": 5.691,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "808080",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "TIDAK TAHU",
+                    "size": 8,
+                    "bold": true,
+                    "color": "000000"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "000000",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "narrative",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Sebanyak 35,9 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8,2 persen; Sedikit meningkat 27,7 persen). Sementara itu, 24 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\" (Sedikit menurun 17,7 persen; Jauh menurun 6,3 persen). Adapun 36,7 persen menjawab \"Sama saja\". Sisanya, 3,3 persen, menjawab \"Tidak tahu\". Dibandingkan survei Nov I 26, angka ini naik 1,6 poin dari 34,3 persen.",
+                    "size": 12
+                  }
+                ],
+                "align": "justify"
+              }
+            ]
+          }
+        ],
+        "hash": "74d966b4e827"
+      },
+      {
+        "key": "q:q-rating",
+        "kind": "rating",
+        "master": "PC_TREND",
+        "number": 7,
+        "title": "KINERJA LAYANAN",
+        "source": {
+          "kind": "question",
+          "question_id": "q-rating"
+        },
+        "narrative": {
+          "key": "q-rating",
+          "text": "Mayoritas responden memberi nilai 6–10 untuk kinerja pelayanan kelurahan.",
+          "auto": "Sebanyak 72,8 persen responden memberi nilai 6–10 dan 27,2 persen memberi nilai 1–5. Rata-rata penilaian 6,7.",
+          "is_custom": true,
+          "stale": true
+        },
+        "notes": "P6. n = 1.230. Gelombang: Nov I 26, Nov II 26.",
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KINERJA LAYANAN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "question",
+            "box": {
+              "x": 1,
+              "y": 1.45,
+              "w": 8.8,
+              "h": 0.75
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)? (%)",
+                    "size": 14
+                  }
+                ],
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:q:q-rating:0",
+            "box": {
+              "x": 2.345,
+              "y": 2.184,
+              "w": 5.544,
+              "h": 2.78
+            },
+            "chart": {
+              "kind": "line",
+              "categories": [
+                "Nov I 26",
+                "Nov II 26"
+              ],
+              "series": [
+                {
+                  "name": "Tidak Baik",
+                  "values": [
+                    30.5,
+                    27.2
+                  ],
+                  "displayValues": [
+                    "30,5",
+                    "27,2"
+                  ],
+                  "color": "FF0000",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Baik",
+                  "values": [
+                    69.4,
+                    72.8
+                  ],
+                  "displayValues": [
+                    "69,4",
+                    "72,8"
+                  ],
+                  "color": "0070C0",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": 85
+              },
+              "plotLayout": {
+                "x": 0.03,
+                "y": 0.06,
+                "w": 0.86,
+                "h": 0.72
+              },
+              "catAxis": {
+                "fontSize": 9,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": true,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "t",
+                "hideBelow": null,
+                "boxed": true,
+                "pointPositions": [
+                  [
+                    "t",
+                    "r"
+                  ],
+                  [
+                    "t",
+                    "r"
+                  ]
+                ],
+                "lastPoint": {
+                  "size": 11,
+                  "bold": true,
+                  "position": "r",
+                  "dy": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "gapWidth": 182,
+              "line": {
+                "width": 2.25,
+                "marker": "circle",
+                "markerSize": 5
+              },
+              "gridlines": {
+                "value": {
+                  "color": "D9D9D9",
+                  "width": 0.75
+                }
+              },
+              "blanks": "gap"
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip BAIK",
+            "shape": "rect",
+            "box": {
+              "x": 8.124,
+              "y": 2.52,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "0070C0",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "BAIK",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "shape",
+            "name": "Chip BURUK",
+            "shape": "rect",
+            "box": {
+              "x": 8.124,
+              "y": 3.594,
+              "w": 1.26,
+              "h": 0.236
+            },
+            "fill": "FF0000",
+            "line": {
+              "color": "FFFFFF",
+              "width": 3
+            },
+            "shadow": "chip",
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "BURUK",
+                    "size": 8,
+                    "bold": true,
+                    "color": "FFFFFF"
+                  }
+                ],
+                "align": "center"
+              }
+            ],
+            "style": {
+              "font": "body",
+              "size": 8,
+              "color": "FFFFFF",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "inset": {
+                "l": 0,
+                "r": 0,
+                "t": 0,
+                "b": 0
+              },
+              "fill": null
+            }
+          },
+          {
+            "type": "table",
+            "name": "pc-table:q:q-rating:0",
+            "box": {
+              "x": 0.284,
+              "y": 4.98,
+              "w": 5.448,
+              "h": 1
+            },
+            "table": {
+              "colW": [
+                1.128,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36,
+                0.36
+              ],
+              "rowH": [
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 0.75
+              },
+              "inset": {
+                "l": 0.007,
+                "r": 0.007,
+                "t": 0.007,
+                "b": 0.007
+              },
+              "rows": [
+                [
+                  {
+                    "text": "PERIODE SURVEI",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle",
+                    "rowspan": 2
+                  },
+                  {
+                    "text": "SKALA PENILAIAN",
+                    "paras": null,
+                    "fill": "A6A6A6",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle",
+                    "colspan": 12
+                  },
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  {
+                    "text": "1",
+                    "paras": null,
+                    "fill": "953735",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "2",
+                    "paras": null,
+                    "fill": "953735",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "3",
+                    "paras": null,
+                    "fill": "953735",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "4",
+                    "paras": null,
+                    "fill": "953735",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5",
+                    "paras": null,
+                    "fill": "953735",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "(1-5)",
+                    "paras": null,
+                    "fill": "FF0000",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "6",
+                    "paras": null,
+                    "fill": "376092",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "7",
+                    "paras": null,
+                    "fill": "376092",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "8",
+                    "paras": null,
+                    "fill": "376092",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "9",
+                    "paras": null,
+                    "fill": "376092",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "10",
+                    "paras": null,
+                    "fill": "376092",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "(6-10)",
+                    "paras": null,
+                    "fill": "0070C0",
+                    "color": "FFFFFF",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "NOV II 26",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "3,2",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "2,2",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "3,8",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,2",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "12,8",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "27,2",
+                    "paras": null,
+                    "fill": "E6B9B8",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "12,3",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "19,8",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "21,8",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "11,3",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "7,6",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "72,8",
+                    "paras": null,
+                    "fill": "8EB4E3",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "NOV I 26",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "3,3",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "2,5",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "4,6",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,9",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "14,2",
+                    "paras": null,
+                    "fill": "F2DCDB",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "30,5",
+                    "paras": null,
+                    "fill": "E6B9B8",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "12,6",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "19,2",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "20,9",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "10,0",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "6,7",
+                    "paras": null,
+                    "fill": "C6D9F1",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "69,4",
+                    "paras": null,
+                    "fill": "8EB4E3",
+                    "color": "000000",
+                    "size": 7,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "narrative",
+            "box": {
+              "x": 6.125,
+              "y": 5.184,
+              "w": 4.016,
+              "h": 1.313
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Mayoritas responden memberi nilai 6–10 untuk kinerja pelayanan kelurahan.",
+                    "size": 12
+                  }
+                ],
+                "align": "justify"
+              }
+            ]
+          }
+        ],
+        "hash": "d4f2417f8ff4"
+      },
+      {
+        "key": "q:q-matrix",
+        "kind": "matrix",
+        "master": "PC_CONTENT",
+        "number": 8,
+        "title": "KINERJA LAYANAN",
+        "source": {
+          "kind": "question",
+          "question_id": "q-matrix"
+        },
+        "narrative": {
+          "key": "q-matrix",
+          "text": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+          "auto": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+          "is_custom": false,
+          "stale": false
+        },
+        "notes": "P7. n = 1.230. Gelombang: Nov II 26.",
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KINERJA LAYANAN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "question",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Bagaimana penilaian Anda terhadap fasilitas berikut? (%)",
+                    "size": 16
+                  }
+                ],
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "type": "chart",
+            "name": "pc-chart:q:q-matrix:0",
+            "box": {
+              "x": 0.9,
+              "y": 2.342,
+              "w": 9,
+              "h": 3.525
+            },
+            "chart": {
+              "kind": "percentBar",
+              "categories": [
+                "Kebersihan",
+                "Keamanan",
+                "Transportasi umum"
+              ],
+              "series": [
+                {
+                  "name": "Baik",
+                  "values": [
+                    42.3,
+                    49.6,
+                    24.4
+                  ],
+                  "displayValues": [
+                    "42,3",
+                    "49,6",
+                    "24,4"
+                  ],
+                  "color": "0070C0",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "FFFFFF"
+                  }
+                },
+                {
+                  "name": "Cukup",
+                  "values": [
+                    39,
+                    35,
+                    36.6
+                  ],
+                  "displayValues": [
+                    "39,0",
+                    "35,0",
+                    "36,6"
+                  ],
+                  "color": "00B0F0",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                },
+                {
+                  "name": "Buruk",
+                  "values": [
+                    16.3,
+                    13,
+                    35.8
+                  ],
+                  "displayValues": [
+                    "16,3",
+                    "13,0",
+                    "35,8"
+                  ],
+                  "color": "FF0000",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "FFFFFF"
+                  }
+                },
+                {
+                  "name": "Tidak tahu",
+                  "values": [
+                    2.4,
+                    2.4,
+                    3.3
+                  ],
+                  "displayValues": [
+                    "2,4",
+                    "2,4",
+                    "3,3"
+                  ],
+                  "color": "A6A6A6",
+                  "labels": {
+                    "size": 9,
+                    "bold": false,
+                    "color": "000000"
+                  }
+                }
+              ],
+              "valueAxis": {
+                "min": 0,
+                "max": null
+              },
+              "plotLayout": {
+                "x": 0.142,
+                "y": 0.02,
+                "w": 0.828,
+                "h": 0.881
+              },
+              "catAxis": {
+                "fontSize": 10,
+                "color": "000000",
+                "lineColor": "D9D9D9",
+                "lineWidth": 0.75
+              },
+              "legend": {
+                "show": true,
+                "pos": "b",
+                "fontSize": 9
+              },
+              "dataLabels": {
+                "numFmt": "0.0",
+                "position": "ctr",
+                "hideBelow": 3,
+                "boxed": false,
+                "pointPositions": null,
+                "lastPoint": null
+              },
+              "gapWidth": 60,
+              "line": null,
+              "gridlines": {
+                "value": null
+              },
+              "blanks": "gap"
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "narrative",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Pada \"Kebersihan\", jawaban terbanyak adalah \"Baik\" (42,3 persen). Pada \"Keamanan\", jawaban terbanyak adalah \"Baik\" (49,6 persen). Pada \"Transportasi umum\", jawaban terbanyak adalah \"Cukup\" (36,6 persen).",
+                    "size": 12
+                  }
+                ],
+                "align": "justify"
+              }
+            ]
+          }
+        ],
+        "hash": "24eb6f8b17e5"
+      },
+      {
+        "key": "xt-divider:q-puas",
+        "kind": "section",
+        "master": "PC_SECTION",
+        "number": 9,
+        "title": "KEPUASAN TERHADAP LAYANAN PUBLIK",
+        "source": {
+          "kind": "crosstab",
+          "question_id": "q-puas"
+        },
+        "narrative": null,
+        "notes": null,
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KEPUASAN TERHADAP LAYANAN PUBLIK",
+                    "size": 32
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "TABULASI SILANG (INDIKATIF)",
+                    "size": 24,
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hash": "b444d335041b"
+      },
+      {
+        "key": "xt:q-puas:bd_gender",
+        "kind": "crosstab",
+        "master": "PC_TABLE",
+        "number": 10,
+        "title": "KATEGORI JENIS KELAMIN: INDIKATIF",
+        "source": {
+          "kind": "crosstab",
+          "question_id": "q-puas",
+          "breakdown_id": "bd_gender"
+        },
+        "narrative": {
+          "key": "xt:q-puas:bd_gender",
+          "text": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Laki-laki (45,7 persen) dan terendah pada Perempuan (42,4 persen), dibandingkan 44,1 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+          "auto": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Laki-laki (45,7 persen) dan terendah pada Perempuan (42,4 persen), dibandingkan 44,1 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+          "is_custom": false,
+          "stale": false
+        },
+        "notes": "P4 × Jenis Kelamin. n = 1.230.",
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "KATEGORI JENIS KELAMIN: INDIKATIF"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "name": "pc-table:xt:q-puas:bd_gender:0",
+            "box": {
+              "x": 0.928,
+              "y": 1.55,
+              "w": 8.82,
+              "h": 3.29
+            },
+            "table": {
+              "colW": [
+                1.5,
+                1.22,
+                1.22,
+                1.22,
+                1.22,
+                1.22,
+                1.22
+              ],
+              "rowH": [
+                0.62,
+                0.45,
+                1.11,
+                1.11
+              ],
+              "font": "body",
+              "border": {
+                "color": "FFFFFF",
+                "width": 1
+              },
+              "inset": {
+                "l": 0.014,
+                "r": 0.014,
+                "t": 0.01,
+                "b": 0.01
+              },
+              "rows": [
+                [
+                  {
+                    "text": "",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "SANGAT PUAS",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "PUAS",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "TIDAK PUAS",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "SANGAT TIDAK PUAS",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "TIDAK TAHU",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "TOTAL",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "BASELINE",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,8%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "38,3%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "36,7%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "13,4%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,8%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "100,0%",
+                    "paras": null,
+                    "fill": "FF9900",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "LAKI-LAKI",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "6,5%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "39,2%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "35,9%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "13,1%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,2%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "100,0%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ],
+                [
+                  {
+                    "text": "PEREMPUAN",
+                    "paras": null,
+                    "fill": "BFBFBF",
+                    "color": "000000",
+                    "size": 10,
+                    "bold": true,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "5,0%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "37,4%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "37,5%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "13,8%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "6,3%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  },
+                  {
+                    "text": "100,0%",
+                    "paras": null,
+                    "fill": "F2F2F2",
+                    "color": "010205",
+                    "size": 9,
+                    "bold": false,
+                    "align": "center",
+                    "valign": "middle"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "ph",
+            "ph": "narrative",
+            "box": {
+              "x": 0.928,
+              "y": 4.99,
+              "w": 8.82,
+              "h": 0.9
+            },
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Laki-laki (45,7 persen) dan terendah pada Perempuan (42,4 persen), dibandingkan 44,1 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+                    "size": 12
+                  }
+                ],
+                "align": "justify"
+              }
+            ]
+          }
+        ],
+        "hash": "b18329e76024"
+      },
+      {
+        "key": "closing",
+        "kind": "closing",
+        "master": "PC_CLOSING",
+        "number": 11,
+        "title": "TERIMA KASIH",
+        "source": {
+          "kind": "fixed",
+          "block": "closing"
+        },
+        "narrative": null,
+        "notes": null,
+        "elements": [
+          {
+            "type": "ph",
+            "ph": "title",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "TERIMA KASIH"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ph",
+            "ph": "contacts",
+            "box": null,
+            "paras": [
+              {
+                "runs": [
+                  {
+                    "text": "www.populicenter.org",
+                    "link": "https://www.populicenter.org",
+                    "color": "0000FF",
+                    "underline": true
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "info@populicenter.org"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Jl. Mampang Prapatan VIII No. 38"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "text": "Jakarta Selatan"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hash": "9371710c64c0"
+      }
+    ],
+    "warnings": []
+  },
+  "warnings": [],
+  "generated_ms": 840
+}

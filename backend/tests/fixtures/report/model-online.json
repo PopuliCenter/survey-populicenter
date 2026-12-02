@@ -1,0 +1,1849 @@
+{
+ "version": 2,
+ "survey": {
+  "id": "f1c2a3b4-0000-4000-8000-000000000101",
+  "title": "Survei Contoh Persepsi Warga Nasional",
+  "mode": "online",
+  "waveCode": "Nov II 26"
+ },
+ "chrome": {
+  "footerText": "PERIODE SURVEI: 16 – 19 NOVEMBER 2026",
+  "confidential": true,
+  "confidentialText": "CONFIDENTIAL - TIDAK UNTUK PUBLIKASI"
+ },
+ "meta": {
+  "title": "Laporan — Survei Contoh Persepsi Warga Nasional",
+  "subject": "Laporan Survei"
+ },
+ "slides": [
+  {
+   "key": "cover",
+   "kind": "cover",
+   "source": {
+    "kind": "fixed",
+    "block": "cover"
+   },
+   "notes": "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)\nBatas negara & provinsi: geoBoundaries (Runfola dkk. 2020) dari OpenStreetMap, lisensi ODbL 1.0 — © kontributor OpenStreetMap.\nBatas kab/kota: geoBoundaries dari BPS/WFP/OCHA (2020), lisensi CC BY 3.0 IGO.\nDiolah (disederhanakan & dikuantisasi) oleh Populi Center; kode wilayah mengikuti data wilayah aplikasi.",
+   "modeLabel": "SURVEI ONLINE",
+   "titleLines": [
+    "PERSEPSI WARGA",
+    "NASIONAL"
+   ],
+   "client": null,
+   "periodHeading": "PERIODE SURVEI",
+   "periodText": "16 - 19 NOVEMBER 2026",
+   "map": {
+    "kind": "geo",
+    "level": "nasional",
+    "codes": [],
+    "label": "Indonesia"
+   },
+   "mapCredit": false
+  },
+  {
+   "key": "methodology",
+   "kind": "methodology",
+   "source": {
+    "kind": "fixed",
+    "block": "methodology"
+   },
+   "notes": null,
+   "title": "METODE SURVEI",
+   "columns": [
+    [
+     {
+      "id": "key_facts",
+      "type": "facts",
+      "priority": 1,
+      "lines": [
+       {
+        "text": "Data masuk 1.230 responden",
+        "color": "0070C0"
+       },
+       {
+        "text": "Periode Pengambilan Data",
+        "color": "0070C0"
+       },
+       {
+        "text": "16-19 November 2026",
+        "color": "000000"
+       }
+      ]
+     },
+     {
+      "id": "design_notes",
+      "type": "numbered",
+      "priority": 1,
+      "heading": null,
+      "size": 7,
+      "items": [
+       "Survei menggunakan pendekatan **non-probability sampling**.",
+       "Hasil survei tidak dimaksudkan untuk digeneralisasikan secara statistik ke seluruh populasi, melainkan bersifat eksploratif dan deskriptif.",
+       "**Pengumpulan data dilakukan** secara daring (*online survey*) melalui mekanisme *blast* undangan survei via platform **WhatsApp**.",
+       "Responden mengisi jawaban secara mandiri pada pertanyaan chatbot WhatsApp Populi Center."
+      ]
+     },
+     {
+      "id": "wave_history_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "Tren Data Survei",
+      "color": "003366",
+      "size": 9,
+      "align": "left"
+     },
+     {
+      "id": "wave_history",
+      "type": "table",
+      "priority": 2,
+      "style": "grey",
+      "columns": [
+       {
+        "label": "Survei",
+        "w": 0.442,
+        "align": "center"
+       },
+       {
+        "label": "Periode",
+        "w": 1.018,
+        "align": "center"
+       },
+       {
+        "label": "Metode",
+        "w": 0.79,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "Nov II 26",
+        "16-19 November 2026",
+        "Survei Online"
+       ],
+       [
+        "Nov I 26",
+        "2-5 November 2026",
+        "Survei Online"
+       ],
+       [
+        "Okt II 26",
+        "16-20 Oktober 2026",
+        "Survei Online"
+       ],
+       [
+        "Okt I 26",
+        "1-5 Oktober 2026",
+        "Survei Online"
+       ],
+       [
+        "Sep II 26",
+        "15-19 September 2026",
+        "Survei Online"
+       ],
+       [
+        "Sep I 26",
+        "2-6 September 2026",
+        "Survei Online"
+       ],
+       [
+        "Ags 26",
+        "1-5 Agustus 2026",
+        "Survei Online"
+       ],
+       [
+        "Okt 25",
+        "12-20 Oktober 2025",
+        "Survei Tatap Muka"
+       ]
+      ],
+      "size": 6,
+      "rowH": 0.145,
+      "footnote": null
+     }
+    ],
+    [
+     {
+      "id": "data_sample",
+      "type": "bullets",
+      "priority": 1,
+      "heading": "DATA DAN SAMPEL",
+      "bullet": "arrow",
+      "size": 7.5,
+      "items": [
+       "Survei online (WA blast): 1.230 responden di 37 provinsi, pada 16-19 November 2026.",
+       "37 respons dikeluarkan dari analisis setelah pemeriksaan kualitas data."
+      ]
+     },
+     {
+      "id": "population_sources",
+      "type": "numbered",
+      "priority": 2,
+      "heading": "SUMBER DATA TARGET POPULASI",
+      "size": 7,
+      "items": [
+       "Usia: proyeksi penduduk 17+ (sumber contoh).",
+       "Provinsi: distribusi pemilih per provinsi (sumber contoh)."
+      ]
+     },
+     {
+      "id": "quality_control",
+      "type": "paragraph",
+      "priority": 2,
+      "heading": "KONTROL KUALITAS",
+      "text": "Respons diperiksa untuk pola jawaban seragam, waktu pengisian terlalu singkat, dan duplikasi nomor.",
+      "size": 7.5
+     },
+     {
+      "id": "weighting_note",
+      "type": "paragraph",
+      "priority": 1,
+      "heading": "CATATAN PEMBOBOTAN",
+      "text": "Persentase dalam laporan ini **tidak dibobot**; komposisi sampel dapat dilihat pada tabel Profil Sampel.",
+      "size": 7.5
+     },
+     {
+      "id": "extra_notes",
+      "type": "bullets",
+      "priority": 3,
+      "heading": "CATATAN",
+      "bullet": "arrow",
+      "size": 7.5,
+      "items": [
+       "Angka dibulatkan satu desimal sehingga jumlah dapat berbeda 0,1 dari 100."
+      ]
+     }
+    ],
+    [
+     {
+      "id": "profile_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "PROFIL SAMPEL",
+      "color": "003366",
+      "size": 9,
+      "align": "left"
+     },
+     {
+      "id": "profile_q-gender",
+      "type": "table",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Jenis Kelamin",
+        "w": 1.24,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.38,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.5,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "Laki-laki",
+        "677",
+        "55,0"
+       ],
+       [
+        "Perempuan",
+        "553",
+        "45,0"
+       ]
+      ],
+      "size": 7,
+      "rowH": 0.2,
+      "footnote": null
+     },
+     {
+      "id": "profile_q-age",
+      "type": "table",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Kelompok Usia",
+        "w": 1.24,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.38,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.5,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "17-25 tahun",
+        "542",
+        "44,1"
+       ],
+       [
+        "26-35 tahun",
+        "394",
+        "32,0"
+       ],
+       [
+        "36-45 tahun",
+        "196",
+        "15,9"
+       ],
+       [
+        "46-55 tahun",
+        "86",
+        "7,0"
+       ],
+       [
+        "56 tahun ke atas",
+        "12",
+        "1,0"
+       ]
+      ],
+      "size": 7,
+      "rowH": 0.2,
+      "footnote": null
+     },
+     {
+      "id": "profile_q-edu",
+      "type": "table",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Pendidikan",
+        "w": 1.24,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.38,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.5,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "SD ke bawah",
+        "25",
+        "2,0"
+       ],
+       [
+        "SMP",
+        "62",
+        "5,0"
+       ],
+       [
+        "SMA",
+        "639",
+        "52,0"
+       ],
+       [
+        "Diploma/PT",
+        "504",
+        "41,0"
+       ]
+      ],
+      "size": 7,
+      "rowH": 0.2,
+      "footnote": null
+     }
+    ],
+    [
+     {
+      "id": "province_caption",
+      "type": "caption",
+      "priority": 2,
+      "text": "SEBARAN SAMPEL PER PROVINSI",
+      "color": "003366",
+      "size": 9,
+      "align": "center"
+     },
+     {
+      "id": "province_table",
+      "type": "splitTable",
+      "priority": 2,
+      "style": "method",
+      "columns": [
+       {
+        "label": "Provinsi",
+        "w": 0.87,
+        "align": "left"
+       },
+       {
+        "label": "n",
+        "w": 0.345,
+        "align": "center"
+       },
+       {
+        "label": "(%)",
+        "w": 0.345,
+        "align": "center"
+       }
+      ],
+      "rows": [
+       [
+        "Aceh",
+        "58",
+        "4,7"
+       ],
+       [
+        "Bali",
+        "40",
+        "3,3"
+       ],
+       [
+        "Banten",
+        "59",
+        "4,8"
+       ],
+       [
+        "Bengkulu",
+        "14",
+        "1,1"
+       ],
+       [
+        "DI Yogyakarta",
+        "44",
+        "3,6"
+       ],
+       [
+        "DKI Jakarta",
+        "26",
+        "2,1"
+       ],
+       [
+        "Gorontalo",
+        "11",
+        "0,9"
+       ],
+       [
+        "Jambi",
+        "9",
+        "0,7"
+       ],
+       [
+        "Jawa Barat",
+        "58",
+        "4,7"
+       ],
+       [
+        "Jawa Tengah",
+        "49",
+        "4,0"
+       ],
+       [
+        "Jawa Timur",
+        "39",
+        "3,2"
+       ],
+       [
+        "Kalimantan Barat",
+        "49",
+        "4,0"
+       ],
+       [
+        "Kalimantan Selatan",
+        "25",
+        "2,0"
+       ],
+       [
+        "Kalimantan Tengah",
+        "59",
+        "4,8"
+       ],
+       [
+        "Kalimantan Timur",
+        "18",
+        "1,5"
+       ],
+       [
+        "Kalimantan Utara",
+        "11",
+        "0,9"
+       ],
+       [
+        "Kepulauan Bangka Belitung",
+        "57",
+        "4,6"
+       ],
+       [
+        "Kepulauan Riau",
+        "14",
+        "1,1"
+       ],
+       [
+        "Lampung",
+        "35",
+        "2,8"
+       ],
+       [
+        "Maluku",
+        "27",
+        "2,2"
+       ],
+       [
+        "Maluku Utara",
+        "22",
+        "1,8"
+       ],
+       [
+        "Nusa Tenggara Barat",
+        "28",
+        "2,3"
+       ],
+       [
+        "Nusa Tenggara Timur",
+        "52",
+        "4,2"
+       ],
+       [
+        "Papua",
+        "50",
+        "4,1"
+       ],
+       [
+        "Papua Barat",
+        "41",
+        "3,3"
+       ],
+       [
+        "Papua Pegunungan",
+        "54",
+        "4,4"
+       ],
+       [
+        "Papua Selatan",
+        "41",
+        "3,3"
+       ],
+       [
+        "Papua Tengah",
+        "41",
+        "3,3"
+       ],
+       [
+        "Riau",
+        "10",
+        "0,8"
+       ],
+       [
+        "Sulawesi Barat",
+        "36",
+        "2,9"
+       ],
+       [
+        "Sulawesi Selatan",
+        "11",
+        "0,9"
+       ],
+       [
+        "Sulawesi Tengah",
+        "26",
+        "2,1"
+       ],
+       [
+        "Sulawesi Tenggara",
+        "17",
+        "1,4"
+       ],
+       [
+        "Sulawesi Utara",
+        "35",
+        "2,8"
+       ],
+       [
+        "Sumatera Barat",
+        "11",
+        "0,9"
+       ],
+       [
+        "Sumatera Selatan",
+        "40",
+        "3,3"
+       ],
+       [
+        "Sumatera Utara",
+        "13",
+        "1,1"
+       ]
+      ],
+      "size": 6.5,
+      "rowH": 0.185,
+      "footnote": null
+     }
+    ]
+   ],
+   "footnotes": [
+    "Peta: geoBoundaries — © kontributor OpenStreetMap (ODbL); BPS/OCHA (CC BY 3.0 IGO)"
+   ]
+  },
+  {
+   "key": "profile:1",
+   "kind": "profile",
+   "source": {
+    "kind": "fixed",
+    "block": "profile"
+   },
+   "notes": null,
+   "title": "PROFIL RESPONDEN",
+   "panels": [
+    {
+     "question": "Jenis kelamin responden",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "Laki-laki",
+        "role": "substantive"
+       },
+       {
+        "label": "Perempuan",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Nov II 26",
+        "role": "current",
+        "values": [
+         55,
+         45
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    },
+    {
+     "question": "Kelompok usia responden",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "17-25 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "26-35 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "36-45 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "46-55 tahun",
+        "role": "substantive"
+       },
+       {
+        "label": "56 tahun ke atas",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Nov II 26",
+        "role": "current",
+        "values": [
+         44.1,
+         32,
+         15.9,
+         7,
+         1
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    },
+    {
+     "question": "Pendidikan terakhir responden",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "SD ke bawah",
+        "role": "substantive"
+       },
+       {
+        "label": "SMP",
+        "role": "substantive"
+       },
+       {
+        "label": "SMA",
+        "role": "substantive"
+       },
+       {
+        "label": "Diploma/PT",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Nov II 26",
+        "role": "current",
+        "values": [
+         2,
+         5,
+         52,
+         41
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    },
+    {
+     "question": "Status pekerjaan responden",
+     "chart": {
+      "type": "bar",
+      "categories": [
+       {
+        "label": "Bekerja penuh waktu",
+        "role": "substantive"
+       },
+       {
+        "label": "Bekerja paruh waktu",
+        "role": "substantive"
+       },
+       {
+        "label": "Wiraswasta",
+        "role": "substantive"
+       },
+       {
+        "label": "Pelajar/Mahasiswa",
+        "role": "substantive"
+       },
+       {
+        "label": "Ibu rumah tangga",
+        "role": "substantive"
+       },
+       {
+        "label": "Tidak bekerja",
+        "role": "substantive"
+       }
+      ],
+      "series": [
+       {
+        "name": "Nov II 26",
+        "role": "current",
+        "values": [
+         31.1,
+         12,
+         21.1,
+         14,
+         12.9,
+         8.9
+        ]
+       }
+      ],
+      "axisMax": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "section:g_ekonomi",
+   "kind": "section",
+   "source": {
+    "kind": "section",
+    "group_id": "g_ekonomi"
+   },
+   "notes": null,
+   "title": "Kondisi Ekonomi",
+   "subtitle": null,
+   "size": 36
+  },
+  {
+   "key": "q:q-ekon",
+   "kind": "question",
+   "source": {
+    "kind": "question",
+    "question_id": "q-ekon"
+   },
+   "notes": "P3. n = 1.230. Gelombang: Ags 26, Sep I 26, Sep II 26, Okt I 26, Okt II 26, Nov I 26, Nov II 26.",
+   "narrative": {
+    "key": "q-ekon",
+    "text": "Sebanyak 39,1 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8 persen; Sedikit meningkat 31,1 persen). Sementara itu, 52,9 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\".",
+    "auto": "Sebanyak 39,1 persen responden memilih \"Jauh meningkat\" atau \"Sedikit meningkat\" (Jauh meningkat 8 persen; Sedikit meningkat 31,1 persen). Sementara itu, 52,9 persen memilih \"Sedikit menurun\" atau \"Jauh menurun\".",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "KONDISI PENGHASILAN RUMAH TANGGA",
+   "question": "Dibandingkan dengan dua tahun lalu, bagaimana penghasilan rumah tangga Anda saat ini?",
+   "chart": {
+    "type": "bar",
+    "categories": [
+     {
+      "label": "Jauh meningkat",
+      "role": "substantive"
+     },
+     {
+      "label": "Sedikit meningkat",
+      "role": "substantive"
+     },
+     {
+      "label": "Sedikit menurun",
+      "role": "substantive"
+     },
+     {
+      "label": "Jauh menurun",
+      "role": "substantive"
+     },
+     {
+      "label": "Tidak tahu/Tidak jawab",
+      "role": "nonSubstantive"
+     }
+    ],
+    "series": [
+     {
+      "name": "Ags 26",
+      "role": "previous",
+      "values": [
+       8.5,
+       28.4,
+       27,
+       28.6,
+       7.5
+      ]
+     },
+     {
+      "name": "Sep I 26",
+      "role": "previous",
+      "values": [
+       7.4,
+       29.7,
+       24.9,
+       27.2,
+       10.8
+      ]
+     },
+     {
+      "name": "Sep II 26",
+      "role": "previous",
+      "values": [
+       10,
+       30,
+       21.6,
+       28.7,
+       9.7
+      ]
+     },
+     {
+      "name": "Okt I 26",
+      "role": "previous",
+      "values": [
+       9.8,
+       27.9,
+       26.4,
+       28.5,
+       7.4
+      ]
+     },
+     {
+      "name": "Okt II 26",
+      "role": "previous",
+      "values": [
+       7.3,
+       33.6,
+       24.3,
+       28.2,
+       6.6
+      ]
+     },
+     {
+      "name": "Nov I 26",
+      "role": "previous",
+      "values": [
+       8.6,
+       36.3,
+       24,
+       22.7,
+       8.5
+      ]
+     },
+     {
+      "name": "Nov II 26",
+      "role": "current",
+      "values": [
+       8,
+       31.1,
+       25.9,
+       27,
+       8
+      ]
+     }
+    ],
+    "axisMax": null
+   },
+   "brackets": [
+    {
+     "from": 0,
+     "to": 1
+    },
+    {
+     "from": 2,
+     "to": 3
+    }
+   ]
+  },
+  {
+   "key": "q:q-puas",
+   "kind": "trend",
+   "source": {
+    "kind": "question",
+    "question_id": "q-puas"
+   },
+   "notes": "P4. n = 1.230. Gelombang: Feb 25, Jun 25, Ags 25, Okt 25, Jun 26, Ags 26, Sep I 26, Sep II 26, Okt I 26, Okt II 26, Nov I 26, Nov II 26.",
+   "narrative": {
+    "key": "q-puas",
+    "text": "Sebanyak 33,3 persen responden menyatakan puas (sangat puas 6,1 persen, puas 27,2 persen).",
+    "auto": "Sebanyak 33,3 persen responden menyatakan puas (sangat puas 6,1 persen, puas 27,2 persen).",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "KEPUASAN TERHADAP KINERJA PEMERINTAH CONTOH",
+   "question": "Sampai dengan hari ini, seberapa puas atau tidak puas Anda dengan kinerja pemerintah contoh?",
+   "waves": [
+    "Feb 25",
+    "Jun 25",
+    "Ags 25",
+    "Okt 25",
+    "Jun 26",
+    "Ags 26",
+    "Sep I 26",
+    "Sep II 26",
+    "Okt I 26",
+    "Okt II 26",
+    "Nov I 26",
+    "Nov II 26"
+   ],
+   "series": [
+    {
+     "name": "Sangat puas",
+     "role": "substantive",
+     "values": [
+      4.9,
+      6.4,
+      5.9,
+      5.7,
+      7.7,
+      5.2,
+      5.3,
+      9.2,
+      4.1,
+      9.2,
+      5,
+      6.1
+     ]
+    },
+    {
+     "name": "Puas",
+     "role": "substantive",
+     "values": [
+      34.3,
+      20.8,
+      27.8,
+      30.8,
+      30.2,
+      35,
+      25.4,
+      29.8,
+      28.5,
+      33.3,
+      34.8,
+      27.2
+     ]
+    },
+    {
+     "name": "Tidak puas",
+     "role": "substantive",
+     "values": [
+      41.7,
+      53.1,
+      39,
+      38.8,
+      44.7,
+      43.7,
+      48.5,
+      38.5,
+      47.3,
+      34.4,
+      40,
+      47.2
+     ]
+    },
+    {
+     "name": "Sangat tidak puas",
+     "role": "substantive",
+     "values": [
+      11.5,
+      13,
+      18.5,
+      18.2,
+      11.5,
+      10.9,
+      14.8,
+      15,
+      16.2,
+      15.9,
+      15.1,
+      11.3
+     ]
+    },
+    {
+     "name": "Tidak tahu",
+     "role": "nonSubstantive",
+     "values": [
+      7.6,
+      6.7,
+      8.7,
+      6.5,
+      5.9,
+      5.3,
+      6,
+      7.6,
+      3.9,
+      7.2,
+      5,
+      8.2
+     ]
+    }
+   ],
+   "summary": {
+    "label": "Tren Kepuasan",
+    "sublabel": "(Sangat puas + Puas)",
+    "values": [
+     39.2,
+     27.2,
+     33.7,
+     36.5,
+     37.9,
+     40.2,
+     30.7,
+     39,
+     32.6,
+     42.5,
+     39.8,
+     33.3
+    ]
+   }
+  },
+  {
+   "key": "q:q-nilai",
+   "kind": "rating",
+   "source": {
+    "kind": "question",
+    "question_id": "q-nilai"
+   },
+   "notes": "P5. n = 1.230. Gelombang: Ags 26, Sep I 26, Sep II 26, Okt I 26, Okt II 26, Nov I 26, Nov II 26.",
+   "narrative": {
+    "key": "q-nilai",
+    "text": "Sebanyak 66,4 persen responden memberi nilai 6–10 dan 33,6 persen memberi nilai 1–5.",
+    "auto": "Sebanyak 66,4 persen responden memberi nilai 6–10 dan 33,6 persen memberi nilai 1–5.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "PENILAIAN KINERJA CONTOH",
+   "question": "Dari skala 1 (sangat buruk) sampai 10 (sangat baik), berapa nilai Anda untuk kinerja layanan contoh?",
+   "table": {
+    "scale": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "groups": [
+     {
+      "label": "(1-5)",
+      "from": 1,
+      "to": 5,
+      "tone": "low"
+     },
+     {
+      "label": "(6-10)",
+      "from": 6,
+      "to": 10,
+      "tone": "high"
+     }
+    ],
+    "rows": [
+     {
+      "wave": "Nov II 26",
+      "values": {
+       "1": 3.8,
+       "2": 3.7,
+       "3": 5.1,
+       "4": 6.3,
+       "5": 14.7,
+       "6": 11.9,
+       "7": 18.5,
+       "8": 18.8,
+       "9": 7.9,
+       "10": 9.3
+      },
+      "subtotals": [
+       33.6,
+       66.4
+      ],
+      "n": 1230
+     },
+     {
+      "wave": "Nov I 26",
+      "values": {
+       "1": 4.3,
+       "2": 2.7,
+       "3": 6.3,
+       "4": 6.3,
+       "5": 12.1,
+       "6": 15.6,
+       "7": 15.4,
+       "8": 16,
+       "9": 12.7,
+       "10": 8.5
+      },
+      "subtotals": [
+       31.7,
+       68.2
+      ],
+      "n": 1187
+     },
+     {
+      "wave": "Okt II 26",
+      "values": {
+       "1": 3.4,
+       "2": 3.4,
+       "3": 3.8,
+       "4": 5.7,
+       "5": 16.6,
+       "6": 11.4,
+       "7": 14,
+       "8": 21,
+       "9": 11,
+       "10": 9.8
+      },
+      "subtotals": [
+       32.9,
+       67.2
+      ],
+      "n": 1194
+     },
+     {
+      "wave": "Okt I 26",
+      "values": {
+       "1": 4.1,
+       "2": 3.6,
+       "3": 5.4,
+       "4": 5.9,
+       "5": 13.1,
+       "6": 13.3,
+       "7": 16.6,
+       "8": 22.1,
+       "9": 7.2,
+       "10": 8.7
+      },
+      "subtotals": [
+       32.1,
+       67.9
+      ],
+      "n": 1201
+     },
+     {
+      "wave": "Sep II 26",
+      "values": {
+       "1": 4,
+       "2": 3.3,
+       "3": 4.3,
+       "4": 5.9,
+       "5": 12.1,
+       "6": 11.4,
+       "7": 22.4,
+       "8": 19.4,
+       "9": 9.7,
+       "10": 7.6
+      },
+      "subtotals": [
+       29.6,
+       70.5
+      ],
+      "n": 1208
+     },
+     {
+      "wave": "Sep I 26",
+      "values": {
+       "1": 5,
+       "2": 3.3,
+       "3": 4.6,
+       "4": 6.7,
+       "5": 16.3,
+       "6": 10.7,
+       "7": 15,
+       "8": 21.4,
+       "9": 9.6,
+       "10": 7.3
+      },
+      "subtotals": [
+       35.9,
+       64
+      ],
+      "n": 1215
+     },
+     {
+      "wave": "Ags 26",
+      "values": {
+       "1": 4.6,
+       "2": 2.8,
+       "3": 3.9,
+       "4": 7,
+       "5": 15.9,
+       "6": 13.5,
+       "7": 17.8,
+       "8": 15.5,
+       "9": 11,
+       "10": 8
+      },
+      "subtotals": [
+       34.2,
+       65.8
+      ],
+      "n": 1222
+     }
+    ],
+    "showN": false
+   },
+   "trend": {
+    "waves": [
+     "Ags 26",
+     "Sep I 26",
+     "Sep II 26",
+     "Okt I 26",
+     "Okt II 26",
+     "Nov I 26",
+     "Nov II 26"
+    ],
+    "series": [
+     {
+      "name": "Tidak Baik",
+      "values": [
+       34.2,
+       35.9,
+       29.6,
+       32.1,
+       32.9,
+       31.7,
+       33.6
+      ]
+     },
+     {
+      "name": "Baik",
+      "values": [
+       65.8,
+       64,
+       70.5,
+       67.9,
+       67.2,
+       68.2,
+       66.4
+      ]
+     }
+    ],
+    "chipLabels": [
+     "BURUK",
+     "BAIK"
+    ]
+   }
+  },
+  {
+   "key": "section:g_politik",
+   "kind": "section",
+   "source": {
+    "kind": "section",
+    "group_id": "g_politik"
+   },
+   "notes": null,
+   "title": "Preferensi Politik",
+   "subtitle": "Simulasi pilihan partai",
+   "size": 36
+  },
+  {
+   "key": "q:q-partai",
+   "kind": "question",
+   "source": {
+    "kind": "question",
+    "question_id": "q-partai"
+   },
+   "notes": "P6. n = 1.230. Gelombang: Okt II 26, Nov II 26.",
+   "narrative": {
+    "key": "q-partai",
+    "text": "Partai dengan pilihan terbanyak adalah \"Partai A\" (24,1 persen).",
+    "auto": "Narasi otomatis contoh.",
+    "is_custom": true,
+    "stale": false
+   },
+   "title": "PILIHAN PARTAI",
+   "question": "Jika pemilu diadakan hari ini, partai mana yang akan Anda pilih?",
+   "chart": {
+    "type": "bar",
+    "categories": [
+     {
+      "label": "Partai A",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai B",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai C",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai D",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai E",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai F",
+      "role": "substantive"
+     },
+     {
+      "label": "Partai G",
+      "role": "substantive"
+     },
+     {
+      "label": "Lainnya",
+      "role": "other"
+     },
+     {
+      "label": "Belum memutuskan",
+      "role": "nonSubstantive"
+     }
+    ],
+    "series": [
+     {
+      "name": "Okt II 26",
+      "role": "previous",
+      "values": [
+       19.3,
+       19.3,
+       12.3,
+       8.2,
+       8.7,
+       6.9,
+       5,
+       3.6,
+       16.7
+      ]
+     },
+     {
+      "name": "Nov II 26",
+      "role": "current",
+      "values": [
+       24.1,
+       17.1,
+       12,
+       9,
+       8,
+       5.9,
+       5,
+       4,
+       15
+      ]
+     }
+    ],
+    "axisMax": null
+   },
+   "brackets": []
+  },
+  {
+   "key": "q:q-pilihan",
+   "kind": "trend",
+   "source": {
+    "kind": "question",
+    "question_id": "q-pilihan"
+   },
+   "notes": "P6. n = 1.230. Gelombang: Ags 26, Sep I 26, Sep II 26, Okt I 26, Okt II 26, Nov I 26, Nov II 26.",
+   "narrative": {
+    "key": "q-pilihan",
+    "text": "Tren pilihan partai relatif stabil dalam tujuh gelombang terakhir.",
+    "auto": "Tren pilihan partai relatif stabil dalam tujuh gelombang terakhir.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "TREN PILIHAN PARTAI",
+   "question": "Jika pemilu diadakan hari ini, partai mana yang akan Anda pilih?",
+   "waves": [
+    "Ags 26",
+    "Sep I 26",
+    "Sep II 26",
+    "Okt I 26",
+    "Okt II 26",
+    "Nov I 26",
+    "Nov II 26"
+   ],
+   "series": [
+    {
+     "name": "Partai A",
+     "role": "substantive",
+     "values": [
+      27.2,
+      28.5,
+      19.7,
+      23.3,
+      24.8,
+      26.4,
+      18.9
+     ]
+    },
+    {
+     "name": "Partai B",
+     "role": "substantive",
+     "values": [
+      14.7,
+      12,
+      18.1,
+      13.1,
+      20.2,
+      13.5,
+      18.5
+     ]
+    },
+    {
+     "name": "Partai C",
+     "role": "substantive",
+     "values": [
+      9,
+      12.4,
+      15.3,
+      13.7,
+      8.8,
+      16.2,
+      15.5
+     ]
+    },
+    {
+     "name": "Partai D",
+     "role": "substantive",
+     "values": [
+      10.6,
+      9.8,
+      7.9,
+      8,
+      10.1,
+      8,
+      6.9
+     ]
+    },
+    {
+     "name": "Partai E",
+     "role": "substantive",
+     "values": [
+      7.7,
+      6.8,
+      7.1,
+      8.3,
+      6.7,
+      10.1,
+      8.9
+     ]
+    },
+    {
+     "name": "Partai F",
+     "role": "substantive",
+     "values": [
+      3.8,
+      3.9,
+      5.7,
+      6.3,
+      6.3,
+      5.1,
+      7.1
+     ]
+    },
+    {
+     "name": "Partai G",
+     "role": "substantive",
+     "values": [
+      5.8,
+      5.8,
+      6.3,
+      5,
+      4,
+      5.9,
+      4.6
+     ]
+    },
+    {
+     "name": "Lainnya",
+     "role": "other",
+     "values": [
+      3.3,
+      3.4,
+      4.9,
+      3.6,
+      2.7,
+      3.2,
+      3.2
+     ]
+    },
+    {
+     "name": "Belum memutuskan",
+     "role": "nonSubstantive",
+     "values": [
+      17.8,
+      17.3,
+      15.1,
+      18.7,
+      16.3,
+      11.5,
+      16.3
+     ]
+    }
+   ],
+   "summary": null
+  },
+  {
+   "key": "q:q-fasilitas",
+   "kind": "matrix",
+   "source": {
+    "kind": "question",
+    "question_id": "q-fasilitas"
+   },
+   "notes": "P7. n = 1.230. Gelombang: Nov II 26.",
+   "narrative": {
+    "key": "q-fasilitas",
+    "text": "Pada \"Jalan lingkungan\", jawaban terbanyak adalah \"Baik\" (38,9 persen). Pada \"Penerangan jalan\", jawaban terbanyak adalah \"Baik\" (51,1 persen). Pada \"Air bersih\", jawaban terbanyak adalah \"Baik\" (47,2 persen). Pada \"Puskesmas\", jawaban terbanyak adalah \"Baik\" (42,2 persen).",
+    "auto": "Pada \"Jalan lingkungan\", jawaban terbanyak adalah \"Baik\" (38,9 persen). Pada \"Penerangan jalan\", jawaban terbanyak adalah \"Baik\" (51,1 persen). Pada \"Air bersih\", jawaban terbanyak adalah \"Baik\" (47,2 persen). Pada \"Puskesmas\", jawaban terbanyak adalah \"Baik\" (42,2 persen).",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "PENILAIAN FASILITAS UMUM",
+   "question": "Bagaimana penilaian Anda terhadap fasilitas umum berikut di lingkungan Anda?",
+   "chart": {
+    "type": "matrix",
+    "categories": [
+     {
+      "label": "Jalan lingkungan",
+      "role": "substantive"
+     },
+     {
+      "label": "Penerangan jalan",
+      "role": "substantive"
+     },
+     {
+      "label": "Air bersih",
+      "role": "substantive"
+     },
+     {
+      "label": "Puskesmas",
+      "role": "substantive"
+     },
+     {
+      "label": "Sekolah dasar",
+      "role": "substantive"
+     }
+    ],
+    "series": [
+     {
+      "name": "Sangat baik",
+      "role": "substantive",
+      "values": [
+       11.1,
+       10.9,
+       10.3,
+       16.7,
+       20.9
+      ]
+     },
+     {
+      "name": "Baik",
+      "role": "substantive",
+      "values": [
+       38.9,
+       51.1,
+       47.2,
+       42.2,
+       43.6
+      ]
+     },
+     {
+      "name": "Buruk",
+      "role": "substantive",
+      "values": [
+       33.1,
+       25.1,
+       24.9,
+       31.4,
+       20.1
+      ]
+     },
+     {
+      "name": "Sangat buruk",
+      "role": "substantive",
+      "values": [
+       10.3,
+       7.2,
+       12.9,
+       5.7,
+       9.7
+      ]
+     },
+     {
+      "name": "Tidak tahu",
+      "role": "nonSubstantive",
+      "values": [
+       6.6,
+       5.7,
+       4.6,
+       4,
+       5.8
+      ]
+     }
+    ],
+    "axisMax": null
+   }
+  },
+  {
+   "key": "xt-divider:q-puas",
+   "kind": "section",
+   "source": {
+    "kind": "crosstab",
+    "question_id": "q-puas"
+   },
+   "notes": null,
+   "title": "Kepuasan terhadap kinerja pemerintah contoh",
+   "subtitle": "Tabulasi silang (indikatif)",
+   "size": 32
+  },
+  {
+   "key": "xt:q-puas:bd_region",
+   "kind": "crosstab",
+   "source": {
+    "kind": "crosstab",
+    "question_id": "q-puas",
+    "breakdown_id": "bd_region"
+   },
+   "notes": "P4 × Wilayah. n = 1.230.",
+   "narrative": {
+    "key": "xt:q-puas:bd_region",
+    "text": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Sumatera (38,7 persen) dan terendah pada Bali dan Nusa Tenggara (28,7 persen), dibandingkan 33,3 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "auto": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori Sumatera (38,7 persen) dan terendah pada Bali dan Nusa Tenggara (28,7 persen), dibandingkan 33,3 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "KATEGORI WILAYAH: INDIKATIF",
+   "columns": [
+    "SANGAT PUAS",
+    "PUAS",
+    "TIDAK PUAS",
+    "SANGAT TIDAK PUAS",
+    "TIDAK TAHU",
+    "TOTAL"
+   ],
+   "baseline": {
+    "label": "BASELINE",
+    "values": [
+     6.1,
+     27.2,
+     47.2,
+     11.3,
+     8.2,
+     100
+    ]
+   },
+   "rows": [
+    {
+     "label": "Sumatera",
+     "sublabel": "(Aceh, Sumatera Utara, Sumatera Barat, Riau, Jambi, Sumatera Selatan, Bengkulu, Lampung, Kepulauan Bangka Belitung, Kepulauan Riau)",
+     "values": [
+      6.3,
+      32.4,
+      39.3,
+      13.1,
+      8.9,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "Jawa",
+     "sublabel": "(DKI Jakarta, Jawa Barat, Jawa Tengah, DI Yogyakarta, Jawa Timur, Banten)",
+     "values": [
+      7.5,
+      23.7,
+      48.7,
+      13.3,
+      6.8,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "Bali dan Nusa Tenggara",
+     "sublabel": "(Bali, Nusa Tenggara Barat, Nusa Tenggara Timur)",
+     "values": [
+      5.5,
+      23.2,
+      54.2,
+      9.2,
+      7.9,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "Indonesia Timur",
+     "sublabel": "(Kalimantan, Sulawesi, Maluku, Papua)",
+     "values": [
+      4.9,
+      31.6,
+      43.9,
+      9.9,
+      9.7,
+      100
+     ],
+     "lowN": false
+    }
+   ],
+   "footnote": null
+  },
+  {
+   "key": "xt:q-puas:bd_age",
+   "kind": "crosstab",
+   "source": {
+    "kind": "crosstab",
+    "question_id": "q-puas",
+    "breakdown_id": "bd_age"
+   },
+   "notes": "P4 × Kelompok usia. n = 1.230.",
+   "narrative": {
+    "key": "xt:q-puas:bd_age",
+    "text": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori 46-55 tahun (38,9 persen) dan terendah pada 26-35 tahun (28,1 persen), dibandingkan 33,3 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "auto": "Persentase \"Sangat puas + Puas\" tertinggi pada kategori 46-55 tahun (38,9 persen) dan terendah pada 26-35 tahun (28,1 persen), dibandingkan 33,3 persen secara keseluruhan. Hasil ini bersifat indikatif karena jumlah responden per kategori terbatas.",
+    "is_custom": false,
+    "stale": false
+   },
+   "title": "KATEGORI USIA: INDIKATIF",
+   "columns": [
+    "SANGAT PUAS",
+    "PUAS",
+    "TIDAK PUAS",
+    "SANGAT TIDAK PUAS",
+    "TIDAK TAHU",
+    "TOTAL"
+   ],
+   "baseline": {
+    "label": "BASELINE",
+    "values": [
+     6.1,
+     27.2,
+     47.2,
+     11.3,
+     8.2,
+     100
+    ]
+   },
+   "rows": [
+    {
+     "label": "17-25 tahun",
+     "sublabel": null,
+     "values": [
+      7.4,
+      28.2,
+      42.7,
+      14.2,
+      7.5,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "26-35 tahun",
+     "sublabel": null,
+     "values": [
+      6.6,
+      21.5,
+      53.9,
+      11,
+      7,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "36-45 tahun",
+     "sublabel": null,
+     "values": [
+      4.8,
+      27.7,
+      49.7,
+      8.7,
+      9.1,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "46-55 tahun",
+     "sublabel": null,
+     "values": [
+      5.9,
+      33,
+      39.5,
+      12.4,
+      9.2,
+      100
+     ],
+     "lowN": false
+    },
+    {
+     "label": "56 tahun ke atas*",
+     "sublabel": null,
+     "values": [
+      7.6,
+      25.2,
+      46.5,
+      13.8,
+      6.9,
+      100
+     ],
+     "lowN": true
+    }
+   ],
+   "footnote": "* Jumlah responden kurang dari 30; baca dengan hati-hati."
+  },
+  {
+   "key": "closing",
+   "kind": "closing",
+   "source": {
+    "kind": "fixed",
+    "block": "closing"
+   },
+   "notes": null
+  }
+ ]
+}

@@ -1,0 +1,651 @@
+{
+  "waves": [
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000003",
+      "code": "Okt 26",
+      "title": "Survei Contoh Kepuasan Layanan Publik [Okt 26]",
+      "questions": [
+        {
+          "id": "p2-gender",
+          "text": "Jenis kelamin responden",
+          "type": "single_choice",
+          "order_index": 0,
+          "options": [
+            {
+              "value": "1",
+              "label": "Laki-laki"
+            },
+            {
+              "value": "2",
+              "label": "Perempuan"
+            }
+          ]
+        },
+        {
+          "id": "p2-age",
+          "text": "Kelompok usia responden",
+          "type": "single_choice",
+          "order_index": 1,
+          "options": [
+            {
+              "value": "1",
+              "label": "17-25 tahun"
+            },
+            {
+              "value": "2",
+              "label": "26-35 tahun"
+            },
+            {
+              "value": "3",
+              "label": "36-45 tahun"
+            },
+            {
+              "value": "4",
+              "label": "46-55 tahun"
+            },
+            {
+              "value": "5",
+              "label": "56 tahun ke atas"
+            }
+          ]
+        },
+        {
+          "id": "p2-puas",
+          "text": "Seberapa puas Anda dengan layanan publik di daerah Anda?",
+          "type": "single_choice",
+          "order_index": 2,
+          "options": [
+            {
+              "value": "1",
+              "label": "Sangat puas"
+            },
+            {
+              "value": "2",
+              "label": "Puas"
+            },
+            {
+              "value": "3",
+              "label": "Tidak puas"
+            },
+            {
+              "value": "4",
+              "label": "Sangat tidak puas"
+            },
+            {
+              "value": "8",
+              "label": "Tidak tahu"
+            }
+          ]
+        },
+        {
+          "id": "p2-arah",
+          "text": "Kondisi ekonomi rumah tangga dibanding tahun lalu",
+          "type": "single_choice",
+          "order_index": 3,
+          "options": [
+            {
+              "value": "1",
+              "label": "Jauh meningkat"
+            },
+            {
+              "value": "2",
+              "label": "Sedikit meningkat"
+            },
+            {
+              "value": "3",
+              "label": "Sama saja"
+            },
+            {
+              "value": "4",
+              "label": "Sedikit menurun"
+            },
+            {
+              "value": "5",
+              "label": "Jauh menurun"
+            },
+            {
+              "value": "8",
+              "label": "Tidak tahu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "survey_id": "f1c2a3b4-0000-4000-8000-000000000002",
+      "code": "Nov I 26",
+      "title": "Survei Contoh Kepuasan Layanan Publik [Nov I 26]",
+      "questions": [
+        {
+          "id": "p1-gender",
+          "text": "Jenis kelamin responden",
+          "type": "single_choice",
+          "order_index": 0,
+          "options": [
+            {
+              "value": "1",
+              "label": "Laki-laki"
+            },
+            {
+              "value": "2",
+              "label": "Perempuan"
+            }
+          ]
+        },
+        {
+          "id": "p1-age",
+          "text": "Kelompok usia responden",
+          "type": "single_choice",
+          "order_index": 1,
+          "options": [
+            {
+              "value": "1",
+              "label": "17-25 tahun"
+            },
+            {
+              "value": "2",
+              "label": "26-35 tahun"
+            },
+            {
+              "value": "3",
+              "label": "36-45 tahun"
+            },
+            {
+              "value": "4",
+              "label": "46-55 tahun"
+            },
+            {
+              "value": "5",
+              "label": "56 tahun ke atas"
+            }
+          ]
+        },
+        {
+          "id": "p1-puas",
+          "text": "Seberapa puas Anda dengan layanan publik di daerah Anda?",
+          "type": "single_choice",
+          "order_index": 2,
+          "options": [
+            {
+              "value": "1",
+              "label": "Sangat puas"
+            },
+            {
+              "value": "2",
+              "label": "Puas"
+            },
+            {
+              "value": "3",
+              "label": "Tidak puas"
+            },
+            {
+              "value": "4",
+              "label": "Sangat tidak puas"
+            },
+            {
+              "value": "8",
+              "label": "Tidak tahu"
+            }
+          ]
+        },
+        {
+          "id": "p1-arah",
+          "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+          "type": "single_choice",
+          "order_index": 3,
+          "options": [
+            {
+              "value": "1",
+              "label": "Jauh meningkat"
+            },
+            {
+              "value": "2",
+              "label": "Sedikit meningkat"
+            },
+            {
+              "value": "3",
+              "label": "Sama saja"
+            },
+            {
+              "value": "4",
+              "label": "Sedikit menurun"
+            },
+            {
+              "value": "5",
+              "label": "Jauh menurun"
+            },
+            {
+              "value": "8",
+              "label": "Tidak tahu"
+            }
+          ]
+        },
+        {
+          "id": "p1-rating",
+          "text": "Nilai untuk kinerja pelayanan kelurahan (1-10)?",
+          "type": "rating_scale",
+          "order_index": 4,
+          "options": {
+            "min": 1,
+            "max": 10
+          }
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-gender",
+      "text": "Jenis kelamin responden",
+      "type": "single_choice",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p2-gender",
+          "score": 1,
+          "text_score": 1,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p2-gender",
+              "text": "Jenis kelamin responden",
+              "score": 1
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p1-gender",
+          "score": 1,
+          "text_score": 1,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p1-gender",
+              "text": "Jenis kelamin responden",
+              "score": 1
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q-age",
+      "text": "Kelompok usia responden",
+      "type": "single_choice",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p2-age",
+          "score": 0.98,
+          "text_score": 1,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p2-age",
+              "text": "Kelompok usia responden",
+              "score": 0.98
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "5": [
+                "5"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p1-age",
+          "score": 1,
+          "text_score": 1,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p1-age",
+              "text": "Kelompok usia responden",
+              "score": 1
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "5": [
+                "5"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q-prov",
+      "text": "Provinsi tempat tinggal responden",
+      "type": "indonesia_region",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "none",
+          "applied": false,
+          "question_id": null,
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [],
+          "options": null
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "none",
+          "applied": false,
+          "question_id": null,
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [],
+          "options": null
+        }
+      }
+    },
+    {
+      "question_id": "q-puas",
+      "text": "Seberapa puas Anda terhadap layanan publik di daerah Anda?",
+      "type": "single_choice",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p2-puas",
+          "score": 0.95,
+          "text_score": 0.97,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p2-puas",
+              "text": "Seberapa puas Anda dengan layanan publik di daerah Anda?",
+              "score": 0.95
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "8": [
+                "8"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p1-puas",
+          "score": 0.97,
+          "text_score": 0.99,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p1-puas",
+              "text": "Seberapa puas Anda dengan layanan publik di daerah Anda?",
+              "score": 0.97
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "8": [
+                "8"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q-arah",
+      "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+      "type": "single_choice",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "manual",
+          "applied": true,
+          "question_id": "p2-arah",
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [
+            {
+              "question_id": "p2-arah",
+              "text": "Kondisi ekonomi rumah tangga dibanding tahun lalu",
+              "score": null
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "5": [
+                "5"
+              ],
+              "8": [
+                "8"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p1-arah",
+          "score": 0.93,
+          "text_score": 0.95,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p1-arah",
+              "text": "Bagaimana kondisi ekonomi rumah tangga Anda dibandingkan tahun lalu?",
+              "score": 0.93
+            }
+          ],
+          "options": {
+            "byCur": {
+              "1": [
+                "1"
+              ],
+              "2": [
+                "2"
+              ],
+              "3": [
+                "3"
+              ],
+              "4": [
+                "4"
+              ],
+              "5": [
+                "5"
+              ],
+              "8": [
+                "8"
+              ]
+            },
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q-rating",
+      "text": "Berapa nilai Anda untuk kinerja pelayanan kelurahan (1-10)?",
+      "type": "rating_scale",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "none",
+          "applied": false,
+          "question_id": null,
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [],
+          "options": null
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "auto",
+          "applied": true,
+          "question_id": "p1-rating",
+          "score": 0.91,
+          "text_score": 0.93,
+          "option_score": 1,
+          "candidates": [
+            {
+              "question_id": "p1-rating",
+              "text": "Nilai untuk kinerja pelayanan kelurahan (1-10)?",
+              "score": 0.91
+            }
+          ],
+          "options": {
+            "byCur": {},
+            "unmatchedPrev": [],
+            "unmatchedCur": []
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q-matrix",
+      "text": "Bagaimana penilaian Anda terhadap fasilitas berikut?",
+      "type": "matrix",
+      "cells": {
+        "f1c2a3b4-0000-4000-8000-000000000003": {
+          "status": "none",
+          "applied": false,
+          "question_id": null,
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [],
+          "options": null
+        },
+        "f1c2a3b4-0000-4000-8000-000000000002": {
+          "status": "none",
+          "applied": false,
+          "question_id": null,
+          "score": null,
+          "text_score": null,
+          "option_score": null,
+          "candidates": [],
+          "options": null
+        }
+      }
+    }
+  ],
+  "summary": {
+    "f1c2a3b4-0000-4000-8000-000000000003": {
+      "auto": 3,
+      "review": 0,
+      "none": 3,
+      "manual": 1,
+      "excluded": 0,
+      "invalid": 0
+    },
+    "f1c2a3b4-0000-4000-8000-000000000002": {
+      "auto": 5,
+      "review": 0,
+      "none": 2,
+      "manual": 0,
+      "excluded": 0,
+      "invalid": 0
+    }
+  }
+}
