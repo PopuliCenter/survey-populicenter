@@ -898,6 +898,26 @@ describe('Offline submit & jaring pengaman jaringan', () => {
     });
   });
 
+  test.each([502, 503, 504, 429])('server sibuk/dimulai ulang (%i) → masuk antrean beserta sesi aslinya', async (status) => {
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
+    api.get.mockResolvedValue({ data: buildSubmittableSurvey() });
+    api.post.mockImplementation((url) => {
+      if (url === '/responses/submit') return Promise.reject({ response: { status, data: '<html>' } });
+      return Promise.resolve({ data: { session_token: 'sesi-asli' } });
+    });
+
+    renderSurveyForm();
+    await waitFor(() => {
+      expect(screen.getByText('Catatan tambahan')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /simpan data responden/i }));
+
+    await waitFor(() => {
+      expect(enqueueResponse).toHaveBeenCalledTimes(1);
+    });
+    expect(enqueueResponse.mock.calls[0][0].session_token).toBe('sesi-asli');
+  });
+
   test('sesi kedaluwarsa (401) → data diselamatkan ke antrean offline lebih dulu', async () => {
     Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
     api.get.mockResolvedValue({ data: buildSubmittableSurvey() });

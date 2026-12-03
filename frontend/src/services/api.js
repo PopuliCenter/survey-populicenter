@@ -56,7 +56,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // keepLoginOn401: pemanggil menangani 401-nya sendiri (sesi PENGISIAN yang
+    // kedaluwarsa, bukan masa masuk akun) — TPD jangan dikeluarkan dari akun.
+    if (error.response?.status === 401 && !error.config?.keepLoginOn401) {
       if (!window.location.pathname.includes('/login')) {
         clearAuth({ keepUserData: true }); // sesi habis: hapus sesi, simpan cermin draf (berkunci id pengguna)
         window.location.href = '/login';

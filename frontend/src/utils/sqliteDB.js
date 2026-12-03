@@ -64,7 +64,8 @@ export async function initSQLiteDB() {
       has_signature INTEGER DEFAULT 0,
       photo_count INTEGER DEFAULT 0,
       client_start_time TEXT,
-      client_end_time TEXT
+      client_end_time TEXT,
+      session_token TEXT
     );
   `);
 
@@ -72,9 +73,10 @@ export async function initSQLiteDB() {
     CREATE INDEX IF NOT EXISTS idx_queue_status ON offline_queue(status);
   `);
 
-  // Migrasi: kolom waktu wawancara asli untuk instalasi lama yang tabelnya sudah
-  // ada. Tanpa ini durasi data offline yang disinkron belakangan ≈ 0.
-  for (const col of ['client_start_time', 'client_end_time']) {
+  // Migrasi: kolom waktu wawancara asli & sesi percobaan online untuk instalasi
+  // lama yang tabelnya sudah ada. Tanpa ini durasi data offline yang disinkron
+  // belakangan ≈ 0.
+  for (const col of ['client_start_time', 'client_end_time', 'session_token']) {
     try {
       await db.execute(`ALTER TABLE offline_queue ADD COLUMN ${col} TEXT;`);
     } catch {
@@ -185,8 +187,8 @@ export async function getCachedSurveyListSQLite() {
 export async function enqueueResponseSQLite(payload) {
   const conn = await initSQLiteDB();
   const res = await conn.run(
-    `INSERT INTO offline_queue (survey_id, answers, geo, status, timestamp, start_geo, has_audio, has_signature, photo_count, client_start_time, client_end_time)
-     VALUES (?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO offline_queue (survey_id, answers, geo, status, timestamp, start_geo, has_audio, has_signature, photo_count, client_start_time, client_end_time, session_token)
+     VALUES (?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       payload.survey_id,
       JSON.stringify(payload.answers),
@@ -198,6 +200,7 @@ export async function enqueueResponseSQLite(payload) {
       payload.photo_count || 0,
       payload.client_start_time || null,
       payload.client_end_time || null,
+      payload.session_token || null,
     ]
   );
   return res.changes?.lastId || 0;
@@ -223,6 +226,7 @@ export async function getQueueByStatusSQLite(status) {
     photo_count: row.photo_count,
     client_start_time: row.client_start_time || null,
     client_end_time: row.client_end_time || null,
+    session_token: row.session_token || null,
   }));
 }
 

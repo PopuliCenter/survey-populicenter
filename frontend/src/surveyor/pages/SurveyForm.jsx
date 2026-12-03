@@ -17,6 +17,7 @@ import api from '../../services/api';
 import useSkipLogic from '../hooks/useSkipLogic';
 import useGeolocation from '../hooks/useGeolocation';
 import useSyncManager from '../hooks/useSyncManager';
+import { isTemporaryFailure } from '../utils/submitError';
 import { saveDraft, loadDraft, clearDraft, answersHaveContent } from '../utils/surveyDraft';
 import useAudioRecorder from '../hooks/useAudioRecorder';
 import usePhotoCapture from '../hooks/usePhotoCapture';
@@ -2229,6 +2230,9 @@ function SurveyForm() {
         // sehingga tanpa ini durasi server ≈ 0. Dikirim ke server oleh sync manager.
         client_start_time: interviewStartRef.current ? new Date(interviewStartRef.current).toISOString() : null,
         client_end_time: new Date().toISOString(),
+        // Sesi dari percobaan online (bila ada). Saat sinkron dikirim dengan sesi
+        // yang SAMA, sehingga bila data ternyata sudah masuk, server mengenalinya.
+        session_token: sessionTokenRef.current,
       });
 
       // Save media files to offline storage in parallel (with compression)
@@ -2418,13 +2422,13 @@ function SurveyForm() {
       });
     } catch (err) {
       const errData = err.response?.data;
-      // Jaring pengaman: gagal karena JARINGAN (tak ada respons server) atau
-      // sesi kedaluwarsa (401) → simpan ke antrean offline agar data TIDAK
+      // Jaring pengaman: gagal karena JARINGAN (tak ada respons server), server
+      // sibuk/dimulai ulang, atau sesi kedaluwarsa (401) → simpan ke antrean offline agar data TIDAK
       // hilang. Deteksi online di atas bisa keliru, atau koneksi putus/lemah
       // di tengah pengiriman. Data tersinkron otomatis setelah online / login
       // ulang. (Pada 401 interceptor tetap mengalihkan ke login, tapi data
       // sudah aman tersimpan lebih dulu.)
-      if (!err.response || err.response.status === 401) {
+      if (isTemporaryFailure(err)) {
         try {
           await enqueueOffline();
           return;

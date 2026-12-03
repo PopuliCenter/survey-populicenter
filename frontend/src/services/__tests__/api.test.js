@@ -11,6 +11,7 @@
 
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import api from '../api';
+import { localStore } from '../../utils/safeStorage';
 
 const originalAdapter = api.defaults.adapter;
 let captured;
@@ -81,5 +82,24 @@ describe('api — payload biasa tidak terpengaruh', () => {
     expect(String(headerOf(captured, 'Content-Type'))).toMatch(/application\/json/);
     expect(typeof captured.data).toBe('string');
     expect(JSON.parse(captured.data).email).toBe('a@b.c');
+  });
+});
+
+describe('api — balasan 401', () => {
+  const tolak401 = (config) => Promise.reject(Object.assign(new Error('401'), { config, response: { status: 401, data: {} } }));
+
+  beforeEach(() => {
+    localStore.setItem('token', 'masuk');
+    api.defaults.adapter = tolak401;
+  });
+
+  test('keepLoginOn401: sesi pengisian ditolak TIDAK mengeluarkan TPD dari akun', async () => {
+    await expect(api.post('/responses/submit', {}, { keepLoginOn401: true })).rejects.toThrow('401');
+    expect(localStore.getItem('token')).toBe('masuk');
+  });
+
+  test('tanpa penanda itu, 401 tetap mengakhiri sesi masuk', async () => {
+    await expect(api.post('/responses/submit', {})).rejects.toThrow('401');
+    expect(localStore.getItem('token')).toBeNull();
   });
 });
