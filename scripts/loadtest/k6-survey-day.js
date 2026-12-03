@@ -3,8 +3,8 @@
  * k6-survey-day.js — Simulasi hari-H survei lapangan: 10 wilayah, ratusan TPD
  * login lalu menyetor data (start → upload media → submit) bersamaan.
  *
- * 🚨 STAGING/LOKAL SAJA — DILARANG ke produksi. Skrip menolak berjalan bila
- *    BASE_URL mengarah ke populicenter.com.
+ * 🚨 STAGING/LOKAL SAJA — DILARANG ke produksi. Skrip hanya berjalan ke
+ *    localhost, IP jaringan privat, atau host berawalan "staging.".
  *
  * Prasyarat: seed dulu di server target —
  *   docker compose exec backend node scripts/loadtest-seed.cjs
@@ -49,8 +49,11 @@ import { Counter, Trend } from 'k6/metrics';
 
 const BASE = __ENV.BASE_URL;
 if (!BASE) fail('BASE_URL wajib diisi, mis. -e BASE_URL=http://ip-staging');
-if (/populicenter\.com/i.test(BASE)) {
-  fail('DITOLAK: BASE_URL mengarah ke PRODUKSI. Load test hanya untuk staging/lokal.');
+// Daftar IZIN, bukan daftar larangan: domain/IP produksi baru otomatis tertolak.
+const HOST = (BASE.match(/^https?:\/\/([^/:@]+)(:\d+)?\/?$/i) || [])[1] || '';
+const LOKAL = /^(localhost|127\.0\.0\.1|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/i;
+if (!LOKAL.test(HOST) && !/(^|\.)staging\./i.test(HOST)) {
+  fail('DITOLAK: BASE_URL harus localhost, IP jaringan privat, atau host "staging.…". Load test DILARANG ke produksi.');
 }
 
 const TPD = parseInt(__ENV.TPD || '300', 10);
