@@ -164,6 +164,9 @@ services:
       # host (TIDAK di repo/registry image). File tidak ada → push nonaktif
       # dengan aman, fitur lain tak terpengaruh.
       FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-/app/secrets/firebase-admin.json}
+      # Sinkron Google Sheets: kunci service account ("email robot") di ./secrets.
+      # File tidak ada → panel menampilkan "belum dipasang", fitur lain normal.
+      GOOGLE_SHEETS_SERVICE_ACCOUNT_PATH: ${GOOGLE_SHEETS_SERVICE_ACCOUNT_PATH:-/app/secrets/google-sheets.json}
     volumes:
       - uploads:/app/uploads
       - ./secrets:/app/secrets:ro
@@ -210,8 +213,12 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?MINIO_ROOT_USER wajib di-set di file .env}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD wajib di-set di file .env}
       MINIO_BUCKET: ${MINIO_BUCKET:-survey-media}
+      # Worker-lah yang menulis ke Google Sheets → butuh kunci yang sama.
+      GOOGLE_SHEETS_SERVICE_ACCOUNT_PATH: ${GOOGLE_SHEETS_SERVICE_ACCOUNT_PATH:-/app/secrets/google-sheets.json}
+      SHEET_SYNC_INTERVAL_MIN: ${SHEET_SYNC_INTERVAL_MIN:-30}
     volumes:
       - uploads:/app/uploads
+      - ./secrets:/app/secrets:ro
     command: ["node", "src/workers/index.js"]
     mem_limit: 1024m
     cpus: 1.5

@@ -18,7 +18,7 @@ Platform survei lapangan full-stack untuk Populi Center — dirancang khusus unt
 | **Kesiapan HP** | **Kartu pengingat** di Daftar Survei: GPS mati, izin lokasi, notifikasi, kamera & mikrofon — tombol langsung ke dialog izin / halaman pengaturan yang tepat; **HP bergantian**: akun TPD lain ditolak selama data TPD sebelumnya belum terkirim |
 | **Android** | APK native via Capacitor 8; kamera + kompresi otomatis, GPS watchPosition, notifikasi lokal + FCM |
 | **Dashboard** | Statistik real-time (WIB), tren 7 hari, progress per survei & TPD, Top 5 TPD, peta sebaran GPS |
-| **Laporan & Analisis** | Export Excel/CSV per survei (filter tanggal/TPD), **generator laporan PPTX otomatis** (template Populi), **hasil publik** (snapshot agregat opt-in + embed iframe ke website), **Tarik ke Spreadsheet** (feed CSV bertoken untuk Google Sheets `IMPORTDATA`/Excel — rekap, monitoring, data mentah opt-in) |
+| **Laporan & Analisis** | Export Excel/CSV per survei (filter tanggal/TPD), **generator laporan PPTX otomatis** (template Populi), **hasil publik** (snapshot agregat opt-in + embed iframe ke website), **Tarik ke Spreadsheet** (data mentah ke Google Sheets lewat service account; feed CSV bertoken untuk rekap & monitoring) |
 | **Integritas Data** | **Kecualikan respons dari laporan** (oversampling/fraud — kuota tetap bebas, ekspor & snapshot bersih); **hapus permanen** khusus admin |
 | **Random Sampling** | Microservice Python/FastAPI (engine MFD/BPS) — 3 metode: Proporsional + bobot desain, √N + bobot, PPS Sistematik |
 | **Tampilan** | **Mode gelap** (Terang/Gelap/Ikuti sistem; bawaan web ikut sistem, bawaan APK terang), Font formulir per survei (skala normal/besar/lebih besar + jenis, termasuk **Atkinson Hyperlegible** yang dibundel) |

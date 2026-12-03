@@ -15,7 +15,7 @@ const { PUBLIC_ASSETS, assetPath } = require('../utils/report/theme/theme');
 const { PublishedResult, MonitoringReport, Survey, Question, AppRelease } = require('../models');
 const { toPublicRelease } = require('../utils/appRelease');
 const { buildSnapshot, buildMonitoringSnapshot } = require('../utils/aggregateResults');
-const { aggregateToCsv, monitoringToCsv } = require('../utils/reportFeedCsv');
+const { aggregateToCsv, monitoringToCsv, feedCell } = require('../utils/reportFeedCsv');
 // Bangun ekspor MENTAH memakai helper yang SAMA dengan ekspor manual (header
 // UPPERCASE & aturan kecualikan konsisten — satu sumber).
 const {
@@ -170,8 +170,9 @@ function streamCsv(res, filename, headers, rows) {
   const stringifier = stringify({ header: false });
   stringifier.on('error', () => { try { res.end(); } catch { /* noop */ } });
   stringifier.pipe(res);
-  stringifier.write(headers);
-  for (const r of rows) stringifier.write(r);
+  // feedCell: jawaban berawalan "=" dkk. tidak boleh jalan sebagai rumus.
+  stringifier.write(headers.map(feedCell));
+  for (const r of rows) stringifier.write(r.map(feedCell));
   stringifier.end();
 }
 

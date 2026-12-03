@@ -607,19 +607,40 @@ Di aplikasi TPD, checklist pra-lapangan memastikan survei, data acuan wilayah, d
 
 Menu **Random Sampling** (admin/supervisor) memanggil microservice Python/FastAPI untuk menyusun sampel wilayah dengan 3 metode: **Proporsional + bobot desain**, **√N + bobot**, dan **PPS Sistematik**. Unggah MFD, pratinjau alokasi, jalankan, lalu unduh hasil Excel. Lihat [sampling-service/README.md](sampling-service/README.md).
 
-### 10.17 Tarik ke Spreadsheet (feed CSV)
+### 10.17 Tarik ke Spreadsheet
 
-Di **Laporan** (admin/supervisor), panel **Tarik ke Spreadsheet** menyediakan tautan CSV bertoken yang bisa ditarik langsung ke Google Sheets/Excel dan **menyegar otomatis** — tanpa login. Tiga umpan:
+Di **Laporan** (admin/supervisor), panel **Tarik ke Spreadsheet** punya dua jalur.
 
-- **Rekap jawaban (agregat)** — hitungan & persentase per pertanyaan.
-- **Progres/capaian (monitoring)** — target vs capaian per provinsi.
-- **Data mentah per responden** — SENSITIF (GPS/waktu), **opt-in terpisah**; hanya responden committed & tidak dikecualikan.
+**A. Data mentah ke Google Sheets (email robot)**
 
-Cara pakai:
+Server menulis satu baris per responden ke satu tab spreadsheet. Tidak ada tautan publik. Hanya responden committed & tidak dikecualikan yang ikut.
+
+Persiapan server, cukup sekali:
+1. Di console.cloud.google.com, buat project dan aktifkan **Google Sheets API**.
+2. Buat **Service Account** khusus aplikasi ini, lalu *Keys → Add key → JSON*. Jangan memakai kunci aplikasi lain.
+3. Simpan berkasnya di VPS sebagai `secrets/google-sheets.json`, di folder yang sama dengan kunci Firebase. Folder `secrets/` tidak pernah masuk git.
+
+Per survei (admin):
+1. Bagikan spreadsheet ke email robot sebagai **Editor**.
+2. Tempel alamat spreadsheet, lalu tekan **Sambungkan**. Aplikasi membuat tab baru; tab lain tidak disentuh.
+3. Biarkan **Perbarui otomatis** menyala bila perlu. Worker memeriksa tiap ±30 menit dan menulis hanya bila datanya berubah. Supervisor juga bisa menekan **Sinkronkan sekarang**.
+
+Yang perlu diketahui:
+- Isi tab selalu **ditulis ulang utuh**, jadi respons yang dikecualikan atau dihapus ikut hilang. Taruh catatan, rumus, dan pivot di tab lain.
+- Jawaban ditulis sebagai teks apa adanya ("17-25" tidak jadi tanggal, "=…" tidak jadi rumus); angka biasa tetap angka.
+- Data berisi GPS. Batasi siapa yang bisa membuka spreadsheet-nya.
+- **Putuskan** menghentikan pengiriman, tetapi tidak menghapus data yang sudah tertulis di spreadsheet.
+- Menyambungkan, mengubah, dan memutuskan tercatat di Audit Log.
+
+**B. Tautan CSV (rekap & monitoring)**
+
+Tautan bertoken yang menyegar otomatis tanpa login: **Rekap jawaban** (hitungan & persentase per pertanyaan) dan **Progres/capaian** (target vs capaian per provinsi).
 - **Google Sheets**: tempel `=IMPORTDATA("<url>")` di satu sel.
 - **Excel**: *Data → Ambil Data → Dari Web*, tempel URL, lalu *Muat*/*Refresh All*.
 
-Keamanan: tautan bertoken (hanya pemegang link bisa buka). Untuk mencabut akses, tekan **Ganti token** (memutus semua tautan lama) atau **Nonaktifkan**. Data mentah baru muncul bila kotak "Izinkan tarik data mentah" dicentang. **Menyalakan data mentah khusus admin**; supervisor hanya bisa mematikannya, dan asisten SPV tidak melihat panel ini. Setiap perubahan tercatat di Audit Log.
+Siapa pun yang memegang tautan bisa membukanya. Untuk mencabut akses, tekan **Ganti token** atau **Nonaktifkan**. Asisten SPV tidak melihat panel ini. Setiap perubahan tercatat di Audit Log.
+
+Tautan data mentah (`mentah.csv`) sudah **digantikan jalur A** dan tidak bisa dinyalakan lagi. Yang terlanjur aktif tetap jalan sampai dimatikan. Jawaban yang diawali `=`, `+`, `-`, atau `@` (selain angka) diberi awalan `'` di feed supaya tidak dijalankan sebagai rumus.
 
 ### 10.18 Pembaruan Aplikasi TPD (APK)
 

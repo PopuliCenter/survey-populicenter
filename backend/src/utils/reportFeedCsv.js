@@ -64,4 +64,21 @@ function monitoringToCsv(snapshot) {
   return { headers, rows };
 }
 
-module.exports = { aggregateToCsv, monitoringToCsv };
+// Teks yang dibaca spreadsheet sebagai rumus: diawali = + - @ (boleh didahului
+// spasi/tab/baris baru).
+const FORMULA_START = /^\s*[=+\-@]/;
+// Angka biasa (termasuk koordinat negatif & nomor telepon "+62 812") atau hanya
+// tanda hubung: tidak berbahaya, dibiarkan apa adanya.
+const HARMLESS = /^\s*(?:[+-]?\d[\d\s.,]*|-+)\s*$/;
+
+/**
+ * Netralkan jawaban/teks bebas yang bisa dijalankan sebagai rumus saat CSV feed
+ * dibuka di Excel/Sheets: diberi awalan ' (baku OWASP). Hanya untuk feed; berkas
+ * ekspor data (SPSS) tidak diubah.
+ */
+function feedCell(value) {
+  if (typeof value !== 'string') return value;
+  return FORMULA_START.test(value) && !HARMLESS.test(value) ? `'${value}` : value;
+}
+
+module.exports = { aggregateToCsv, monitoringToCsv, feedCell };

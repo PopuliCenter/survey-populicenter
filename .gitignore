@@ -29,6 +29,8 @@ coverage/
 
 # SSL certs (Cloudflare Origin Certificate) — JANGAN commit private key
 certs/
+# Kunci service account (Firebase, Google Sheets) — hanya di host
+/secrets/
 *.pem
 *.key
 # Backup files dari operasi di server

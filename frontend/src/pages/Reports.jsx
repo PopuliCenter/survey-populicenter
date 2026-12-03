@@ -6,6 +6,7 @@ import SurveySelector from '../components/SurveySelector';
 import PublicationPanel from '../components/PublicationPanel';
 import MonitoringPanel from '../components/MonitoringPanel';
 import SpreadsheetFeedPanel from '../components/SpreadsheetFeedPanel';
+import GoogleSheetsPanel from '../components/GoogleSheetsPanel';
 import SamplingTargetModal from '../components/SamplingTargetModal';
 import { useToast } from '../components/Toast';
 import api from '../services/api';
@@ -711,11 +712,16 @@ function Reports() {
             <div>
               <h2 className="text-sm font-semibold text-gray-700">Tarik ke Spreadsheet</h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Sediakan tautan CSV yang bisa ditarik langsung ke Google Sheets / Excel dan menyegar otomatis.
+                Kirim data mentah ke Google Sheets, atau sediakan tautan CSV untuk rekap dan monitoring.
               </p>
             </div>
             {selectedSurveyId ? (
-              <SpreadsheetFeedPanel surveyId={selectedSurveyId} canEnableRaw={isAdmin} />
+              <div className="space-y-5 divide-y divide-gray-200">
+                <GoogleSheetsPanel surveyId={selectedSurveyId} canManage={isAdmin} />
+                <div className="pt-5">
+                  <SpreadsheetFeedPanel surveyId={selectedSurveyId} />
+                </div>
+              </div>
             ) : (
               <p className="text-sm text-gray-500">Pilih survei terlebih dahulu.</p>
             )}

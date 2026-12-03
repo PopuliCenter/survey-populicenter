@@ -17,9 +17,10 @@
 require('dotenv').config();
 
 const { Worker } = require('bullmq');
-const { connection } = require('../config/queue');
+const { connection, queue } = require('../config/queue');
 const { processExportJob } = require('./exportWorker');
 const { processArchiveJob } = require('./archiveWorker');
+const { JOB_NAME: SHEET_SYNC_JOB, processSheetSyncJob, startSheetSyncScheduler } = require('../utils/sheetSync');
 const { captureException } = require('../config/sentry');
 
 // Initialize Sentry for worker process (no Express, just error capture)
@@ -38,8 +39,9 @@ const worker = new Worker(
   'export-jobs',
   async (job) => {
     console.log(`[Worker] Processing job ${job.id} (${job.name}, attempt ${job.attemptsMade + 1})...`);
-    // Satu queue, dua jenis job dibedakan lewat nama.
+    // Satu queue, tiga jenis job dibedakan lewat nama.
     if (job.name === 'archive') return processArchiveJob(job);
+    if (job.name === SHEET_SYNC_JOB) return processSheetSyncJob(job);
     return processExportJob(job);
   },
   {
@@ -90,5 +92,8 @@ if (process.env.MAINTENANCE_DISABLED !== 'true') {
   const { startMaintenanceScheduler } = require('./maintenance');
   startMaintenanceScheduler();
 }
+
+// ─── Sinkron otomatis Google Sheets (hanya survei yang datanya berubah) ───────
+startSheetSyncScheduler(queue);
 
 console.log('[Worker] Export worker is ready and waiting for jobs');

@@ -1,38 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
+import CopyButton from './CopyButton';
 
 /**
  * SpreadsheetFeedPanel — kelola "Tarik ke Spreadsheet" per survei.
  *
  * Menyediakan link CSV bertoken yang bisa ditempel ke Google Sheets
- * (=IMPORTDATA) atau Excel (Data → From Web) dan auto-refresh. Tiga umpan:
- * rekap agregat, monitoring capaian, dan data mentah (opt-in, sensitif).
+ * (=IMPORTDATA) atau Excel (Data → From Web) dan auto-refresh: rekap agregat dan
+ * monitoring capaian. Data mentah per responden kini lewat GoogleSheetsPanel;
+ * tautan mentah lama yang masih aktif hanya bisa dimatikan.
  *
  * Hanya untuk admin & supervisor (dipanggil di balik gate !isViewer).
  */
-function CopyButton({ text, label = 'Salin' }) {
-  const [copied, setCopied] = useState(false);
-  const onCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Fallback: pilih via prompt bila clipboard API diblokir.
-      window.prompt('Salin tautan:', text);
-    }
-  }, [text]);
-  return (
-    <button
-      type="button"
-      onClick={onCopy}
-      className="shrink-0 px-2.5 py-1.5 text-xs font-medium text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 rounded-md"
-    >
-      {copied ? 'Tersalin' : label}
-    </button>
-  );
-}
-
 function FeedRow({ title, url, note }) {
   const formula = `=IMPORTDATA("${url}")`;
   return (
@@ -65,12 +44,8 @@ function FeedRow({ title, url, note }) {
   );
 }
 
-/**
- * @param {{ surveyId: string, canEnableRaw?: boolean }} props
- *   canEnableRaw — hanya admin yang boleh MENYALAKAN data mentah (server menolak
- *   selain admin); supervisor tetap bisa mematikannya bila sudah menyala.
- */
-function SpreadsheetFeedPanel({ surveyId, canEnableRaw = false }) {
+/** @param {{ surveyId: string }} props */
+function SpreadsheetFeedPanel({ surveyId }) {
   const [status, setStatus] = useState(null); // { enabled, include_raw, token, paths }
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -164,41 +139,34 @@ function SpreadsheetFeedPanel({ surveyId, canEnableRaw = false }) {
           <FeedRow title="Rekap jawaban (agregat)" url={abs(status.paths.rekap)} />
           <FeedRow title="Progres / capaian (monitoring)" url={abs(status.paths.monitoring)} />
 
-          {/* Data mentah — opt-in sensitif */}
-          <div className="border border-amber-300 bg-amber-50 rounded-lg p-3 space-y-2">
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={!!status.include_raw}
-                disabled={busy || (!status.include_raw && !canEnableRaw)}
-                onChange={(e) => patch({ include_raw: e.target.checked })}
-                className="mt-0.5"
-              />
-              <span className="text-sm text-amber-900">
-                <span className="font-semibold">Izinkan tarik data mentah per responden</span>
-                <span className="block text-xs text-amber-800 mt-0.5">
-                  SENSITIF — satu baris per responden termasuk koordinat GPS &amp; waktu. Bagikan hanya
-                  ke pihak berwenang. Kalau ragu, biarkan mati.
-                </span>
-                {!canEnableRaw && !status.include_raw && (
-                  <span className="block text-xs text-amber-800 mt-0.5 font-medium">
-                    Hanya admin yang dapat menyalakan opsi ini.
+          {/* Tautan data mentah lama: tak bisa dinyalakan lagi, hanya dimatikan */}
+          {status.include_raw && (
+            <div className="border border-amber-300 bg-amber-50 rounded-lg p-3 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-sm text-amber-900">
+                  <span className="font-semibold">Tautan data mentah lama masih aktif</span>
+                  <span className="block text-xs text-amber-800 mt-0.5">
+                    Siapa pun yang memegang tautan ini bisa membuka data per responden beserta GPS-nya tanpa
+                    login. Sambungkan Google Sheets di atas, lalu matikan. Setelah dimatikan, tautan ini tidak
+                    bisa dinyalakan lagi.
                   </span>
-                )}
-              </span>
-            </label>
-            {status.include_raw && (
-              <FeedRow
-                title="Data mentah per responden"
-                url={abs(status.paths.mentah)}
-                note={
-                  <p className="text-xs text-amber-800">
-                    Hanya responden committed &amp; tidak dikecualikan yang ikut.
-                  </p>
-                }
-              />
-            )}
-          </div>
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm('Matikan tautan data mentah? Sheet yang memakainya berhenti menerima data, dan tautan ini tidak bisa dinyalakan lagi.')) {
+                      patch({ include_raw: false });
+                    }
+                  }}
+                  className="shrink-0 px-3 py-1.5 text-xs font-medium text-red-700 bg-white border border-gray-300 hover:bg-red-50 rounded-md disabled:opacity-50"
+                >
+                  Matikan
+                </button>
+              </div>
+              <FeedRow title="Data mentah per responden" url={abs(status.paths.mentah)} />
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <button

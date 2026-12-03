@@ -29,6 +29,7 @@ const RtSeedTicket = require('./RtSeedTicket')(sequelize);
 const FcmToken = require('./FcmToken')(sequelize);
 const TpdNotification = require('./TpdNotification')(sequelize);
 const AppRelease = require('./AppRelease')(sequelize);
+const SheetSync = require('./SheetSync')(sequelize);
 
 // ─── Associations ─────────────────────────────────────────────────────────────
 
@@ -135,4 +136,5 @@ module.exports = {
   FcmToken,
   TpdNotification,
   AppRelease,
+  SheetSync,
 };

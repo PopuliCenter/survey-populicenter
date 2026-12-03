@@ -23,6 +23,9 @@ const ACTION_OPTIONS = [
   { value: 'DELETE_TPD_NOTIFICATION', label: 'Hapus Pesan TPD' },
   { value: 'DELETE_TPD_NOTIFICATIONS', label: 'Hapus Riwayat Pesan TPD' },
   { value: 'UPDATE_REPORT_FEED', label: 'Ubah Feed Spreadsheet' },
+  { value: 'CONNECT_SHEET_SYNC', label: 'Sambungkan Google Sheets' },
+  { value: 'UPDATE_SHEET_SYNC', label: 'Ubah Google Sheets' },
+  { value: 'DISCONNECT_SHEET_SYNC', label: 'Putuskan Google Sheets' },
   { value: 'ROTATE_REPORT_FEED', label: 'Ganti Token Feed' },
   { value: 'PUBLISH_APP_RELEASE', label: 'Umumkan Rilis Aplikasi' },
 ];

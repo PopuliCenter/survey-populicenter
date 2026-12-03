@@ -272,6 +272,7 @@ app.use('/responses', require('./routes/responses'));
 app.use('/reports', require('./routes/reports'));
 app.use('/reports', require('./routes/reportData'));
 app.use('/reports', require('./routes/reportDeck'));
+app.use('/reports', require('./routes/sheetSync'));
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/monitoring', require('./routes/monitoring'));
 app.use('/storage', require('./routes/storage'));

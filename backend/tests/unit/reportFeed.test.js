@@ -43,7 +43,7 @@ jest.mock('../../src/config/queue', () => ({ queue: { add: jest.fn() } }));
 const app = require('../../src/app');
 const { Survey, Question, Response, AuditLog } = require('../../src/models');
 const { buildSnapshot, buildMonitoringSnapshot } = require('../../src/utils/aggregateResults');
-const { aggregateToCsv, monitoringToCsv } = require('../../src/utils/reportFeedCsv');
+const { aggregateToCsv, monitoringToCsv, feedCell } = require('../../src/utils/reportFeedCsv');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 const adminToken = jwt.sign({ id: 'a1', role: 'admin', email: 'a@b.c' }, JWT_SECRET, { expiresIn: '8h' });
@@ -85,6 +85,22 @@ describe('reportFeedCsv', () => {
       [3, 'Kosong', 'single_choice', '', '', 0, 0],
     ]);
   });
+
+  test.each([
+    ['=HYPERLINK("http://x","klik")', '\'=HYPERLINK("http://x","klik")'],
+    ['+1+1', "'+1+1"],
+    ['-2+3', "'-2+3"],
+    ['@SUM(A1)', "'@SUM(A1)"],
+    ['\t=1+1', "'\t=1+1"],
+    [' =1+1', "' =1+1"],
+    ['- tidak ada', "'- tidak ada"],
+  ])('feedCell menetralkan %j', (input, expected) => {
+    expect(feedCell(input)).toBe(expected);
+  });
+
+  test.each([-6.2088, 0, null, '', '-6.2088', '+62 812', '-', 'Tidak = setuju', 'a@b.c'])(
+    'feedCell membiarkan %j', (input) => { expect(feedCell(input)).toBe(input); }
+  );
 
   test('monitoringToCsv: baris TOTAL lalu provinsi', () => {
     const { headers, rows } = monitoringToCsv({
@@ -136,15 +152,27 @@ describe('PUT /reports/surveys/:id/feed', () => {
   });
 
   // Audit 2026-11-23: feed data mentah = PII tanpa login.
-  test('supervisor TIDAK boleh menyalakan data mentah (403), tak ada yang berubah', async () => {
-    const survey = makeSurvey({ id: 's1', report_feed_token: 't', report_feed_enabled: true, report_feed_include_raw: false });
+  // 2026-12: digantikan sinkron Google Sheets → tak bisa dinyalakan lagi oleh siapa pun.
+  test.each([['admin', adminToken], ['supervisor', spvToken]])(
+    '%s tak bisa lagi menyalakan tautan data mentah (410), tak ada yang berubah',
+    async (_role, token) => {
+      const survey = makeSurvey({ id: 's1', report_feed_token: 't', report_feed_enabled: true, report_feed_include_raw: false });
+      Survey.findByPk.mockResolvedValue(survey);
+      const res = await request(app)
+        .put('/reports/surveys/s1/feed')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ include_raw: true });
+      expect(res.status).toBe(410);
+      expect(survey.update).not.toHaveBeenCalled();
+    }
+  );
+
+  test('menonaktifkan feed ikut mematikan data mentah; menyalakan lagi tidak menghidupkannya', async () => {
+    const survey = makeSurvey({ id: 's1', report_feed_token: 't', report_feed_enabled: true, report_feed_include_raw: true });
     Survey.findByPk.mockResolvedValue(survey);
-    const res = await request(app)
-      .put('/reports/surveys/s1/feed')
-      .set('Authorization', `Bearer ${spvToken}`)
-      .send({ include_raw: true });
-    expect(res.status).toBe(403);
-    expect(survey.update).not.toHaveBeenCalled();
+    const put = (body) => request(app).put('/reports/surveys/s1/feed').set('Authorization', `Bearer ${adminToken}`).send(body);
+    expect((await put({ enabled: false })).body).toMatchObject({ enabled: false, include_raw: false });
+    expect((await put({ enabled: true })).body).toMatchObject({ enabled: true, include_raw: false });
   });
 
   test('supervisor boleh MEMATIKAN data mentah', async () => {
@@ -158,18 +186,18 @@ describe('PUT /reports/surveys/:id/feed', () => {
     expect(res.body.include_raw).toBe(false);
   });
 
-  test('admin menyalakan data mentah → tercatat di audit TANPA token', async () => {
-    const survey = makeSurvey({ id: 's1', report_feed_token: 'rahasia', report_feed_enabled: true, report_feed_include_raw: false });
+  test('mematikan data mentah → tercatat di audit TANPA token', async () => {
+    const survey = makeSurvey({ id: 's1', report_feed_token: 'rahasia', report_feed_enabled: true, report_feed_include_raw: true });
     Survey.findByPk.mockResolvedValue(survey);
     const res = await request(app)
       .put('/reports/surveys/s1/feed')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ include_raw: true });
+      .send({ include_raw: false });
     expect(res.status).toBe(200);
     const audit = AuditLog.create.mock.calls[0][0];
     expect(audit).toMatchObject({
       action: 'UPDATE_REPORT_FEED', entity_id: 's1',
-      old_value: { enabled: true, include_raw: false }, new_value: { enabled: true, include_raw: true },
+      old_value: { enabled: true, include_raw: true }, new_value: { enabled: true, include_raw: false },
     });
     expect(JSON.stringify(audit)).not.toContain('rahasia');
   });
@@ -236,6 +264,21 @@ describe('GET /public/feed/:token/*.csv', () => {
     expect(res.text).toContain('ID Responden');
     // PII per responden: tak boleh tersimpan di cache Cloudflare/proxy.
     expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+
+  test('mentah.csv: jawaban & judul berawalan "=" dinetralkan; koordinat negatif tetap angka', async () => {
+    Survey.findOne.mockResolvedValue({ id: 's1', report_feed_include_raw: true });
+    Question.findAll.mockResolvedValue([{ id: 'q1', text: '=Saran', type: 'text', options: null }]);
+    Response.findAll.mockResolvedValue([{
+      id: 'r1', questionnaire_number: 'A-1', surveyor: null, latitude: '-6.2088', longitude: '106.8',
+      answers: [{ question_id: 'q1', answer_value: '=1+1', answer_json: null }],
+    }]);
+    const res = await request(app).get('/public/feed/tok123/mentah.csv');
+    expect(res.status).toBe(200);
+    const lines = res.text.trim().split('\n');
+    expect(lines[0].endsWith(",'=Saran")).toBe(true);
+    expect(lines[1].endsWith(",'=1+1")).toBe(true);
+    expect(lines[1]).toContain(',-6.2088,106.8,');
   });
 
   test('rekap/monitoring bertoken juga no-store; hasil terbit tetap publik-cache', async () => {

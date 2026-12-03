@@ -755,12 +755,16 @@ router.put('/surveys/:id/feed', authMiddleware, FEED_ROLE_GUARD, async (req, res
       if (enabled && !survey.report_feed_token) {
         patch.report_feed_token = crypto.randomBytes(24).toString('hex');
       }
+      // Mematikan feed ikut mematikan tautan data mentah untuk seterusnya, supaya
+      // "nyalakan lagi" tidak diam-diam menghidupkannya kembali.
+      if (!enabled) patch.report_feed_include_raw = false;
     }
     if (typeof include_raw === 'boolean') {
-      // MENYALAKAN data mentah (PII per responden, tanpa login) khusus admin —
-      // setara "terbitkan hasil". Supervisor tetap boleh MEMATIKANNYA.
-      if (include_raw && req.user.role !== 'admin') {
-        return res.status(403).json({ error: 'Hanya admin yang dapat mengizinkan tarik data mentah.' });
+      // Tautan data mentah (PII per responden, tanpa login) sudah DIGANTIKAN sinkron
+      // Google Sheets (routes/sheetSync.js): tak bisa dinyalakan lagi. Yang terlanjur
+      // aktif tetap jalan sampai dimatikan (admin/supervisor), agar sheet lama tak putus mendadak.
+      if (include_raw && !survey.report_feed_include_raw) {
+        return res.status(410).json({ error: 'Tautan data mentah sudah diganti sinkron Google Sheets.' });
       }
       patch.report_feed_include_raw = include_raw;
     }

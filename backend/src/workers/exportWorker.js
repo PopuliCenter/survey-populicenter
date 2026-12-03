@@ -352,4 +352,4 @@ async function processExportJob(job) {
   }
 }
 
-module.exports = { processExportJob };
+module.exports = { processExportJob, buildExportData };
