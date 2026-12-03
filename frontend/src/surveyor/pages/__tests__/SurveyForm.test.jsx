@@ -614,6 +614,38 @@ function buildSubmittableSurvey() {
 
 // ─── Penolakan server saat membuka form → POP-UP, bukan laman peringatan ──────
 
+describe('MatrixField — label baris', () => {
+  const ROW = 'Pemerintah daerah dalam menyediakan layanan kesehatan yang terjangkau';
+
+  async function renderMatrix() {
+    api.get.mockResolvedValue({
+      data: buildSurveyWithRating({
+        type: 'matrix',
+        is_required: true,
+        options: { rows: [ROW, 'Jalan'], columns: ['Puas', 'Tidak puas'] },
+      }),
+    });
+    renderSurveyForm();
+    return screen.findByRole('rowheader', { name: new RegExp(ROW) });
+  }
+
+  // jsdom tak menghitung tata letak: yang bisa dijaga di sini adalah tidak ada
+  // kelas pemotong teks pada label atau pembungkusnya.
+  test('teks panjang tidak dipotong dengan elipsis', async () => {
+    const label = await renderMatrix();
+    const all = [label, ...label.querySelectorAll('*')].map((el) => el.className).join(' ');
+    expect(all).not.toMatch(/truncate|line-clamp|whitespace-nowrap|text-ellipsis/);
+  });
+
+  test('tanda wajib tampil di baris yang belum dijawab saja', async () => {
+    const label = await renderMatrix();
+    fireEvent.click(screen.getByRole('radio', { name: 'Jalan: Puas' }));
+    fireEvent.click(screen.getByRole('button', { name: /simpan data responden/i }));
+    await waitFor(() => expect(label).toHaveTextContent('*'));
+    expect(screen.getByRole('rowheader', { name: 'Jalan' })).not.toHaveTextContent('*');
+  });
+});
+
 describe('Server menolak membuka form (mis. kunci perangkat)', () => {
   test('403 → tampilkan toast & kembali ke Daftar Survei (tanpa laman error)', async () => {
     const { toastError } = await import('../../../utils/toastBus');

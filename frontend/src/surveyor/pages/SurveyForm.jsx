@@ -922,16 +922,17 @@ function MatrixField({ question, answer, onChange, hasError }) {
                   key={row}
                   className={`${isUnanswered ? 'bg-red-50' : 'hover:bg-gray-50'} transition-colors`}
                 >
-                  {/* Label baris — sticky kiri agar tidak terpotong saat scroll horizontal */}
-                  <td
-                    className={`p-2 border-b border-gray-100 text-gray-700 font-medium text-sm ${isUnanswered ? 'bg-red-50' : 'bg-white'}`}
+                  {/* Label baris — sticky kiri; teks panjang turun baris, TPD harus bisa membacanya utuh */}
+                  <th
+                    scope="row"
+                    className={`p-2 border-b border-gray-100 text-left text-gray-700 font-medium text-sm leading-snug break-words ${isUnanswered ? 'bg-red-50' : 'bg-white'}`}
                     style={{ position: 'sticky', left: 0, zIndex: 1, minWidth: '120px', maxWidth: '180px' }}
                   >
-                    <span className="block truncate" title={row}>{row}</span>
+                    {row}
                     {isUnanswered && (
                       <span className="text-red-500 ml-1 text-xs">*</span>
                     )}
-                  </td>
+                  </th>
                   {columns.map((col) => (
                     <td key={col} className="text-center px-1 py-0.5 border-b border-gray-100">
                       {/* Seluruh sel jadi area ketuk (≥44px) agar mudah di lapangan */}
