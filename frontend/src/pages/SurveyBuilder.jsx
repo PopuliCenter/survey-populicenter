@@ -6,8 +6,12 @@ import SkipLogicEditor from '../components/SkipLogicEditor';
 import SkipLogicHint from '../components/SkipLogicHint';
 import ValidationRulesEditor from '../components/ValidationRulesEditor';
 import IconButton from '../components/IconButton';
+import QuestionMoveControls from '../components/QuestionMoveControls';
 import useModalA11y from '../hooks/useModalA11y';
+import useDragReorder from '../hooks/useDragReorder';
 import api from '../services/api';
+import { moveQuestion, newlyBrokenJumps } from '../utils/questionMove';
+import { toastError, toastSuccess, toastWarning } from '../utils/toastBus';
 import ExportQuestionnaireModal from '../components/ExportQuestionnaireModal';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -1078,13 +1082,14 @@ function DatePickerSection({ startDate, endDate, onStartDateChange, onEndDateCha
  *   surveyId: string,
  *   questions: Array,
  *   onClose: () => void,
- *   onSaved: () => void,
+ *   onSaved: (created?: { id: string, position: number }) => void,
  * }} props
  */
 function QuestionFormModal({ mode, initial, surveyId, questions, onClose, onSaved }) {
   const isEdit = mode === 'edit';
 
   const [text, setText] = useState(initial?.text || '');
+  const [position, setPosition] = useState(String(questions.length + 1));
   const [type, setType] = useState(initial?.type || 'single_choice');
   const [isRequired, setIsRequired] = useState(initial?.is_required ?? false);
   const [options, setOptions] = useState(
@@ -1280,10 +1285,11 @@ function QuestionFormModal({ mode, initial, surveyId, questions, onClose, onSave
     try {
       if (isEdit) {
         await api.put(`/surveys/${surveyId}/questions/${initial.id}`, payload);
+        onSaved();
       } else {
-        await api.post(`/surveys/${surveyId}/questions`, payload);
+        const res = await api.post(`/surveys/${surveyId}/questions`, payload);
+        onSaved({ id: res?.data?.id, position: parseInt(position, 10) });
       }
-      onSaved();
     } catch (err) {
       setFormError(
         err.response?.data?.error ||
@@ -1354,6 +1360,27 @@ function QuestionFormModal({ mode, initial, surveyId, questions, onClose, onSave
               </p>
             )}
           </div>
+
+          {!isEdit && questions.length > 0 && (
+            <div>
+              <label htmlFor="question-position" className="block text-sm font-medium text-gray-700 mb-1">
+                Letakkan di nomor
+              </label>
+              <input
+                id="question-position"
+                type="number"
+                min="1"
+                max={questions.length + 1}
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                className="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                aria-describedby="question-position-hint"
+              />
+              <p id="question-position-hint" className="mt-1 text-xs text-gray-500">
+                {questions.length + 1} = paling akhir. Pertanyaan di nomor itu dan sesudahnya bergeser turun.
+              </p>
+            </div>
+          )}
 
           {/* Type selector */}
           <div>
@@ -1651,7 +1678,7 @@ function QuestionFormModal({ mode, initial, surveyId, questions, onClose, onSave
  * - "Tambah Pertanyaan" button → modal with all question types, options, skip logic
  * - Edit question: same form pre-filled
  * - Delete question: with confirmation
- * - Reorder: up/down buttons (calls PATCH /surveys/:id/questions/reorder)
+ * - Reorder: seret pegangan, ketik nomor tujuan, atau panah (PATCH /surveys/:id/questions/reorder)
  * - Back button to /surveys
  */
 function SurveyBuilder() {
@@ -1669,6 +1696,10 @@ function SurveyBuilder() {
   const [modalMode, setModalMode] = useState(null); // 'create' | 'edit'
   const [editTarget, setEditTarget] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
+
+  // Pemindahan diserialkan: dua simpan urutan bersamaan bisa saling menimpa.
+  const [moving, setMoving] = useState(false);
+  const movingRef = useRef(false);
 
   // Inline delete confirmation
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -1688,15 +1719,18 @@ function SurveyBuilder() {
   const [savingFormMode, setSavingFormMode] = useState(false);
 
   // ── Fetch survey detail ─────────────────────────────────────────────────────
-  const fetchSurvey = useCallback(async () => {
-    setLoading(true);
+  // `silent`: daftar tetap tampil selama memuat ulang, jadi posisi gulir tak hilang.
+  const fetchSurvey = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setFetchError(null);
     try {
       const res = await api.get(`/surveys/${id}`);
       setSurvey(res.data);
       const qs = res.data.questions || [];
       // Sort by order_index
-      setQuestions([...qs].sort((a, b) => a.order_index - b.order_index));
+      const sorted = [...qs].sort((a, b) => a.order_index - b.order_index);
+      setQuestions(sorted);
+      return sorted;
     } catch (err) {
       setFetchError(
         err.response?.data?.message ||
@@ -1924,9 +1958,9 @@ function SurveyBuilder() {
     setActionError(null);
     try {
       await api.delete(`/surveys/${id}/questions/${question.id}`);
-      setSuccessMsg('Pertanyaan berhasil dihapus.');
+      toastSuccess('Pertanyaan berhasil dihapus.');
       setConfirmDeleteId(null);
-      fetchSurvey();
+      fetchSurvey({ silent: true });
     } catch (err) {
       setActionError(
         err.response?.data?.message ||
@@ -1951,9 +1985,10 @@ function SurveyBuilder() {
         options: question.options,
         skip_logic: null, // skip logic tidak disalin untuk menghindari referensi rusak
       };
-      await api.post(`/surveys/${id}/questions`, payload);
-      setSuccessMsg('Pertanyaan berhasil diduplikat.');
-      fetchSurvey();
+      const res = await api.post(`/surveys/${id}/questions`, payload);
+      const index = questions.findIndex((q) => q.id === question.id);
+      toastSuccess('Pertanyaan berhasil diduplikat, salinannya tepat di bawah aslinya.');
+      await placeNewQuestion(res?.data?.id, index + 1);
     } catch (err) {
       setActionError(
         err.response?.data?.message ||
@@ -1963,44 +1998,60 @@ function SurveyBuilder() {
     }
   }
 
-  // ── Reorder question ────────────────────────────────────────────────────────
-  async function handleReorder(questionId, direction) {
-    setActionError(null);
-    const sorted = [...questions].sort((a, b) => a.order_index - b.order_index);
-    const currentIndex = sorted.findIndex((q) => q.id === questionId);
-    if (currentIndex === -1) return;
+  // ── Memindah pertanyaan (seret, ketik nomor, panah, sisip) ──────────────────
+  // Hasilnya lewat toast: pesan di atas daftar tak terlihat saat pengguna
+  // sedang berada di pertanyaan nomor ratusan.
+  async function moveTo(list, questionId, toIndex, { announce = true } = {}) {
+    const result = moveQuestion(list, questionId, toIndex);
+    if (!result || movingRef.current) return;
+    const from = list.findIndex((q) => q.id === questionId) + 1;
+    const to = result.questions.findIndex((q) => q.id === questionId) + 1;
 
-    const swapIndex =
-      direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-    if (swapIndex < 0 || swapIndex >= sorted.length) return;
+    if (
+      announce && survey?.status === 'active' &&
+      !window.confirm(`Survei ini sedang aktif. Pindahkan pertanyaan nomor ${from} ke nomor ${to}? HP TPD baru mengikuti urutan baru setelah menekan Perbarui.`)
+    ) return;
 
-    // Swap order_index values
-    const updated = sorted.map((q, i) => {
-      if (i === currentIndex)
-        return { ...q, order_index: sorted[swapIndex].order_index };
-      if (i === swapIndex)
-        return { ...q, order_index: sorted[currentIndex].order_index };
-      return q;
-    });
-
-    const payload = updated.map((q) => ({
-      id: q.id,
-      order_index: q.order_index,
-    }));
-
+    movingRef.current = true;
+    setMoving(true);
+    setQuestions(result.questions);
     try {
-      await api.patch(`/surveys/${id}/questions/reorder`, {
-        order: payload,
-      });
-      setQuestions(updated.sort((a, b) => a.order_index - b.order_index));
+      await api.patch(`/surveys/${id}/questions/reorder`, { order: result.changed });
+      if (announce) toastSuccess(`Pertanyaan dipindah dari nomor ${from} ke nomor ${to}.`);
+      const broken = newlyBrokenJumps(list, result.questions);
+      if (broken.length > 0) {
+        toastWarning(
+          `Lompatan di pertanyaan nomor ${broken.join(', ')} perlu dicek: urutan baru membuatnya tidak berfungsi. Alasannya tertulis di bawah pertanyaannya.`,
+          { duration: 9000 },
+        );
+      }
     } catch (err) {
-      setActionError(
-        err.response?.data?.message ||
+      setQuestions(list);
+      toastError(
+        err.response?.data?.error ||
+          err.response?.data?.message ||
           err.message ||
           'Gagal mengubah urutan pertanyaan.'
       );
+    } finally {
+      movingRef.current = false;
+      setMoving(false);
     }
   }
+
+  /** Muat ulang, lalu geser pertanyaan yang baru dibuat ke posisinya (0-based). */
+  async function placeNewQuestion(newId, toIndex) {
+    const fresh = await fetchSurvey({ silent: true });
+    if (!newId || !fresh) return;
+    if (Number.isInteger(toIndex)) await moveTo(fresh, newId, toIndex, { announce: false });
+    requestAnimationFrame(() => {
+      document.querySelector(`[data-drag-id="${newId}"]`)?.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  const { listRef, lineRef, draggingId, startDrag } = useDragReorder(
+    (questionId, toIndex) => moveTo(questions, questionId, toIndex)
+  );
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -2258,6 +2309,12 @@ function SurveyBuilder() {
               </details>
             )}
 
+            {questions.length > 1 && (
+              <p className="text-xs text-gray-500">
+                Memindahkan pertanyaan: seret titik-titik di bawah nomornya, atau klik nomornya lalu ketik nomor tujuan dan tekan Enter.
+              </p>
+            )}
+
             {/* Questions list */}
             <div className="bg-white rounded-xl shadow overflow-hidden">
               {questions.length === 0 ? (
@@ -2274,7 +2331,7 @@ function SurveyBuilder() {
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-gray-100">
+                <div ref={listRef} className="relative divide-y divide-gray-100">
                   {questions.map((question, index) => {
                     const isConfirmingDelete =
                       confirmDeleteId === question.id;
@@ -2284,13 +2341,17 @@ function SurveyBuilder() {
                     return (
                       <div
                         key={question.id}
-                        className="px-5 py-4 hover:bg-gray-50 transition-colors"
+                        data-drag-id={question.id}
+                        className={`px-5 py-4 transition-colors ${draggingId === question.id ? 'bg-primary-50' : 'hover:bg-gray-50'}`}
                       >
-                        <div className="flex items-start gap-4">
-                          {/* Order number */}
-                          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-sm font-semibold">
-                            {index + 1}
-                          </div>
+                        <div className="flex flex-wrap sm:flex-nowrap items-start gap-x-4 gap-y-2">
+                          <QuestionMoveControls
+                            number={index + 1}
+                            total={questions.length}
+                            disabled={moving}
+                            onMoveTo={(number) => moveTo(questions, question.id, number - 1)}
+                            onDragStart={(e) => startDrag(e, question.id)}
+                          />
 
                           {/* Question content */}
                           <div className="flex-1 min-w-0">
@@ -2334,14 +2395,14 @@ function SurveyBuilder() {
                           </div>
 
                           {/* Actions */}
-                          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end w-full sm:w-auto">
                             {/* Reorder up */}
                             <IconButton
                               icon="moveUp"
                               variant="default"
                               label={`Pindah pertanyaan ${index + 1} ke atas`}
-                              onClick={() => handleReorder(question.id, 'up')}
-                              disabled={isFirst}
+                              onClick={() => moveTo(questions, question.id, index - 1)}
+                              disabled={isFirst || moving}
                             />
 
                             {/* Reorder down */}
@@ -2349,8 +2410,8 @@ function SurveyBuilder() {
                               icon="moveDown"
                               variant="default"
                               label={`Pindah pertanyaan ${index + 1} ke bawah`}
-                              onClick={() => handleReorder(question.id, 'down')}
-                              disabled={isLast}
+                              onClick={() => moveTo(questions, question.id, index + 1)}
+                              disabled={isLast || moving}
                             />
 
                             {/* Edit */}
@@ -2408,6 +2469,14 @@ function SurveyBuilder() {
                       </div>
                     );
                   })}
+                  <div
+                    ref={lineRef}
+                    hidden
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-primary-600"
+                  >
+                    <span className="absolute left-16 rounded bg-primary-600 px-2 py-0.5 text-xs font-medium text-white" />
+                  </div>
                 </div>
               )}
             </div>
@@ -2426,15 +2495,15 @@ function SurveyBuilder() {
             setModalMode(null);
             setEditTarget(null);
           }}
-          onSaved={() => {
+          onSaved={(created) => {
             setModalMode(null);
             setEditTarget(null);
-            setSuccessMsg(
+            toastSuccess(
               modalMode === 'edit'
                 ? 'Pertanyaan berhasil diperbarui.'
                 : 'Pertanyaan berhasil ditambahkan.'
             );
-            fetchSurvey();
+            placeNewQuestion(created?.id, created ? created.position - 1 : undefined);
           }}
         />
       )}

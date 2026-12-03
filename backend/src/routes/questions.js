@@ -333,8 +333,10 @@ router.post('/surveys/:surveyId/questions', authMiddleware, requireRole(['admin'
 
     // Auto-assign order_index if not provided
     if (order_index === undefined || order_index === null) {
-      const count = await Question.count({ where: { survey_id: surveyId } });
-      order_index = count;
+      // Bukan count(): menghapus pertanyaan tidak menomori ulang, jadi nomor
+      // sebesar jumlahnya bisa sudah dipakai (indeks unik menolak).
+      const maxOrder = await Question.max('order_index', { where: { survey_id: surveyId } });
+      order_index = (maxOrder ?? -1) + 1;
     }
 
     // Validate question type
@@ -730,23 +732,18 @@ router.patch('/surveys/:surveyId/questions/reorder', authMiddleware, requireRole
     // Two-pass approach to avoid unique constraint violations on (survey_id, order_index):
     // Pass 1: shift all to a safe temporary range (add large offset)
     // Pass 2: set the final values
+    // Satu transaksi: gagal di tengah tak boleh meninggalkan nomor +100000.
     const offset = 100000;
-    await Promise.all(
-      order.map(({ id, order_index }) =>
-        Question.update(
-          { order_index: order_index + offset },
-          { where: { id, survey_id: surveyId } }
-        )
-      )
-    );
-    await Promise.all(
-      order.map(({ id, order_index }) =>
-        Question.update(
-          { order_index },
-          { where: { id, survey_id: surveyId } }
-        )
-      )
-    );
+    await sequelize.transaction(async (transaction) => {
+      for (const shift of [offset, 0]) {
+        for (const { id, order_index } of order) {
+          await Question.update(
+            { order_index: order_index + shift },
+            { where: { id, survey_id: surveyId }, transaction }
+          );
+        }
+      }
+    });
 
     // Return updated questions list
     const questions = await Question.findAll({

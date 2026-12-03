@@ -14,6 +14,7 @@ jest.mock('../../src/models', () => {
     fn: jest.fn((fnName, col) => ({ fn: fnName, col })),
     col: jest.fn((col) => col),
     query: jest.fn().mockResolvedValue([]),
+    transaction: jest.fn((cb) => cb('tx')),
   };
 
   return {
@@ -27,6 +28,8 @@ jest.mock('../../src/models', () => {
       findOne: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      count: jest.fn(),
+      max: jest.fn(),
     },
     Response: {
       findAll: jest.fn(),
@@ -191,6 +194,40 @@ describe('Question Management - POST /surveys/:surveyId/questions', () => {
       expect(res.status).toBe(201);
       expect(res.body).toMatchObject({ type });
     });
+  });
+
+  // Hapus tidak menomori ulang: urutan 0,1,3,4 berjumlah 4, dan nomor 4 sudah dipakai.
+  test('tanpa order_index → ditaruh setelah nomor urut TERBESAR, bukan jumlah pertanyaan', async () => {
+    const token = createAdminToken();
+    Survey.findOne.mockResolvedValue(mockSurvey());
+    Question.findAll.mockResolvedValue([]);
+    Question.count.mockResolvedValue(4);
+    Question.max.mockResolvedValue(4);
+    Question.create.mockImplementation(async (row) => ({ ...mockQuestion({ id: 'q-baru' }), ...row }));
+
+    const res = await request(app)
+      .post('/surveys/survey-uuid-001/questions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text: 'Baru', type: 'short_text' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.order_index).toBe(5);
+  });
+
+  test('survei kosong tanpa order_index → nomor urut 0', async () => {
+    const token = createAdminToken();
+    Survey.findOne.mockResolvedValue(mockSurvey());
+    Question.findAll.mockResolvedValue([]);
+    Question.count.mockResolvedValue(0);
+    Question.max.mockResolvedValue(null);
+    Question.create.mockImplementation(async (row) => ({ ...mockQuestion({ id: 'q-baru' }), ...row }));
+
+    const res = await request(app)
+      .post('/surveys/survey-uuid-001/questions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text: 'Pertama', type: 'short_text' });
+
+    expect(res.body.order_index).toBe(0);
   });
 
   test('randomize_order tersimpan dan SAMPAI DI BADAN RESPONS (kontrak klien)', async () => {
@@ -800,12 +837,29 @@ describe('Question Management - PATCH /surveys/:surveyId/questions/reorder', () 
     // Pass 2: final values
     expect(Question.update).toHaveBeenCalledWith(
       { order_index: 2 },
-      { where: { id: 'q-001', survey_id: 'survey-uuid-001' } }
+      { where: { id: 'q-001', survey_id: 'survey-uuid-001' }, transaction: 'tx' }
     );
     expect(Question.update).toHaveBeenCalledWith(
       { order_index: 1 },
-      { where: { id: 'q-002', survey_id: 'survey-uuid-001' } }
+      { where: { id: 'q-002', survey_id: 'survey-uuid-001' }, transaction: 'tx' }
     );
+  });
+
+  // Gagal di tengah tanpa transaksi meninggalkan sebagian nomor urut +100000.
+  test('satu pembaruan gagal → seluruh perubahan urutan dibatalkan bersama', async () => {
+    const { sequelize } = require('../../src/models');
+    const token = createAdminToken();
+    Survey.findOne.mockResolvedValue(mockSurvey());
+    Question.findAll.mockResolvedValue([]);
+    Question.update.mockResolvedValueOnce([1]).mockRejectedValueOnce(new Error('putus'));
+
+    const res = await request(app)
+      .patch('/surveys/survey-uuid-001/questions/reorder')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ order: [{ id: 'q-001', order_index: 1 }, { id: 'q-002', order_index: 0 }] });
+
+    expect(res.status).toBe(500);
+    await expect(sequelize.transaction.mock.results[0].value).rejects.toThrow('putus');
   });
 
   test('reorder dengan order tidak valid - mengembalikan 422', async () => {

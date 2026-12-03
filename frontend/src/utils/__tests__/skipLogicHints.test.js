@@ -43,6 +43,22 @@ describe('analyzeQuestionSkipLogic — dasar', () => {
 });
 
 describe('analyzeQuestionSkipLogic — deteksi masalah', () => {
+  test('syarat "dijawab"/"kosong" memang tanpa nilai: bukan kondisi yang belum lengkap', () => {
+    const q = withSkip('q1', [
+      { condition: { question_id: 'q1', operator: 'is_empty', value: '' }, action: 'jump_to', target_question_id: 'q4' },
+    ]);
+    const a = analyzeQuestionSkipLogic(q, QUESTIONS);
+    expect(a.warnings).toEqual([]);
+    expect(a.rules[0].summary).toContain('Jika P1 kosong (tidak dijawab) → lompat ke P4');
+  });
+
+  test('syarat memakai pertanyaan yang baru ditanyakan sesudahnya → peringatan', () => {
+    const q = withSkip('q2', [
+      { condition: { question_id: 'q5', operator: 'equals', value: 'A' }, action: 'jump_to', target_question_id: 'q6' },
+    ]);
+    expect(analyzeQuestionSkipLogic(q, QUESTIONS).warnings[0]).toMatch(/sesudah/i);
+  });
+
   test('tujuan belum dipilih', () => {
     const q = withSkip('q1', [
       { condition: { question_id: 'q1', operator: 'equals', value: 'A' }, action: 'jump_to', target_question_id: '' },

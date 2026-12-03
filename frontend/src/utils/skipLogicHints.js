@@ -15,7 +15,12 @@ const OPERATOR_LABELS = {
   contains: 'mengandung kata',
   greater_than: 'lebih besar dari',
   less_than: 'lebih kecil dari',
+  is_answered: 'terisi (ada jawaban)',
+  is_empty: 'kosong (tidak dijawab)',
 };
+
+// Operator yang memang tidak punya nilai pembanding.
+const VALUELESS = ['is_answered', 'is_empty'];
 
 /** Label pendek pertanyaan: "P3" (1-based dari order_index). */
 function qLabel(q) {
@@ -46,7 +51,9 @@ function analyzeRule(rule, ownerQuestion, questions) {
         .map((c) => {
           const src = byId(c.question_id);
           const op = OPERATOR_LABELS[c.operator] || c.operator;
-          return `${qLabel(src)} ${op} "${c.value}"`;
+          return VALUELESS.includes(c.operator)
+            ? `${qLabel(src)} ${op}`
+            : `${qLabel(src)} ${op} "${c.value}"`;
         })
         .join(' DAN ')
     : '(kondisi belum diisi)';
@@ -58,7 +65,10 @@ function analyzeRule(rule, ownerQuestion, questions) {
   let warning = null;
   const condIncomplete =
     conditions.length === 0 ||
-    conditions.some((c) => !c.question_id || c.value === '' || c.value == null);
+    conditions.some((c) => !c.question_id ||
+      (!VALUELESS.includes(c.operator) && (c.value === '' || c.value == null)));
+  const condAskedLater = ownerIdx !== -1 &&
+    conditions.some((c) => questions.findIndex((q) => q.id === c.question_id) > ownerIdx);
 
   if (!rule.target_question_id) {
     warning = 'Tujuan lompatan belum dipilih.';
@@ -68,6 +78,8 @@ function analyzeRule(rule, ownerQuestion, questions) {
     warning = 'Lompatan ke pertanyaan sebelumnya/diri sendiri tidak berpengaruh — tujuan harus SETELAH pertanyaan ini.';
   } else if (ownerIdx !== -1 && targetIdx === ownerIdx + 1) {
     warning = 'Tidak ada pertanyaan yang dilewati (tujuan tepat di bawahnya).';
+  } else if (condAskedLater) {
+    warning = 'Syaratnya memakai pertanyaan yang baru ditanyakan SESUDAH pertanyaan ini, jadi jawabannya belum ada.';
   } else if (condIncomplete) {
     warning = 'Kondisi belum lengkap (pertanyaan atau nilai kosong).';
   }
