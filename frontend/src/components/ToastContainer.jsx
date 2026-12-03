@@ -23,13 +23,19 @@ function ToastContainer() {
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
+    const timers = new Set();
     const unsub = subscribeToasts((t) => {
       setToasts((prev) => [...prev, t]);
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
         setToasts((prev) => prev.filter((x) => x.id !== t.id));
       }, t.duration);
+      timers.add(timer);
     });
-    return unsub;
+    return () => {
+      unsub();
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   if (toasts.length === 0) return null;

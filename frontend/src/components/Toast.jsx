@@ -10,7 +10,7 @@
  *   2. Di komponen: const toast = useToast(); toast.success('Tersimpan');
  *      Tersedia: toast.success(msg), toast.error(msg), toast.info(msg).
  */
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 const ToastContext = createContext(null);
 
@@ -23,6 +23,12 @@ const TONES = {
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const idRef = useRef(0);
+  const timers = useRef(new Set());
+
+  useEffect(() => {
+    const active = timers.current;
+    return () => { active.forEach(clearTimeout); active.clear(); };
+  }, []);
 
   const remove = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -33,7 +39,8 @@ export function ToastProvider({ children }) {
       const id = ++idRef.current;
       setToasts((prev) => [...prev, { id, type, message }]);
       if (duration > 0) {
-        setTimeout(() => remove(id), duration);
+        const timer = setTimeout(() => { timers.current.delete(timer); remove(id); }, duration);
+        timers.current.add(timer);
       }
       return id;
     },
