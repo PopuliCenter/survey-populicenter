@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const { Op } = require('sequelize');
 const { Survey, Question, sequelize } = require('../models');
@@ -6,6 +7,7 @@ const { validateSkipLogicNoCycles } = require('../utils/skipLogicValidator');
 const { validateRandomizeOrderState, EXCLUDED_TYPES: RANDOMIZE_EXCLUDED_TYPES } = require('../utils/randomizeOrderValidator');
 const { validateValidationConfig } = require('../utils/validationConfigValidator');
 const { validateDateFormat } = require('../utils/validators');
+const { toPortable, fromPortable } = require('../utils/portableSkipLogic');
 
 const router = express.Router();
 
@@ -228,6 +230,57 @@ function validateAutoFill(autoFill, type, options) {
     }
   }
   return { valid: true };
+}
+
+const MAX_IMPORT_QUESTIONS = 1000;
+// Pengaturan bawaan bila berkas tak memuatnya (sama dengan bawaan builder).
+const IMPORT_DEFAULT_OPTIONS = {
+  rating_scale: { min: 1, max: 5, display: 'stars', labels: {} },
+  phone_number: { min_length: 10, max_length: 13 },
+};
+const CONFIG_VALIDATORS = {
+  rating_scale: validateRatingConfig,
+  phone_number: validatePhoneConfig,
+  unique_id: validateUniqueIdConfig,
+  date: validateDateConfig,
+  matrix: validateMatrixConfig,
+};
+
+/**
+ * Periksa & rapikan satu pertanyaan impor. Dulu hanya teks & tipe yang dicek,
+ * sehingga mis. matrix tanpa baris bisa masuk dan rusak di HP TPD.
+ * @returns {{ error: string } | { question: object }}
+ */
+function prepareImportQuestion(q, index, ids) {
+  if (!q || typeof q.text !== 'string' || !q.text.trim()) return { error: 'teks wajib diisi' };
+  if (!VALID_QUESTION_TYPES.includes(q.type)) return { error: `tipe "${q.type}" tidak valid` };
+  const options = q.options || IMPORT_DEFAULT_OPTIONS[q.type] || null;
+  const check = CONFIG_VALIDATORS[q.type] ? CONFIG_VALIDATORS[q.type](options) : { valid: true };
+  if (!check.valid) return { error: check.error };
+  if (options && typeof options === 'object' && options.validation) {
+    const validation = validateValidationConfig(options.validation, q.type);
+    if (!validation.valid) return { error: validation.error };
+  }
+  const autoFill = validateAutoFill(q.auto_fill, q.type, options);
+  if (!autoFill.valid) return { error: autoFill.error };
+  const skip = fromPortable(q.skip_logic, index, ids);
+  if (skip.error) return { error: skip.error };
+  return {
+    question: {
+      text: q.text.trim(),
+      type: q.type,
+      is_required: q.is_required === true,
+      randomize_options: q.randomize_options === true,
+      // Tipe identitas & isi-otomatis tak pernah diacak (berkas lama bisa memuatnya).
+      randomize_order: q.randomize_order === true
+        && !RANDOMIZE_EXCLUDED_TYPES.includes(q.type)
+        && !q.auto_fill,
+      allow_other: q.allow_other === true,
+      options,
+      skip_logic: skip.skipLogic,
+      auto_fill: q.auto_fill || null,
+    },
+  };
 }
 
 /**
@@ -724,17 +777,18 @@ router.get('/surveys/:surveyId/questions/export', authMiddleware, requireRole(['
 
     const questions = await Question.findAll({
       where: { survey_id: surveyId },
-      attributes: ['text', 'type', 'order_index', 'is_required', 'randomize_options', 'randomize_order', 'allow_other', 'options', 'skip_logic', 'auto_fill'],
+      attributes: ['id', 'text', 'type', 'order_index', 'is_required', 'randomize_options', 'randomize_order', 'allow_other', 'options', 'skip_logic', 'auto_fill'],
       order: [['order_index', 'ASC']],
       raw: true,
     });
+    const numberById = new Map(questions.map((q, i) => [q.id, i + 1]));
 
     const exportData = {
       _format: 'populi-survey-questionnaire-v1',
       _exported_at: new Date().toISOString(),
       survey_title: survey.title,
       question_count: questions.length,
-      questions: questions.map((q) => ({
+      questions: questions.map((q, i) => ({
         text: q.text,
         type: q.type,
         is_required: q.is_required,
@@ -743,7 +797,8 @@ router.get('/surveys/:surveyId/questions/export', authMiddleware, requireRole(['
         allow_other: q.allow_other,
         options: q.options,
         auto_fill: q.auto_fill, // portabel: merujuk value opsi, bukan ID
-        // Skip logic tidak di-export karena referensi ID akan berbeda di survei baru
+        // Rujukan memakai urutan pertanyaan (bukan ID) agar bisa diimpor ke survei lain.
+        skip_logic: toPortable(q.skip_logic, numberById, i + 1),
       })),
     };
 
@@ -758,8 +813,10 @@ router.get('/surveys/:surveyId/questions/export', authMiddleware, requireRole(['
 /**
  * POST /surveys/:surveyId/questions/import
  * Import pertanyaan dari JSON file ke survei.
- * Body: { questions: [{ text, type, is_required, options, ... }] }
- * Pertanyaan ditambahkan setelah pertanyaan yang sudah ada.
+ * Body: { questions: [{ text, type, is_required, options, skip_logic, ... }] }
+ * skip_logic memakai bentuk portabel (utils/portableSkipLogic).
+ * Pertanyaan ditambahkan setelah pertanyaan yang sudah ada. Satu saja salah →
+ * tidak ada yang tersimpan.
  */
 router.post('/surveys/:surveyId/questions/import', authMiddleware, requireRole(['admin', 'supervisor'], { deny: ['asisten_supervisor'] }), async (req, res, next) => {
   try {
@@ -775,50 +832,43 @@ router.post('/surveys/:surveyId/questions/import', authMiddleware, requireRole([
       return res.status(422).json({ error: 'Data pertanyaan tidak valid. Pastikan format JSON benar.' });
     }
 
-    // Validate each question
-    const errors = [];
-    importQuestions.forEach((q, i) => {
-      if (!q.text || !q.text.trim()) {
-        errors.push(`Pertanyaan ${i + 1}: teks wajib diisi`);
-      }
-      if (!q.type || !VALID_QUESTION_TYPES.includes(q.type)) {
-        errors.push(`Pertanyaan ${i + 1}: tipe "${q.type}" tidak valid`);
-      }
-    });
+    if (importQuestions.length > MAX_IMPORT_QUESTIONS) {
+      return res.status(422).json({ error: `Maksimal ${MAX_IMPORT_QUESTIONS} pertanyaan sekali impor.` });
+    }
 
+    // ID dibuat di depan supaya aturan lompat bisa langsung merujuk pertanyaan baru.
+    const ids = importQuestions.map(() => crypto.randomUUID());
+    const errors = [];
+    const prepared = importQuestions.map((q, i) => {
+      const result = prepareImportQuestion(q, i, ids);
+      if (result.error) errors.push(`Pertanyaan ${i + 1}: ${result.error}`);
+      return result.question;
+    });
     if (errors.length > 0) {
       return res.status(422).json({ error: errors.join('; ') });
     }
 
-    // Get current max order_index
-    const maxOrder = await Question.max('order_index', { where: { survey_id: surveyId } });
-    let nextOrder = (maxOrder ?? -1) + 1;
-
-    // Create questions in transaction
     const created = [];
+    let stateError = null;
     await sequelize.transaction(async (t) => {
-      for (const q of importQuestions) {
-        const question = await Question.create({
-          survey_id: surveyId,
-          text: q.text.trim(),
-          type: q.type,
-          order_index: nextOrder++,
-          is_required: q.is_required ?? false,
-          randomize_options: q.randomize_options ?? false,
-          // Impor ditempatkan SETELAH pertanyaan terakhir (di luar semua
-          // interval lompatan yang ada) dan skip_logic tidak diimpor, jadi
-          // cukup saring tipe identitas & isi-otomatis.
-          randomize_order: q.randomize_order === true
-            && !RANDOMIZE_EXCLUDED_TYPES.includes(q.type)
-            && !q.auto_fill,
-          allow_other: q.allow_other ?? false,
-          options: q.options || null,
-          skip_logic: null, // Skip logic tidak di-import
-          auto_fill: q.auto_fill || null,
-        }, { transaction: t });
+      const maxOrder = await Question.max('order_index', { where: { survey_id: surveyId }, transaction: t });
+      const firstOrder = (maxOrder ?? -1) + 1;
+      const rows = prepared.map((q, i) => ({ ...q, id: ids[i], survey_id: surveyId, order_index: firstOrder + i }));
+
+      // Aturan yang sama dengan builder: tanpa siklus, dan blok acak tak boleh
+      // bersinggungan dengan lompatan. Pertanyaan lama ada di depan, jadi
+      // lompatannya tak mungkin melintasi pertanyaan impor.
+      const cycles = validateSkipLogicNoCycles(rows);
+      const shuffle = validateRandomizeOrderState(rows);
+      stateError = (!cycles.valid && cycles.error) || (!shuffle.valid && shuffle.error) || null;
+      if (stateError) return;
+
+      for (const row of rows) {
+        const question = await Question.create(row, { transaction: t });
         created.push(question.id);
       }
     });
+    if (stateError) return res.status(422).json({ error: stateError });
 
     res.status(201).json({
       imported_count: created.length,

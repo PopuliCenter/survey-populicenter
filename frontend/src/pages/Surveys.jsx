@@ -9,7 +9,8 @@ import IconButton from '../components/IconButton';
 import { useToast } from '../components/Toast';
 import useModalA11y from '../hooks/useModalA11y';
 import api from '../services/api';
-import { downloadCsv, downloadXlsx, parseSpreadsheet } from '../utils/spreadsheet';
+import { parseSpreadsheet } from '../utils/spreadsheet';
+import { downloadTemplateCsv, downloadTemplateXlsx, rowsToQuestions } from '../utils/questionnaireTemplate';
 import ExportQuestionnaireModal from '../components/ExportQuestionnaireModal';
 
 // ─── Tipe / skala survei ────────────────────────────────────────────────────────
@@ -424,66 +425,6 @@ function EditSurveyModal({ survey, onClose, onSaved }) {
   );
 }
 
-// ─── Import kuesioner: pemetaan spreadsheet → pertanyaan ─────────────────────
-const QUESTION_TYPE_CODES = [
-  'single_choice', 'multiple_choice', 'short_text', 'long_text', 'numeric_scale',
-  'date', 'photo', 'rating_scale', 'phone_number', 'unique_id', 'time', 'matrix', 'indonesia_region',
-];
-// Alias ramah (Indonesia) → kode tipe.
-const QUESTION_TYPE_ALIASES = {
-  'pilihan tunggal': 'single_choice', pilihan_tunggal: 'single_choice',
-  'pilihan ganda': 'multiple_choice', pilihan_ganda: 'multiple_choice',
-  'teks pendek': 'short_text', teks_pendek: 'short_text',
-  'teks panjang': 'long_text', teks_panjang: 'long_text',
-  'skala numerik': 'numeric_scale', skala_numerik: 'numeric_scale',
-  tanggal: 'date', foto: 'photo', 'upload foto': 'photo',
-  rating: 'rating_scale', 'rating scale': 'rating_scale',
-  'nomor telepon': 'phone_number', nomor_telepon: 'phone_number',
-  'nomor unik': 'unique_id', 'nomor kuesioner unik': 'unique_id',
-  waktu: 'time', matriks: 'matrix',
-  wilayah: 'indonesia_region', 'wilayah indonesia': 'indonesia_region',
-};
-
-// Header template kuesioner. Kolom "opsi" dipisah tanda | untuk tipe pilihan.
-const QUESTION_TPL_HEADERS = ['teks', 'tipe', 'wajib', 'opsi'];
-const QUESTION_TPL_EXAMPLE = [
-  ['Apa jenis kelamin Anda?', 'single_choice', 'ya', 'Laki-laki|Perempuan'],
-  ['Sumber informasi yang biasa dipakai?', 'multiple_choice', 'tidak', 'TV|Media Sosial|Koran|Radio'],
-  ['Nama lengkap responden', 'short_text', 'ya', ''],
-  ['Saran untuk pemerintah', 'long_text', 'tidak', ''],
-];
-
-/** Konversi baris spreadsheet → array pertanyaan siap-import (+ daftar error). */
-function rowsToQuestions(rows) {
-  const errors = [];
-  const questions = [];
-  rows.forEach((r, i) => {
-    const text = String(r.teks || r.text || '').trim();
-    const rawType = String(r.tipe || r.type || '').trim().toLowerCase();
-    const type = QUESTION_TYPE_CODES.includes(rawType)
-      ? rawType
-      : (QUESTION_TYPE_ALIASES[rawType] || '');
-    const wajib = String(r.wajib || r.required || '').trim().toLowerCase();
-    const isRequired = ['ya', 'yes', 'true', '1', 'wajib'].includes(wajib);
-    const opsiRaw = String(r.opsi || r.options || '').trim();
-
-    if (!text) { errors.push(`Baris ${i + 1}: kolom "teks" kosong`); return; }
-    if (!type) { errors.push(`Baris ${i + 1}: tipe "${rawType || '(kosong)'}" tidak dikenal`); return; }
-
-    let options = null;
-    if (type === 'single_choice' || type === 'multiple_choice') {
-      const opts = opsiRaw.split('|').map((s) => s.trim()).filter(Boolean);
-      if (opts.length < 2) {
-        errors.push(`Baris ${i + 1}: tipe pilihan butuh minimal 2 opsi (pisahkan dengan |)`);
-        return;
-      }
-      options = opts.map((v) => ({ value: v, label: v }));
-    }
-    questions.push({ text, type, is_required: isRequired, options });
-  });
-  return { questions, errors };
-}
-
 // ─── Import Questionnaire Modal ───────────────────────────────────────────────
 function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
   const [targetSurveyId, setTargetSurveyId] = useState('');
@@ -491,6 +432,7 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
   const [preview, setPreview] = useState(null);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState(null);
+  const [rowErrors, setRowErrors] = useState([]);
   const fileRef = React.useRef(null);
   const dialogRef = useRef(null);
   useModalA11y(true, onClose, dialogRef);
@@ -500,6 +442,7 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
     setFile(f);
     setPreview(null);
     setError(null);
+    setRowErrors([]);
     if (!f) return;
 
     const name = (f.name || '').toLowerCase();
@@ -528,7 +471,7 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
           if (!rows.length) { setError('File tidak berisi baris data.'); return; }
           const { questions, errors } = rowsToQuestions(rows);
           if (errors.length > 0) {
-            setError(`${errors.length} baris bermasalah — ${errors.slice(0, 6).join('; ')}${errors.length > 6 ? '…' : ''}`);
+            setRowErrors(errors);
             return;
           }
           setPreview({ questions, survey_title: 'Dari spreadsheet' });
@@ -563,6 +506,15 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
 
         {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">{error}</div>}
 
+        {rowErrors.length > 0 && (
+          <div role="alert" className="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
+            <p className="font-medium">{rowErrors.length} hal perlu diperbaiki di berkas. Belum ada yang diimpor.</p>
+            <ul className="mt-1 max-h-40 overflow-y-auto list-disc pl-5 space-y-0.5">
+              {rowErrors.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          </div>
+        )}
+
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Survei Tujuan <span className="text-red-500">*</span></label>
@@ -578,15 +530,18 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
             <input ref={fileRef} type="file" accept=".json,.csv,.xlsx" onChange={handleFileChange}
               className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-800 hover:file:bg-gray-200" />
             <p className="mt-1 text-xs text-gray-500">
-              JSON hasil export, atau spreadsheet dengan kolom: teks, tipe, wajib, opsi (opsi dipisah <b>|</b> untuk tipe pilihan).
+              JSON hasil export, atau isian dari template di bawah.
             </p>
-            <div className="mt-1.5 flex items-center gap-3 text-xs">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className="text-gray-500">Template:</span>
-              <button type="button" onClick={() => downloadCsv('template_kuesioner.csv', QUESTION_TPL_HEADERS, QUESTION_TPL_EXAMPLE)}
-                className="text-primary-600 hover:text-primary-800 underline">CSV</button>
-              <button type="button" onClick={() => downloadXlsx('template_kuesioner.xlsx', 'Kuesioner', QUESTION_TPL_HEADERS, QUESTION_TPL_EXAMPLE)}
-                className="text-primary-600 hover:text-primary-800 underline">Excel (.xlsx)</button>
+              <button type="button" onClick={downloadTemplateXlsx}
+                className="text-primary-600 hover:text-primary-800 underline">Excel, lengkap dengan panduan</button>
+              <button type="button" onClick={downloadTemplateCsv}
+                className="text-primary-600 hover:text-primary-800 underline">CSV (kolom saja)</button>
             </div>
+            <p className="mt-1 text-xs text-gray-500">
+              Template Excel memuat sheet <b>Contoh</b>, <b>Panduan</b> (lompat dan acak), dan <b>Codebook</b> (kode tipe).
+            </p>
           </div>
 
           {preview && (
@@ -598,7 +553,9 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
                   <div key={i} className="text-xs text-gray-600 flex gap-2">
                     <span className="text-gray-500 shrink-0">{i + 1}.</span>
                     <span className="truncate">{q.text}</span>
-                    <span className="text-gray-500 shrink-0">({q.type})</span>
+                    <span className="text-gray-500 shrink-0">
+                      ({q.type}{q.skip_logic?.length ? ', lompat' : ''}{q.randomize_options ? ', acak opsi' : ''}{q.randomize_order ? ', acak urutan' : ''})
+                    </span>
                   </div>
                 ))}
               </div>

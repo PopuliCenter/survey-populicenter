@@ -114,7 +114,9 @@ app.options('*', cors());
 // batas bawaan 100 KB. Batas lebih longgar HANYA untuk rute ini (nginx 10M);
 // konfigurasi tersimpan tetap dibatasi 512 KB oleh normaliser.
 app.use(['/surveys/:id/report-config', '/reports/surveys/:id/deck-spec', '/reports/surveys/:id/waves/match',
-  '/reports/surveys/:id/crosstab-preview'], express.json({ limit: '900kb' }));
+  '/reports/surveys/:id/crosstab-preview',
+  // Kuesioner panjang (100+ pertanyaan dengan banyak opsi) bisa melewati 100 KB.
+  '/surveys/:id/questions/import'], express.json({ limit: '900kb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

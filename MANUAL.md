@@ -642,6 +642,19 @@ Siapa pun yang memegang tautan bisa membukanya. Untuk mencabut akses, tekan **Ga
 
 Tautan data mentah (`mentah.csv`) sudah **digantikan jalur A** dan tidak bisa dinyalakan lagi. Yang terlanjur aktif tetap jalan sampai dimatikan. Jawaban yang diawali `=`, `+`, `-`, atau `@` (selain angka) diberi awalan `'` di feed supaya tidak dijalankan sebagai rumus.
 
+### 10.17a Import Kuesioner dari Excel/CSV
+
+Di **Survei → Import Kuesioner**, unduh template **Excel, lengkap dengan panduan**. Isinya empat sheet:
+
+- **Kuesioner**: tempat mengisi, satu baris per pertanyaan. Hanya sheet ini yang dibaca.
+- **Contoh**: kuesioner lengkap yang memakai semua kolom.
+- **Panduan**: arti tiap kolom, aturan lompat (skip), dan aturan acak.
+- **Codebook**: kode tipe pertanyaan, tanda di kolom lompat, dan kode jawaban yang tersimpan di data.
+
+Contoh aturan lompat: `Tidak -> P7` (bila jawabannya Tidak, langsung ke P7) atau `P2 = 1 DAN P4 > 17 -> P9`.
+
+Bila ada isian yang salah, aplikasi menyebut nomor barisnya dan **tidak ada yang tersimpan**. Template lama 4 kolom (teks, tipe, wajib, opsi) tetap diterima. Ekspor JSON kuesioner kini ikut membawa aturan lompat.
+
 ### 10.18 Pembaruan Aplikasi TPD (APK)
 
 Aplikasi TPD (mulai **APK code 29**) memeriksa versi terbaru setiap kali dibuka dan saat kembali ke depan:

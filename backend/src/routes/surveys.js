@@ -68,14 +68,13 @@ function validateSurveyDates(startDate, endDate) {
  */
 function remapSkipLogic(skipLogic, idMap) {
   if (!skipLogic || !Array.isArray(skipLogic)) return skipLogic;
+  const remap = (c) => (c ? { ...c, question_id: idMap[c.question_id] ?? c.question_id } : c);
   return skipLogic.map((rule) => ({
     ...rule,
-    condition: rule.condition
-      ? {
-          ...rule.condition,
-          question_id: idMap[rule.condition.question_id] ?? rule.condition.question_id,
-        }
-      : rule.condition,
+    condition: remap(rule.condition), // format lama (satu syarat)
+    // Format yang dipakai editor & evaluator. Dulu terlewat → lompatan di survei
+    // hasil klon masih menunjuk pertanyaan survei sumber dan tak pernah aktif.
+    ...(Array.isArray(rule.conditions) ? { conditions: rule.conditions.map(remap) } : {}),
     target_question_id: idMap[rule.target_question_id] ?? rule.target_question_id,
   }));
 }
@@ -963,3 +962,4 @@ router.post('/:id/monitoring/disable', authMiddleware, requireRole(['admin']), a
 
 router.validateSurveyDates = validateSurveyDates;
 module.exports = router;
+module.exports.remapSkipLogic = remapSkipLogic;
