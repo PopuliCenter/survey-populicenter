@@ -16,7 +16,7 @@ const bridge = vi.hoisted(() => ({
 vi.mock('../utils/capacitorBridge', () => bridge);
 
 import {
-  __resetThemeForTests, CHROME, cycleThemeMode, DARK_CANVAS, DARK_SURFACE, defaultMode,
+  __resetThemeForTests, CHROME, cycleThemeMode, DARK_CANVAS, DARK_SURFACE,
   getThemeSnapshot, initTheme, setThemeMode, THEME_KEY,
 } from '../theme/themeMode';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -53,6 +53,7 @@ beforeEach(() => {
 
 describe('initTheme', () => {
   test('jsdom tanpa matchMedia: tidak melempar, system → terang', () => {
+    localStorage.setItem(THEME_KEY, 'system');
     expect(window.matchMedia).toBeUndefined();
     expect(() => initTheme()).not.toThrow();
     expect(getThemeSnapshot()).toEqual({ mode: 'system', resolved: 'light' });
@@ -60,25 +61,32 @@ describe('initTheme', () => {
   });
 
   test('matchMedia melempar: tetap aman', () => {
+    localStorage.setItem(THEME_KEY, 'system');
     window.matchMedia = () => { throw new Error('boom'); };
     expect(() => initTheme()).not.toThrow();
     expect(getThemeSnapshot().resolved).toBe('light');
   });
 
-  test('bawaan: web = system, APK = light walau sistem gelap', () => {
-    expect(defaultMode()).toBe('system');
-    bridge.isNativePlatform.mockReturnValue(true);
-    window.matchMedia = () => fakeMql(true);
-    expect(defaultMode()).toBe('light');
+  test.each([['web', false], ['APK', true]])('bawaan %s = gelap walau sistem terang', (_, native) => {
+    bridge.isNativePlatform.mockReturnValue(native);
+    window.matchMedia = () => fakeMql(false);
     initTheme();
-    expect(getThemeSnapshot()).toEqual({ mode: 'light', resolved: 'light' });
+    expect(getThemeSnapshot()).toEqual({ mode: 'dark', resolved: 'dark' });
+    expect(root.classList.contains('dark')).toBe(true);
+    // Bawaan bukan pilihan pengguna: jangan ditulis ke penyimpanan.
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+  });
+
+  test('yang sudah memilih terang tetap terang', () => {
+    localStorage.setItem(THEME_KEY, 'light');
+    initTheme();
     expect(root.classList.contains('dark')).toBe(false);
   });
 
   test('nilai tersimpan rusak diabaikan', () => {
     localStorage.setItem(THEME_KEY, 'ungu');
     initTheme();
-    expect(getThemeSnapshot().mode).toBe('system');
+    expect(getThemeSnapshot().mode).toBe('dark');
   });
 
   test('idempoten: dua kali init hanya satu langganan', () => {
@@ -105,6 +113,7 @@ describe('mengganti mode', () => {
   });
 
   test('status bar tak dipanggil ulang bila warna hasil tak berubah', () => {
+    localStorage.setItem(THEME_KEY, 'system');
     initTheme();
     bridge.setStatusBarStyle.mockClear();
     setThemeMode('light'); // system → light, hasil tetap terang
@@ -128,6 +137,7 @@ describe('mengganti mode', () => {
 
 describe('ikuti sistem', () => {
   test('perubahan sistem diikuti hanya saat mode = system', () => {
+    localStorage.setItem(THEME_KEY, 'system');
     const q = fakeMql(false);
     window.matchMedia = () => q;
     initTheme();
@@ -179,25 +189,19 @@ describe('skrip boot inline', () => {
     try { fn(); } finally { Object.defineProperty(window, 'localStorage', orig); }
   };
 
-  test('localStorage NULL (insiden 2026-07-18): tidak melempar', () => {
+  test('localStorage NULL (insiden 2026-07-18): tidak melempar, pakai bawaan gelap', () => {
     withStorage({ value: null }, () => expect(runBoot).not.toThrow());
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(root.classList.contains('dark')).toBe(true);
   });
 
   test('localStorage melempar saat diakses: tidak melempar', () => {
     withStorage({ get() { throw new Error('denied'); } }, () => expect(runBoot).not.toThrow());
   });
 
-  test('tanpa matchMedia dan tanpa Capacitor: tidak melempar', () => {
+  test('mode system tanpa matchMedia: tidak melempar, terang', () => {
+    localStorage.setItem(THEME_KEY, 'system');
     expect(runBoot).not.toThrow();
     expect(root.classList.contains('dark')).toBe(false);
-  });
-
-  test('Capacitor melempar: anggap web', () => {
-    window.Capacitor = { isNativePlatform() { throw new Error('x'); } };
-    window.matchMedia = () => ({ matches: true });
-    expect(runBoot).not.toThrow();
-    expect(root.classList.contains('dark')).toBe(true);
   });
 
   test('warna boot & MainActivity sama dengan konstanta modul', () => {
@@ -205,6 +209,19 @@ describe('skrip boot inline', () => {
     expect(BOOT_JS).toContain(DARK_SURFACE);
     const java = fs.readFileSync(path.resolve(__dirname, '../../android/app/src/main/java/com/populicenter/survey/MainActivity.java'), 'utf8');
     expect(java).toContain(`0xFF${DARK_CANVAS.slice(1).toUpperCase()}`);
+    expect(java).toContain('getString("theme_mode", "dark")');
+  });
+
+  test('layar pembuka APK & PWA memakai warna gelap yang sama', () => {
+    const read = (p) => fs.readFileSync(path.resolve(__dirname, '../..', p), 'utf8');
+    const cap = read('capacitor.config.ts');
+    expect(cap).toMatch(new RegExp(`SplashScreen: \\{[^}]*backgroundColor: '${DARK_CANVAS}'`));
+    expect(cap).toMatch(new RegExp(`StatusBar: \\{[^}]*style: 'DARK'[^}]*backgroundColor: '${DARK_SURFACE}'`));
+    const manifest = JSON.parse(read('public/manifest.json'));
+    expect(manifest.background_color).toBe(DARK_CANVAS);
+    expect(manifest.theme_color).toBe(DARK_SURFACE);
+    const styles = read('android/app/src/main/res/values/styles.xml');
+    expect(styles).toContain(`<item name="windowSplashScreenBackground">${DARK_CANVAS}</item>`);
   });
 
   test('ukuran boot kecil', () => {
@@ -235,6 +252,27 @@ describe('skrip boot inline', () => {
     initTheme();
     expect(root.classList.contains('dark')).toBe(bootDark);
     expect(root.style.colorScheme).toBe(bootScheme);
+  });
+});
+
+// Halaman statis dibuka dari aplikasi: temanya mengikuti pilihan yang sama.
+describe.each(['panduan-survei', 'kebijakan-privasi', 'pertanyaan-umum', 'syarat-ketentuan'])('halaman statis %s', (nama) => {
+  const html = fs.readFileSync(path.resolve(__dirname, `../../public/${nama}.html`), 'utf8');
+  const run = () => new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1])();
+
+  test.each([[null, false, true], ['dark', false, true], ['light', true, false], ['system', true, true], ['system', false, false]])(
+    'tersimpan=%s sistemGelap=%s → gelap=%s', (stored, sys, dark) => {
+      if (stored) localStorage.setItem(THEME_KEY, stored);
+      window.matchMedia = () => fakeMql(sys);
+      run();
+      expect(root.classList.contains('dark')).toBe(dark);
+    });
+
+  test('penyimpanan diblokir: tidak melempar', () => {
+    const orig = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('denied'); } });
+    try { expect(run).not.toThrow(); } finally { Object.defineProperty(window, 'localStorage', orig); }
+    expect(html.replace(/\s/g, '')).toMatch(new RegExp(`html.dark{[^}]*${DARK_CANVAS}`));
   });
 });
 

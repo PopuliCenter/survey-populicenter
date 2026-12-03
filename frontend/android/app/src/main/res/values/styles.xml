@@ -20,5 +20,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Layar pembuka Android 12+; tanpa ini warnanya ikut sistem dan berkilat putih. -->
+        <item name="windowSplashScreenBackground">#141312</item>
     </style>
 </resources>

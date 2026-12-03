@@ -6,6 +6,10 @@
 <meta name="robots" content="noindex,follow" />
 <title>Panduan Manajemen Survei — Populi Survey</title>
 <link rel="icon" href="logopopuli.ico" />
+<!-- Tema sama dengan aplikasi: bawaan gelap, pilihan pengguna menang. -->
+  <script>(function(){var m=null,k=true;try{m=window.localStorage.getItem('theme_mode')}catch(e){}
+  if(m==='light')k=false;else if(m==='system'){k=false;try{k=window.matchMedia('(prefers-color-scheme: dark)').matches===true}catch(e){}}
+  if(k)document.documentElement.classList.add('dark')})();</script>
 <style>
   :root{
     --ground:#FBFAF8; --panel:#FFFFFF; --ink:#211D1A; --muted:#6E6862;
@@ -108,6 +112,22 @@
   @media (prefers-reduced-motion:no-preference){
     nav.toc li a{transition:color .15s ease}
     tbody tr{transition:background .12s ease}
+  }
+  @media screen{
+    html.dark{
+      --ground:#141312; --panel:#1c1b19; --ink:#e5e3df; --muted:#a8a6a0;
+      --line:#33322f; --line-strong:#45433f;
+      --accent:#f3844f; --accent-ink:#f6a67e; --accent-soft:#35241a;
+      --good:#8fbc9a; --good-soft:#232922; --warn:#e3a1aa; --warn-soft:#322424;
+      --info:#98aec2; --info-soft:#252829; color-scheme:dark;
+    }
+    html.dark code,html.dark thead th,html.dark .pill.opt{background:#292825}
+    html.dark .qt code{background:none}
+    html.dark tbody tr:hover{background:#232220}
+    html.dark .note p{color:#d3d1cc}
+    html.dark .note{border-color:#45433f}
+    html.dark .note.tip .h{color:#a5cbaf} html.dark .note.warn .h{color:#e8b0b8} html.dark .note.info .h{color:#adc0d0}
+    html.dark ol.steps>li::before,html.dark .note .ic{color:#141312}
   }
 </style>
 </head>

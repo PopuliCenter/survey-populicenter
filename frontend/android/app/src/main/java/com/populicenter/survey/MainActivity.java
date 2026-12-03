@@ -67,7 +67,7 @@ public class MainActivity extends BridgeActivity {
       if (getBridge() == null) return; // jalur tanpa WebView
       WebView webView = getBridge().getWebView();
       if (webView == null) return;
-      String mode = getSharedPreferences("CapacitorStorage", MODE_PRIVATE).getString("theme_mode", "light");
+      String mode = getSharedPreferences("CapacitorStorage", MODE_PRIVATE).getString("theme_mode", "dark");
       boolean systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
       boolean dark = "dark".equals(mode) || ("system".equals(mode) && systemDark);
       int color = dark ? 0xFF141312 : 0xFFFFFFFF;

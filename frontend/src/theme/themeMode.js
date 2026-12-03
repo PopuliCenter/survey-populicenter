@@ -1,7 +1,7 @@
 /**
  * themeMode.js — sumber tunggal mode tema (terang / gelap / ikuti sistem).
  *
- * Bawaan: web = system, APK = light (TPD bekerja di bawah terik matahari).
+ * Bawaan: gelap di web dan APK. Pilihan pengguna (sakelar tema) selalu menang.
  * Halaman /embed/* SELALU terang: tertanam di populicenter.org.
  * Pasangan boot-nya ada di index.html (skrip inline) — logikanya harus sama.
  *
@@ -57,9 +57,7 @@ function storedMode() {
   return MODES.includes(v) ? v : null;
 }
 
-export function defaultMode() {
-  return isNativePlatform() ? 'light' : 'system';
-}
+export const DEFAULT_MODE = 'dark';
 
 function resolve(mode) {
   if (inEmbed()) return 'light';
@@ -68,7 +66,7 @@ function resolve(mode) {
 }
 
 function compute() {
-  const mode = storedMode() || defaultMode();
+  const mode = storedMode() || DEFAULT_MODE;
   return { mode, resolved: resolve(mode) };
 }
 

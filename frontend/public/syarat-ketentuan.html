@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
   <title>Syarat &amp; Ketentuan — Populi Survey</title>
+  <!-- Tema sama dengan aplikasi: bawaan gelap, pilihan pengguna menang. -->
+  <script>(function(){var m=null,k=true;try{m=window.localStorage.getItem('theme_mode')}catch(e){}
+  if(m==='light')k=false;else if(m==='system'){k=false;try{k=window.matchMedia('(prefers-color-scheme: dark)').matches===true}catch(e){}}
+  if(k)document.documentElement.classList.add('dark')})();</script>
   <style>
     :root { --ink:#1f2937; --head:#0f172a; --muted:#6b7280; --brand:#ea580c; --bg:#f3f4f6; }
     * { box-sizing: border-box; }
@@ -23,6 +27,10 @@
     header.brand { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
     header.brand strong { color:var(--head); font-size:1.05em; }
     .brand-logo { width:36px; height:36px; object-fit:contain; display:block; flex:0 0 auto; }
+    @media screen {
+      html.dark { --ink:#d3d1cc; --head:#f2f1ee; --muted:#a8a6a0; --brand:#f3844f; --bg:#141312; color-scheme:dark; }
+      html.dark .card { background:#1c1b19; border-color:#33322f; box-shadow:none; }
+    }
   </style>
 </head>
 <body>

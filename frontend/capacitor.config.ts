@@ -16,16 +16,15 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
-      backgroundColor: '#ffffff',
+      backgroundColor: '#141312', // sama dengan surface.page di palette.js
       showSpinner: true,
       spinnerColor: '#f36523',
       androidScaleType: 'CENTER_CROP',
     },
     StatusBar: {
-      // Latar putih + ikon gelap (style LIGHT = konten gelap untuk latar terang)
-      // agar jam/baterai/sinyal jelas & menyatu dengan header — kesan enterprise.
-      style: 'LIGHT',
-      backgroundColor: '#ffffff',
+      // Nilai awal untuk tema bawaan (gelap); sesudah itu themeMode.js yang mengatur.
+      style: 'DARK',
+      backgroundColor: '#1c1b19',
     },
     LocalNotifications: {
       // Ikon KECIL default (siluet putih) + warna aksen untuk notifikasi lokal
