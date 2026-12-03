@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import { addBackButtonListener } from '../utils/capacitorBridge';
+import { addBackButtonListener, isNativePlatform } from '../utils/capacitorBridge';
 import ThemeToggle from '../components/ThemeToggle';
 import ConfirmSheet from '../components/ConfirmSheet';
 import AppVersionLabel from '../components/AppVersionLabel';
@@ -104,6 +104,9 @@ function Login() {
     }
   };
 
+  // Aplikasi HP memakai susunan tengah; browser tetap rata kiri mengikuti panel brand.
+  const native = isNativePlatform();
+
   const fieldClass = 'w-full h-12 px-3 bg-white border border-gray-300 rounded-md text-base sm:text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600';
 
   return (
@@ -134,13 +137,15 @@ function Login() {
           iconClassName="w-5 h-5"
         />
         <div className="flex-1 flex flex-col justify-center w-full max-w-sm mx-auto">
-          <img
-            src="/logo-populi-center.png"
-            alt="Populi Center"
-            className="h-14 w-14 object-contain mb-8 lg:hidden"
-          />
-          <h1 className="text-2xl font-bold text-gray-900">Masuk</h1>
-          <p className="text-sm text-gray-600 mt-1 mb-7">Gunakan akun yang diberikan Populi Center.</p>
+          <div className={native ? 'text-center' : undefined}>
+            <img
+              src="/logo-populi-center.png"
+              alt="Populi Center"
+              className={`object-contain lg:hidden ${native ? 'h-20 w-20 mx-auto mb-6' : 'h-14 w-14 mb-8'}`}
+            />
+            <h1 className="text-2xl font-bold text-gray-900">Masuk</h1>
+            <p className="text-sm text-gray-600 mt-1 mb-7">Gunakan akun yang diberikan Populi Center.</p>
+          </div>
 
           {error && (
             <div role="alert" className="mb-5 px-3 py-2.5 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -207,7 +212,7 @@ function Login() {
           </form>
         </div>
 
-        <div className="w-full max-w-sm mx-auto mt-10 text-2xs text-gray-500 space-y-1">
+        <div className={`w-full max-w-sm mx-auto mt-10 text-2xs text-gray-500 space-y-1 ${native ? 'text-center' : ''}`}>
           <AppFooterLinks className="" linkClassName="underline hover:text-gray-900" />
           <p>
             © {new Date().getFullYear()} Populi Center · <AppVersionLabel className="inline" />
