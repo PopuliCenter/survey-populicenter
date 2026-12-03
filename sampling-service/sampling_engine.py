@@ -782,7 +782,7 @@ def build_template() -> dict:
         ["", "", ""],
         ["Catatan", "", "Baris kosong / tanpa NMDESA / UR selain 1-2 akan otomatis diabaikan."],
         ["Catatan", "", "Isi data mulai baris ke-2 (baris ke-1 = nama kolom). Hapus contoh sebelum dipakai."],
-        ["Referensi", "", "Untuk alokasi berbasis Penduduk/DPT, sesuaikan data/referensi_provinsi.csv (kolom: NMPROP, DPT, PENDUDUK)."],
+        ["Referensi", "", "Alokasi berbasis Penduduk/DPT memakai angka per provinsi. Untuk memperbaruinya: unduh Template Referensi, ubah angkanya, lalu unggah di menu Random Sampling."],
         ["DPT / PENDUDUK", "opsional", "Kolom angka PER BARIS DESA — syarat metode PPS Sistematik self-weighting. Tanpa ini PPS jatuh ke sistematik-geografis berpeluang sama (bobot desain disertakan)."],
     ])
     petunjuk.columns = petunjuk.iloc[0]

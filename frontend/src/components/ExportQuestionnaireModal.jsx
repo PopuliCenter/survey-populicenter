@@ -1,55 +1,46 @@
 import React, { useRef, useState } from 'react';
 import api from '../services/api';
 import useModalA11y from '../hooks/useModalA11y';
-import { downloadJson, downloadCsv, downloadXlsx } from '../utils/spreadsheet';
+import { downloadJson } from '../utils/spreadsheet';
+import { downloadTemplateCsv, downloadTemplateXlsx, questionsToRows } from '../utils/questionnaireTemplate';
 
 /**
  * ExportQuestionnaireModal — export pertanyaan survei ke JSON / CSV / Excel.
  *
- * JSON  : fidelitas penuh (semua field, untuk backup/pindah survei).
- * CSV/XLSX : kolom teks/tipe/wajib/opsi — SELARAS dengan format Import, sehingga
- *            bisa diedit di Excel lalu diimpor kembali.
+ * JSON  : salinan persis (untuk backup/pindah survei).
+ * CSV/XLSX : kolom yang sama dengan template Import (termasuk lompat & acak),
+ *            sehingga bisa diedit di Excel lalu diimpor kembali. Bila ada isian
+ *            yang tak bisa ditulis utuh, nomor pertanyaannya disebutkan.
  *
  * @param {{ survey: {id: string, title: string}, onClose: () => void }} props
  */
-const HEADERS = ['teks', 'tipe', 'wajib', 'opsi'];
-
-function questionsToRows(questions) {
-  return questions.map((q) => {
-    let opsi = '';
-    if ((q.type === 'single_choice' || q.type === 'multiple_choice') && Array.isArray(q.options)) {
-      opsi = q.options
-        .map((o) => (o && (o.label ?? o.value)) != null ? String(o.label ?? o.value) : '')
-        .filter(Boolean)
-        .join('|');
-    }
-    return [q.text, q.type, q.is_required ? 'ya' : 'tidak', opsi];
-  });
-}
-
 export default function ExportQuestionnaireModal({ survey, onClose }) {
   const dialogRef = useRef(null);
   useModalA11y(true, onClose, dialogRef);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [lossy, setLossy] = useState([]);
 
   const safeTitle = String(survey?.title || 'kuesioner').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'kuesioner';
 
   async function run(format) {
     setBusy(true);
     setError(null);
+    setLossy([]);
     try {
       const res = await api.get(`/surveys/${survey.id}/questions/export`);
       const data = res.data;
       const questions = Array.isArray(data.questions) ? data.questions : [];
       if (format === 'json') {
         downloadJson(`kuesioner-${safeTitle}.json`, data);
-      } else if (format === 'csv') {
-        downloadCsv(`kuesioner-${safeTitle}.csv`, HEADERS, questionsToRows(questions));
-      } else {
-        await downloadXlsx(`kuesioner-${safeTitle}.xlsx`, 'Kuesioner', HEADERS, questionsToRows(questions));
+        onClose();
+        return;
       }
-      onClose();
+      const incomplete = questionsToRows(questions).lossy;
+      if (format === 'csv') downloadTemplateCsv(`kuesioner-${safeTitle}.csv`, questions);
+      else await downloadTemplateXlsx(`kuesioner-${safeTitle}.xlsx`, questions);
+      if (incomplete.length) setLossy(incomplete);
+      else onClose();
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'Gagal export kuesioner.');
     } finally {
@@ -68,6 +59,13 @@ export default function ExportQuestionnaireModal({ survey, onClose }) {
 
         {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm" role="alert">{error}</div>}
 
+        {lossy.length > 0 && (
+          <div className="mb-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 text-sm" role="status">
+            <p>Berkas terunduh, tetapi {lossy.length} pertanyaan tidak bisa ditulis persis di Excel/CSV: {lossy.slice(0, 15).join(', ')}{lossy.length > 15 ? ', …' : ''}.</p>
+            <p className="mt-1">Penyebab umum: tanda | atau = di dalam pilihan, atau kode jawaban berspasi. Untuk salinan persis, unduh JSON.</p>
+          </div>
+        )}
+
         <div className="flex gap-3">
           <button type="button" disabled={busy} onClick={() => run('xlsx')}
             className={`${btn} border-gray-300 bg-white text-gray-800 hover:bg-gray-50 focus:ring-primary-300`}>
@@ -79,13 +77,13 @@ export default function ExportQuestionnaireModal({ survey, onClose }) {
           </button>
           <button type="button" disabled={busy} onClick={() => run('json')}
             className={`${btn} border-gray-300 bg-white text-gray-800 hover:bg-gray-50 focus:ring-primary-300`}>
-            JSON<span className="block text-2xs font-normal text-gray-500">lengkap</span>
+            JSON<span className="block text-2xs font-normal text-gray-500">salinan persis</span>
           </button>
         </div>
 
         <p className="mt-3 text-xs text-gray-500">
-          CSV/Excel memakai kolom yang sama dengan Import (teks, tipe, wajib, opsi) — bisa diedit lalu diimpor lagi.
-          JSON menyimpan semua field (untuk backup/pindah survei).
+          Excel dan CSV memakai kolom template Import, termasuk lompat dan acak, jadi bisa diedit lalu diimpor lagi.
+          Excel juga memuat sheet Kode Jawaban, Panduan, dan Codebook. JSON untuk cadangan atau pindah survei.
         </p>
 
         <div className="mt-4 flex justify-end">

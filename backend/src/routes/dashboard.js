@@ -51,6 +51,52 @@ function calculateRemaining(quota, collected) {
 }
 
 /**
+ * Aktivitas per TPD dari tabel responses: hari ini (WIB), 7 hari, pertama &
+ * terakhir masuk, dan yang dikecualikan. Dipakai dashboard untuk menunjukkan
+ * TPD yang belum mulai / berhenti mengirim, bukan hanya jumlah akhirnya.
+ * @param {string} surveyId
+ */
+async function getSurveyorActivity(surveyId, now = new Date()) {
+  const rows = await sequelize.query(
+    `SELECT surveyor_id,
+            COUNT(*) FILTER (WHERE created_at >= :todayStart)::int AS today,
+            COUNT(*) FILTER (WHERE created_at >= :weekStart)::int AS week,
+            COUNT(*) FILTER (WHERE excluded)::int AS excluded,
+            MIN(created_at) AS first_at,
+            MAX(created_at) AS last_at
+     FROM responses
+     WHERE survey_id = :surveyId AND questionnaire_number NOT LIKE 'PENDING-%'
+     GROUP BY surveyor_id`,
+    {
+      replacements: {
+        surveyId,
+        todayStart: wibDayRangeUTC(now).start,
+        weekStart: wibDayRangeUTC(new Date(now.getTime() - 6 * 86400000)).start,
+      },
+      type: sequelize.QueryTypes.SELECT,
+    }
+  );
+  const bySurveyor = new Map(rows.map((r) => [r.surveyor_id, r]));
+  const sum = (key) => rows.reduce((s, r) => s + Number(r[key] || 0), 0);
+  const times = (key) => rows.map((r) => r[key]).filter(Boolean).map((t) => new Date(t).getTime());
+  const firstAt = times('first_at').length ? new Date(Math.min(...times('first_at'))) : null;
+  const lastAt = times('last_at').length ? new Date(Math.max(...times('last_at'))) : null;
+  // Laju dibagi hari yang benar-benar berjalan: survei yang baru 2 hari tidak
+  // dibagi 7 (itu membuat lajunya tampak jauh lebih lambat).
+  const days = firstAt
+    ? Math.min(7, Math.round((wibDayRangeUTC(now).start - wibDayRangeUTC(firstAt).start) / 86400000) + 1)
+    : 0;
+  return {
+    bySurveyor,
+    today: sum('today'),
+    excluded: sum('excluded'),
+    pacePerDay: days > 0 ? Math.round((sum('week') / days) * 10) / 10 : 0,
+    firstAt,
+    lastAt,
+  };
+}
+
+/**
  * Resolve surveyor status based on collected/quota ratio.
  * @param {number} totalCollected
  * @param {number} totalQuota
@@ -273,7 +319,7 @@ router.get('/survey-progress/:surveyId', authMiddleware, requireRole(['admin', '
     if (cached) return res.json(cached);
 
     // Check survey exists
-    const survey = await Survey.findOne({ where: { id: surveyId }, attributes: ['id', 'title'] });
+    const survey = await Survey.findOne({ where: { id: surveyId }, attributes: ['id', 'title', 'start_date', 'end_date'] });
     if (!survey) {
       return res.status(404).json({ error: 'Survei tidak ditemukan' });
     }
@@ -290,12 +336,16 @@ router.get('/survey-progress/:surveyId', authMiddleware, requireRole(['admin', '
     const totalQuota = quotas.reduce((sum, q) => sum + q.quota, 0);
 
     // Count total responses for this survey (from pre-computed stats)
-    const responseMap = await getSurveyorResponseCounts(surveyId);
+    const [responseMap, activity] = await Promise.all([
+      getSurveyorResponseCounts(surveyId),
+      getSurveyorActivity(surveyId),
+    ]);
     const totalCollected = Object.values(responseMap).reduce((sum, c) => sum + c, 0);
 
     // Build breakdown per surveyor
     const surveyors = quotas.map((q) => {
       const collected = responseMap[q.surveyor.id] || 0;
+      const act = activity.bySurveyor.get(q.surveyor.id);
       return {
         surveyorId: q.surveyor.id,
         surveyorName: q.surveyor.name,
@@ -303,6 +353,10 @@ router.get('/survey-progress/:surveyId', authMiddleware, requireRole(['admin', '
         collected,
         percentage: calculatePercentage(collected, q.quota),
         remaining: calculateRemaining(q.quota, collected),
+        today: act ? act.today : 0,
+        lastResponseAt: act ? act.last_at : null,
+        // Dikecualikan dari laporan: kuotanya terbuka lagi untuk pengganti.
+        excluded: act ? act.excluded : 0,
       };
     });
 
@@ -317,6 +371,13 @@ router.get('/survey-progress/:surveyId', authMiddleware, requireRole(['admin', '
       totalQuota,
       totalCollected,
       completionPercentage,
+      startDate: survey.start_date || null,
+      endDate: survey.end_date || null,
+      todayCollected: activity.today,
+      excludedCount: activity.excluded,
+      pacePerDay: activity.pacePerDay,
+      firstResponseAt: activity.firstAt,
+      lastResponseAt: activity.lastAt,
       surveyors,
     };
     await cacheSet(cacheKey, payload, CORE_TTL);
@@ -535,6 +596,7 @@ router.get('/data-quality', authMiddleware, requireRole(['admin', 'supervisor', 
       total: 0,
       by_review: { unreviewed: 0, flagged: 0, verified: 0 },
       gps: { with: 0, without: 0, pct: null },
+      excluded: 0,
       pending: 0,
     };
     if (surveyIds.length === 0) return res.json(empty);
@@ -547,7 +609,8 @@ router.get('/data-quality', authMiddleware, requireRole(['admin', 'supervisor', 
       sequelize.query(
         `SELECT review_status,
                 COUNT(*)::int AS count,
-                COUNT(*) FILTER (WHERE latitude IS NOT NULL)::int AS with_gps
+                COUNT(*) FILTER (WHERE latitude IS NOT NULL)::int AS with_gps,
+                COUNT(*) FILTER (WHERE excluded)::int AS excluded
          FROM responses
          WHERE survey_id IN (:surveyIds) AND questionnaire_number NOT LIKE 'PENDING-%'
          GROUP BY review_status`,
@@ -563,10 +626,12 @@ router.get('/data-quality', authMiddleware, requireRole(['admin', 'supervisor', 
     const byReview = { unreviewed: 0, flagged: 0, verified: 0 };
     let total = 0;
     let withGps = 0;
+    let excluded = 0;
     for (const r of reviewRows) {
       const c = Number(r.count);
       total += c;
       withGps += Number(r.with_gps);
+      excluded += Number(r.excluded || 0);
       if (byReview[r.review_status] != null) byReview[r.review_status] += c;
     }
 
@@ -578,6 +643,7 @@ router.get('/data-quality', authMiddleware, requireRole(['admin', 'supervisor', 
         without: total - withGps,
         pct: total > 0 ? Math.round((withGps / total) * 1000) / 10 : null,
       },
+      excluded,
       pending: Number((pendingRow[0] && pendingRow[0].pending) || 0),
     };
     await cacheSet(cacheKey, payload, 300);

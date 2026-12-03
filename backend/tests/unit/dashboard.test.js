@@ -363,6 +363,40 @@ describe('GET /dashboard/survey-progress/:surveyId', () => {
     expect(res.body.surveyors[0].surveyorId).toBe('high');
   });
 
+  it('aktivitas per TPD, laju, batas waktu, dan yang dikecualikan ikut dikirim', async () => {
+    const day = 86400000;
+    const now = Date.now();
+    setup({
+      survey: { id: validSurveyId, title: 'A', start_date: null, end_date: '2030-01-01T00:00:00.000Z' },
+      quotas: [
+        { quota: 10, surveyor: { id: 's1', name: 'Alice' } },
+        { quota: 10, surveyor: { id: 's2', name: 'Bob' } },
+      ],
+      responseCounts: { s1: 8 },
+    });
+    // Data pertama kemarin → laju dibagi 2 hari, bukan 7.
+    sequelize.query.mockResolvedValue([
+      { surveyor_id: 's1', today: 3, week: 8, excluded: 1, first_at: new Date(now - day), last_at: new Date(now) },
+    ]);
+    const res = await request(app).get(`/dashboard/survey-progress/${validSurveyId}`).set('Authorization', `Bearer ${createAdminToken()}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ todayCollected: 3, excludedCount: 1, pacePerDay: 4, endDate: '2030-01-01T00:00:00.000Z' });
+    expect(res.body.lastResponseAt).toBe(new Date(now).toISOString());
+    expect(res.body.surveyors[0]).toMatchObject({ surveyorId: 's1', today: 3, excluded: 1 });
+    expect(res.body.surveyors[1]).toMatchObject({ surveyorId: 's2', today: 0, excluded: 0, lastResponseAt: null });
+  });
+
+  it('survei lama: laju tetap dibagi 7 hari; tanpa data laju 0', async () => {
+    setup({ survey: { id: validSurveyId, title: 'A' }, quotas: [], responseCounts: {} });
+    sequelize.query.mockResolvedValue([
+      { surveyor_id: 's1', today: 0, week: 14, excluded: 0, first_at: new Date(Date.now() - 40 * 86400000), last_at: new Date() },
+    ]);
+    const get = () => request(app).get(`/dashboard/survey-progress/${validSurveyId}`).set('Authorization', `Bearer ${createAdminToken()}`);
+    expect((await get()).body.pacePerDay).toBe(2);
+    sequelize.query.mockResolvedValue([]);
+    expect((await get()).body).toMatchObject({ pacePerDay: 0, firstResponseAt: null, lastResponseAt: null });
+  });
+
   it('only surveyors with quotas appear in surveyors array', async () => {
     setup({
       survey: { id: validSurveyId, title: 'OnlyQuota' },

@@ -3,7 +3,7 @@ import api from '../services/api';
 
 /**
  * DashboardDataQuality — ringkasan kualitas data: status review, cakupan GPS,
- * dan jumlah sesi pending.
+ * jumlah yang dikecualikan dari laporan, dan sesi yang belum dikirim.
  * @param {{ surveyId?: string }} props
  */
 function DashboardDataQuality({ surveyId }) {
@@ -53,6 +53,11 @@ function DashboardDataQuality({ surveyId }) {
                 </li>
               ))}
             </ul>
+            {data?.excluded > 0 && (
+              <p className="text-xs text-gray-600 mt-2 tabular-nums">
+                Termasuk {data.excluded.toLocaleString('id-ID')} yang dikecualikan dari laporan
+              </p>
+            )}
           </div>
           {/* Cakupan GPS */}
           <div>
@@ -70,7 +75,7 @@ function DashboardDataQuality({ surveyId }) {
           <div>
             <p className="text-xs text-gray-600 mb-1">Sesi belum selesai</p>
             <p className="text-2xl font-semibold text-gray-900 tabular-nums">{(data?.pending || 0).toLocaleString('id-ID')}</p>
-            <p className="text-2xs text-gray-500 mt-0.5">Shell PENDING tanpa jawaban</p>
+            <p className="text-2xs text-gray-500 mt-0.5">Kuesioner dibuka TPD, tetapi belum dikirim</p>
           </div>
         </div>
       )}

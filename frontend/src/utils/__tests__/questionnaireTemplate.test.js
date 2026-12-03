@@ -8,7 +8,7 @@
 import { describe, test, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import ExcelJS from 'exceljs';
-import { COLUMNS, EXAMPLE_ROWS, HEADERS, OPERATORS, QUESTION_TYPES, buildTemplateWorkbook, rowsToQuestions } from '../questionnaireTemplate';
+import { COLUMNS, EXAMPLE_ROWS, HEADERS, OPERATORS, QUESTION_TYPES, answerCodeRows, buildTemplateWorkbook, questionsToRows, rowsToQuestions } from '../questionnaireTemplate';
 import { parseCsvText, parseSpreadsheet } from '../spreadsheet';
 
 const require = createRequire(import.meta.url);
@@ -257,5 +257,82 @@ describe('parseCsvText', () => {
     expect(parseCsvText('teks,tipe\nA,Waktu')[0]).toMatchObject({ teks: 'A', tipe: 'Waktu' });
     expect(parseCsvText('teks\ttipe\nA, B\tWaktu')[0].teks).toBe('A, B');
     expect(parseCsvText('\n\n')).toEqual([]);
+  });
+});
+
+describe('ekspor kuesioner survei → impor lagi', () => {
+  const choice = (over = {}) => ({ text: 'Q', type: 'single_choice', is_required: true, options: [{ value: '1', label: 'Ya' }, { value: '2', label: 'Tidak' }], ...over });
+  const jump = (target, ...conditions) => ({ conditions: conditions.map(([question_no, operator, value = '']) => ({ question_no, operator, value })), action: 'jump_to', target_no: target });
+  const back = (questions) => {
+    const { rows, lossy } = questionsToRows(questions);
+    expect(lossy).toEqual([]);
+    return ok(toObjects(rows));
+  };
+
+  test('contoh template: baris → pertanyaan → baris → pertanyaan tetap sama', () => {
+    const first = ok(toObjects(EXAMPLE_ROWS));
+    expect(back(first)).toEqual(first);
+  });
+
+  test('semua bentuk syarat lompat, acak, dan Lainnya kembali utuh', () => {
+    const questions = [
+      choice({ allow_other: true, randomize_options: true, randomize_order: true }),
+      choice({ type: 'multiple_choice', options: [{ value: 'sangat_setuju_sekali', label: 'Sangat setuju' }, { value: 'b', label: 'B' }] }),
+      { text: 'Usia', type: 'numeric_scale', options: { validation: { min_value: 17 } } },
+      { text: 'Kota', type: 'short_text', options: null },
+      choice({ allow_other: true, skip_logic: [
+        jump(8, [5, 'equals', '2']), jump(8, [5, 'equals', '__other__']), jump(8, [5, 'not_equals', '1']),
+        jump(7, [2, 'contains', 'b'], [3, 'greater_than', '60']), jump(7, [2, 'equals', 'sangat_setuju_sekali']),
+        jump(7, [4, 'is_answered']), jump(7, [4, 'is_empty']), jump(7, [4, 'contains', 'JAKARTA']), jump(7, [3, 'less_than', '17.5']),
+      ] }),
+      choice({ type: 'multiple_choice', skip_logic: [jump(8, [6, 'contains', '1']), jump(8, [6, 'equals', '2'])] }),
+      choice({ options: [{ value: 'Baik', label: 'Baik' }, { value: 'Buruk, sekali', label: 'Buruk, sekali' }], skip_logic: [jump(8, [7, 'equals', 'Buruk, sekali'])] }),
+      { text: 'Akhir', type: 'time', options: null },
+    ];
+    const again = back(questions);
+    questions.forEach((q, i) => expect(again[i].skip_logic, `P${i + 1}`).toEqual(q.skip_logic || null));
+    expect(again[0]).toMatchObject({ allow_other: true, randomize_options: true, randomize_order: true });
+    expect(again[1].options).toEqual(questions[1].options);
+  });
+
+  test.each([
+    [{ type: 'rating_scale', options: { min: 1, max: 10, display: 'stars', labels: { max: 'Sangat baik' } } }],
+    [{ type: 'rating_scale', options: null }],
+    [{ type: 'matrix', options: { rows: ['A', 'B'], columns: ['Baik', 'Buruk'] } }],
+    [{ type: 'date', options: { min_date: '2026-01-01', max_date: '' } }],
+    [{ type: 'phone_number', options: { min_length: 9, max_length: 12 } }],
+    [{ type: 'unique_id', options: null }],
+    [{ type: 'indonesia_region', options: { depth: 'district' } }],
+    [{ type: 'long_text', options: { validation: { max_length: 500 } } }],
+    [{ type: 'photo', options: {} }],
+  ])('tipe %j tidak kehilangan pengaturan', (q) => {
+    const [again] = back([{ text: 'Baris 1\r\nbaris 2', is_required: false, ...q }]);
+    if (q.options && q.type !== 'date' && q.type !== 'photo') expect(again.options).toEqual(q.options);
+  });
+
+  test('isian yang tak bisa ditulis di Excel disebut nomornya, sisanya tetap terbaca', () => {
+    const { rows, lossy } = questionsToRows([
+      choice(),
+      choice({ options: [{ value: 'a', label: 'Ya | setuju' }, { value: 'b', label: 'Tidak' }] }),
+      choice({ options: [{ value: 'kode berspasi', label: 'Ya' }, { value: 'x', label: 'Tidak' }] }),
+      choice({ options: [{ value: 'A=B', label: 'A=B' }, { value: 'C', label: 'C' }] }),
+      { text: 'R', type: 'rating_scale', options: null },
+    ]);
+    expect(lossy).toEqual(['P2', 'P3', 'P4']);
+    expect(rowsToQuestions(toObjects(rows)).errors).toHaveLength(1); // hanya P4 (pilihan berisi "=")
+  });
+
+  test('xlsx ekspor: terisi, berisi Kode Jawaban, dan bisa dibaca impor', async () => {
+    const questions = ok(toObjects(EXAMPLE_ROWS));
+    const wb = buildTemplateWorkbook(ExcelJS, questions);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['Kuesioner', 'Kode Jawaban', 'Panduan', 'Codebook']);
+    const buf = await wb.xlsx.writeBuffer();
+    const file = new File([buf], 't.xlsx');
+    file.arrayBuffer = async () => buf;
+    expect(ok(await parseSpreadsheet(file))).toEqual(questions);
+    const codes = answerCodeRows(questions);
+    expect(codes).toContainEqual(['P5', 'Apakah Anda memakai angkutan umum dalam sebulan terakhir?', 'Pilihan Tunggal', '1', 'Ya']);
+    expect(codes).toContainEqual(['', '', '', '10', 'Sangat baik']);
+    expect(codes).toContainEqual(['', '', '', '(teks isian)', 'Lainnya']);
   });
 });

@@ -88,7 +88,7 @@ Platform survei lapangan full-stack untuk Populi Center — dirancang khusus unt
 | Python 3 + FastAPI | Engine metodologi sampling wilayah (MFD/BPS) sebagai API HTTP JSON |
 | uvicorn | ASGI server |
 | pandas / numpy | Alokasi proporsional + largest-remainder + PPS sistematik |
-| openpyxl / xlsxwriter | Baca MFD & tulis output Excel |
+| openpyxl | Baca MFD & tulis output Excel |
 
 > Layanan ini **tanpa auth & tanpa port ke host** — hanya diakses backend Node (JWT + role admin/supervisor) lewat jaringan internal Docker (`sampling:8000`). Lihat [sampling-service/README.md](sampling-service/README.md).
 

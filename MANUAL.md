@@ -605,7 +605,7 @@ Di aplikasi TPD, checklist pra-lapangan memastikan survei, data acuan wilayah, d
 
 ### 10.16 Random Sampling
 
-Menu **Random Sampling** (admin/supervisor) memanggil microservice Python/FastAPI untuk menyusun sampel wilayah dengan 3 metode: **Proporsional + bobot desain**, **√N + bobot**, dan **PPS Sistematik**. Unggah MFD, pratinjau alokasi, jalankan, lalu unduh hasil Excel. Lihat [sampling-service/README.md](sampling-service/README.md).
+Menu **Random Sampling** (admin/supervisor) memanggil microservice Python/FastAPI untuk menyusun sampel wilayah dengan 3 metode: **Proporsional + bobot desain**, **√N + bobot**, dan **PPS Sistematik**. Unggah MFD, pratinjau alokasi, jalankan, lalu unduh hasil Excel. Sheet **Keterangan** di berkas hasil menjelaskan arti tiap kolom. Baca peringatan di pratinjau: aplikasi menyebut provinsi yang tidak ada di data referensi, dan mengingatkan bila angka Penduduk/DPT (yang hanya per provinsi) dipakai untuk membagi sampel di dalam satu provinsi. Lihat [sampling-service/README.md](sampling-service/README.md).
 
 ### 10.17 Tarik ke Spreadsheet
 
@@ -653,7 +653,20 @@ Di **Survei → Import Kuesioner**, unduh template **Excel, lengkap dengan pandu
 
 Contoh aturan lompat: `Tidak -> P7` (bila jawabannya Tidak, langsung ke P7) atau `P2 = 1 DAN P4 > 17 -> P9`.
 
-Bila ada isian yang salah, aplikasi menyebut nomor barisnya dan **tidak ada yang tersimpan**. Template lama 4 kolom (teks, tipe, wajib, opsi) tetap diterima. Ekspor JSON kuesioner kini ikut membawa aturan lompat.
+Bila ada isian yang salah, aplikasi menyebut nomor barisnya dan **tidak ada yang tersimpan**. Template lama 4 kolom (teks, tipe, wajib, opsi) tetap diterima.
+
+**Export Kuesioner** memakai kolom yang sama, termasuk lompat dan acak, jadi berkasnya bisa diedit lalu diimpor lagi. Berkas Excel juga memuat sheet **Kode Jawaban** (kode dan arti jawaban survei itu). Bila ada isian yang tidak bisa ditulis persis di Excel/CSV, misalnya tanda `|` di dalam pilihan, aplikasi menyebut nomor pertanyaannya. Untuk salinan persis, pakai JSON.
+
+### 10.17b Dashboard
+
+Semua angka mengikuti survei yang dipilih di kanan atas. **Perbarui** memuat ulang data; server menyimpan hitungan selama 1 menit.
+
+- **Rata-rata per hari** dibagi jumlah hari yang sudah berjalan, paling banyak 7.
+- **Estimasi semua survei selesai** adalah perkiraan survei yang paling akhir, bukan rata-rata gabungan.
+- **Perlu perhatian** memuat survei yang diperkirakan melewati batas waktu, kuota yang belum diatur, TPD yang belum mulai, TPD yang lebih dari 2 hari tidak mengirim data, dan responden yang dikecualikan.
+- **Progres TPD** (setelah memilih survei) bisa disaring: Belum mulai, Tidak aktif 2 hari, Berjalan, Selesai.
+
+Responden yang dikecualikan dari laporan tetap terhitung di progres dashboard, tetapi kuotanya terbuka untuk pengganti.
 
 ### 10.18 Pembaruan Aplikasi TPD (APK)
 

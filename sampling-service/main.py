@@ -20,27 +20,11 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 import sampling_engine as E
+from report_sheets import basis_warnings, guide_sheet, sheets_to_excel
 
 app = FastAPI(title="Populi Sampling Service", version="1.0.0")
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB — MFD 38 provinsi ~3 MB, beri ruang
-
-
-# ── Excel helpers (disalin dari app.py Streamlit agar identik) ────────────────
-def _pick_excel_engine() -> str:
-    try:
-        import xlsxwriter  # noqa: F401
-        return "xlsxwriter"
-    except Exception:
-        return "openpyxl"
-
-
-def _sheets_to_excel(sheets: dict) -> bytes:
-    buf = io.BytesIO()
-    with pd.ExcelWriter(buf, engine=_pick_excel_engine()) as xw:
-        for name, d in sheets.items():
-            d.to_excel(xw, sheet_name=name[:31], index=False)
-    return buf.getvalue()
 
 
 def _df_records(df: pd.DataFrame) -> list:
@@ -205,6 +189,7 @@ async def preview(
                 f"{len(kosong)} wilayah tidak kebagian alokasi — perbesar target responden, "
                 f"perkecil responden per titik, atau naikkan minimum per wilayah."
             )
+    warns.extend(basis_warnings(df, cfg))
     return {
         "preview": body,
         "total": total,
@@ -239,7 +224,7 @@ async def run(
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Gagal sampling: {exc}") from exc
 
-    warns = list(res.warnings or [])
+    warns = basis_warnings(df, cfg) + list(res.warnings or [])
     # Rekap Kerangka bergantung pada referensi DPT/Penduduk — bila gagal, jangan
     # gagalkan seluruh run; kembalikan sampel + alokasi tetap utuh.
     try:
@@ -247,11 +232,12 @@ async def run(
     except Exception as exc:  # noqa: BLE001
         recap = pd.DataFrame()
         warns.append(f"Rekap Kerangka tidak dibuat: {exc}")
-    hasil_xlsx = _sheets_to_excel({"Ringkasan": res.ringkasan, "Sampel": res.sample, "Alokasi": res.alokasi})
+    hasil_sheets = {"Ringkasan": res.ringkasan, "Sampel": res.sample, "Alokasi": res.alokasi}
+    hasil_xlsx = sheets_to_excel({**hasil_sheets, "Keterangan": guide_sheet(hasil_sheets)})
     kerangka_sheets = {"Ringkasan": res.ringkasan}
     if len(recap):
         kerangka_sheets = {"Kerangka": recap, "Ringkasan": res.ringkasan}
-    kerangka_xlsx = _sheets_to_excel(kerangka_sheets)
+    kerangka_xlsx = sheets_to_excel({**kerangka_sheets, "Keterangan": guide_sheet(kerangka_sheets)})
 
     return JSONResponse({
         "ringkasan": _df_records(res.ringkasan),
@@ -279,7 +265,7 @@ def _xlsx_response(data: bytes, filename: str) -> Response:
 
 @app.get("/template/mfd")
 def template_mfd():
-    return _xlsx_response(_sheets_to_excel(E.build_template()), "template_mfd.xlsx")
+    return _xlsx_response(sheets_to_excel(E.build_template()), "template_mfd.xlsx")
 
 
 @app.get("/template/reference")
@@ -290,4 +276,4 @@ def template_reference():
         ref = pd.read_csv("data/referensi_provinsi.csv")
     except Exception:  # noqa: BLE001
         ref = None
-    return _xlsx_response(_sheets_to_excel(E.build_reference_template(ref)), "template_referensi.xlsx")
+    return _xlsx_response(sheets_to_excel(E.build_reference_template(ref)), "template_referensi.xlsx")

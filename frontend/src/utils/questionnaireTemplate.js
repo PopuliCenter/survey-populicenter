@@ -126,7 +126,7 @@ function yesNo(value, column) {
 /** "1=Laki-laki|2=Perempuan" atau "Laki-laki|Perempuan" → [{ value, label }]. */
 function parseChoices(raw) {
   const parts = splitBar(raw);
-  const coded = parts.map((p) => /^([A-Za-z0-9_-]{1,10})\s*=\s*(\S.*)$/.exec(p));
+  const coded = parts.map((p) => /^([A-Za-z0-9_-]{1,40})\s*=\s*(\S.*)$/.exec(p));
   const some = coded.filter(Boolean).length;
   if (some && some !== parts.length) throw new Error('sebagian opsi memakai kode dan sebagian tidak; beri kode semuanya atau tidak sama sekali');
   const options = parts.map((p, i) => (coded[i] ? { value: coded[i][1], label: coded[i][2].trim() } : { value: p, label: p }));
@@ -209,8 +209,9 @@ function buildOptions(type, { opsi, baris, min, maks }) {
   const a = parseInteger(min, 'min');
   const b = parseInteger(maks, 'maks');
   if (type === 'rating_scale') {
-    const [mode = 'angka', labelMin, labelMax] = splitBar(opsi);
-    const display = { angka: 'numbers', numbers: 'numbers', bintang: 'stars', stars: 'stars' }[mode.toLowerCase()];
+    // Label ujung boleh salah satu saja: "angka||Sangat baik".
+    const [mode, labelMin, labelMax] = opsi.split('|').map((s) => s.trim() || undefined);
+    const display = { angka: 'numbers', numbers: 'numbers', bintang: 'stars', stars: 'stars' }[(mode || 'angka').toLowerCase()];
     if (!display) throw new Error('kolom "opsi" Rating Scale diawali angka atau bintang. Contoh: angka|Sangat buruk|Sangat baik');
     const lo = a ?? 1;
     const hi = b ?? 5;
@@ -397,10 +398,167 @@ export function rowsToQuestions(rows) {
   return { questions: questions.filter(Boolean), errors: errors.map((e) => `Baris ${e.row}: ${e.message}`) };
 }
 
+// ── Penulis: pertanyaan → baris template (kebalikan parser) ──────────────────
+
+const CODE = /^[A-Za-z0-9_-]{1,40}$/;
+const bar = (list) => list.map((s) => String(s ?? '').replace(/\s*\|\s*/g, ' / ').trim()).filter(Boolean).join('|');
+const given = (v) => (v === undefined || v === null ? '' : String(v));
+const DEPTH_NAME = { province: 'provinsi', regency: 'kabupaten', district: 'kecamatan', village: 'desa' };
+const OP_TEXT = { equals: '=', not_equals: '!=', contains: 'mengandung', greater_than: '>', less_than: '<', is_answered: 'terisi', is_empty: 'kosong' };
+
+const choicesOf = (q) => (Array.isArray(q.options) ? q.options : [])
+  .map((o) => ({ value: given(o?.value ?? o?.label), label: given(o?.label ?? o?.value) }))
+  .filter((o) => o.value || o.label);
+
+/** Pilihan ditulis "kode=label" bila kodenya berbeda dari label dan bisa ditulis. */
+function choiceStyle(q) {
+  const choices = choicesOf(q);
+  const coded = choices.some((o) => o.value !== o.label) && choices.every((o) => CODE.test(o.value));
+  const name = (value) => {
+    if (value === OTHER_VALUE) return 'Lainnya';
+    const hit = choices.find((o) => o.value === value);
+    return hit && !coded ? hit.label : value;
+  };
+  return { text: bar(choices.map((o) => (coded ? `${o.value}=${o.label}` : o.label))), name };
+}
+
+function rangeColumns(q) {
+  const o = q.options || {};
+  const v = o.validation || {};
+  if (TEXT.includes(q.type)) return [v.min_length, v.max_length];
+  if (q.type === 'numeric_scale') return [v.min_value, v.max_value];
+  if (q.type === 'date') return [o.min_date, o.max_date];
+  if (q.type === 'rating_scale') return [o.min ?? 1, o.max ?? 5];
+  if (q.type === 'phone_number') return [o.min_length ?? 10, o.max_length ?? 13];
+  if (q.type === 'unique_id') return [o.min_length ?? 1, o.max_length ?? 20];
+  return ['', ''];
+}
+
+function optionColumn(q) {
+  const o = q.options || {};
+  if (CHOICE.includes(q.type)) return choiceStyle(q).text;
+  if (q.type === 'matrix') return bar(o.columns || []);
+  if (q.type === 'indonesia_region') return DEPTH_NAME[o.depth] || 'desa';
+  if (q.type === 'rating_scale') {
+    const { min = '', max = '' } = o.labels || {};
+    const parts = [o.display === 'numbers' ? 'angka' : 'bintang', ...(min || max ? [min, max] : [])];
+    return parts.map((s) => String(s).replace(/\|/g, '/')).join('|');
+  }
+  return '';
+}
+
+function conditionText(c, index, questions) {
+  const source = questions[c.question_no - 1];
+  const value = CHOICE.includes(source.type) ? choiceStyle(source).name(String(c.value)) : String(c.value);
+  const shorthand = { single_choice: 'equals', multiple_choice: 'contains' }[source.type];
+  if (c.question_no - 1 === index && c.operator === shorthand) return value;
+  const op = OP_TEXT[c.operator];
+  return ['terisi', 'kosong'].includes(op) ? `P${c.question_no} ${op}` : `P${c.question_no} ${op} ${value}`;
+}
+
+/** Bentuk baku untuk membandingkan dua pertanyaan (abaikan bawaan & nilai kosong). */
+function canonical(q, withSkip) {
+  const clean = (x) => {
+    if (Array.isArray(x)) return x.map(clean);
+    if (x === null || typeof x !== 'object') return typeof x === 'number' ? x : String(x).trim();
+    const entries = Object.keys(x).sort().map((k) => [k, x[k]])
+      .filter(([, v]) => v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length));
+    return Object.fromEntries(entries.map(([k, v]) => [k, clean(v)]));
+  };
+  const isChoice = CHOICE.includes(q.type);
+  let options = isChoice ? choicesOf(q) : q.options || {};
+  if (q.type === 'rating_scale') options = { min: 1, max: 5, display: 'stars', ...options };
+  if (q.type === 'phone_number') options = { min_length: 10, max_length: 13, ...options };
+  if (q.type === 'unique_id') options = { min_length: 1, max_length: 20, ...options };
+  if (q.type === 'indonesia_region') options = { depth: 'village', ...options };
+  return JSON.stringify(clean({
+    text: given(q.text).replace(/\r\n?/g, '\n'),
+    type: q.type,
+    flags: [q.is_required, q.randomize_order, isChoice && q.randomize_options, isChoice && q.allow_other].map((f) => (f ? 1 : 0)),
+    options: JSON.stringify(clean(options)),
+    fill: q.auto_fill ? [q.auto_fill.odd_value, q.auto_fill.even_value].map(String) : [],
+    // Jawaban teks disimpan huruf besar, jadi besar-kecil syaratnya tak berarti.
+    skip: (withSkip && q.skip_logic ? q.skip_logic : []).map((r) => [r.target_no, ...r.conditions.map((c) => [c.question_no, c.operator, given(c.value).toUpperCase()].join(' '))]),
+  }));
+}
+
+/**
+ * Pertanyaan hasil ekspor server → baris template, sehingga berkasnya bisa
+ * diedit lalu diimpor lagi. Hasilnya langsung dibaca ulang lewat parser impor;
+ * `lossy` = nomor pertanyaan yang tidak kembali persis sama (mis. tanda | di
+ * dalam opsi), supaya pengguna diberi tahu dan memakai JSON untuk salinan utuh.
+ * @returns {{ rows: string[][], lossy: string[] }}
+ */
+export function questionsToRows(questions) {
+  const yes = (flag) => (flag ? 'ya' : '');
+  const rows = questions.map((q, i) => {
+    const isChoice = CHOICE.includes(q.type);
+    const [min, max] = rangeColumns(q);
+    const fill = q.auto_fill;
+    const jumps = (q.skip_logic || []).map((r) => `${r.conditions.map((c) => conditionText(c, i, questions)).join(' DAN ')} -> P${r.target_no}`);
+    const row = {
+      no: `P${i + 1}`,
+      teks: given(q.text),
+      tipe: TYPE_LABEL[q.type] || q.type,
+      wajib: q.is_required ? 'ya' : 'tidak',
+      opsi: optionColumn(q),
+      baris: q.type === 'matrix' ? bar(q.options?.rows || []) : '',
+      lainnya: yes(isChoice && q.allow_other),
+      min: given(min),
+      maks: given(max),
+      acak_opsi: yes(isChoice && q.randomize_options),
+      acak_urutan: yes(q.randomize_order),
+      lompat: jumps.join('; '),
+      isi_otomatis: fill ? `ganjil=${choiceStyle(q).name(String(fill.odd_value))}|genap=${choiceStyle(q).name(String(fill.even_value))}` : '',
+    };
+    return HEADERS.map((h) => row[h]);
+  });
+  const readBack = rowsToQuestions(rows.map((r, i) => ({ ...Object.fromEntries(HEADERS.map((h, j) => [h, r[j]])), __row: i + 1 })));
+  const broken = new Set(readBack.errors.map((e) => Number(/^Baris (\d+)/.exec(e)[1])));
+  // Parser membuang baris yang gagal terbaca dan baru memeriksa lompat bila semua terbaca.
+  const complete = readBack.questions.length === questions.length;
+  const parsed = [...readBack.questions];
+  const lossy = [];
+  questions.forEach((q, i) => {
+    const failed = broken.has(i + 1);
+    const again = failed && !complete ? null : parsed.shift();
+    if (failed || canonical(q, complete) !== canonical(again, complete)) lossy.push(`P${i + 1}`);
+  });
+  return { rows, lossy };
+}
+
+/** Kode jawaban per pertanyaan, untuk sheet "Kode Jawaban" (pegangan pengolah data). */
+export function answerCodeRows(questions) {
+  return questions.flatMap((q, i) => {
+    const head = [`P${i + 1}`, given(q.text), TYPE_LABEL[q.type] || q.type];
+    const lines = [];
+    const o = q.options || {};
+    if (CHOICE.includes(q.type)) {
+      choicesOf(q).forEach((c) => lines.push([c.value, c.label]));
+      if (q.allow_other) lines.push(['(teks isian)', 'Lainnya']);
+    } else if (q.type === 'rating_scale') {
+      const lo = o.min ?? 1;
+      const hi = o.max ?? 5;
+      for (let n = lo; n <= hi; n += 1) lines.push([String(n), (n === lo && o.labels?.min) || (n === hi && o.labels?.max) || '']);
+    } else if (q.type === 'matrix') {
+      (o.columns || []).forEach((c) => lines.push([c, c]));
+      (o.rows || []).forEach((r) => lines.push(['(baris)', r]));
+    } else {
+      const [min, max] = rangeColumns(q).map(given);
+      lines.push(['', min || max ? `Batas: ${min || '…'} sampai ${max || '…'}` : 'Isian bebas']);
+    }
+    return lines.map((l, j) => [...(j ? ['', '', ''] : head), ...l]);
+  });
+}
+
 // ── Berkas template ──────────────────────────────────────────────────────────
 
-/** Susun workbook: Kuesioner (kosong), Contoh, Panduan, Codebook. */
-export function buildTemplateWorkbook(ExcelJS) {
+/**
+ * Susun workbook. Template: Kuesioner (kosong), Contoh, Panduan, Codebook.
+ * Dengan `questions` (ekspor survei): Kuesioner terisi dan sheet Contoh diganti
+ * "Kode Jawaban" milik survei itu.
+ */
+export function buildTemplateWorkbook(ExcelJS, questions = null) {
   const wb = new ExcelJS.Workbook();
   const bold = { bold: true };
   const headFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
@@ -420,7 +578,7 @@ export function buildTemplateWorkbook(ExcelJS) {
     return ws;
   };
 
-  const form = addDataSheet('Kuesioner', []);
+  const form = addDataSheet('Kuesioner', questions ? questionsToRows(questions).rows : []);
   const letter = (key) => form.getColumn(HEADERS.indexOf(key) + 1).letter;
   const list = (key, values, message) => form.dataValidations.add(`${letter(key)}2:${letter(key)}1000`, {
     type: 'list', allowBlank: true, formulae: [`"${values.join(',')}"`], showErrorMessage: true, errorTitle: 'Isian tidak dikenal', error: message,
@@ -428,7 +586,7 @@ export function buildTemplateWorkbook(ExcelJS) {
   list('tipe', QUESTION_TYPES.map((t) => t.label), 'Pilih tipe dari daftar. Artinya ada di sheet Codebook.');
   for (const key of ['wajib', 'lainnya', 'acak_opsi', 'acak_urutan']) list(key, ['ya', 'tidak'], 'Isi ya atau tidak.');
 
-  addDataSheet('Contoh', EXAMPLE_ROWS);
+  if (!questions) addDataSheet('Contoh', EXAMPLE_ROWS);
 
   const addTextSheet = (name, widths, sections) => {
     const ws = wb.addWorksheet(name);
@@ -440,10 +598,15 @@ export function buildTemplateWorkbook(ExcelJS) {
       rows.forEach((r) => { ws.addRow(r).alignment = wrap; });
     });
   };
+  if (questions) {
+    addTextSheet('Kode Jawaban', [8, 60, 20, 24, 60], [
+      { title: 'Kode jawaban survei ini', head: ['No', 'Pertanyaan', 'Tipe', 'Tersimpan di data', 'Arti'], rows: answerCodeRows(questions) },
+    ]);
+  }
   addTextSheet('Panduan', [26, 18, 100], [
     { title: 'Cara memakai', rows: [
       ['1', '', 'Isi sheet "Kuesioner", satu baris per pertanyaan. Hanya sheet itu yang dibaca aplikasi.'],
-      ['2', '', 'Lihat sheet "Contoh" untuk kuesioner lengkap. Barisnya boleh disalin ke sheet "Kuesioner".'],
+      ['2', '', questions ? 'Sheet "Kode Jawaban" memuat kode dan arti jawaban survei ini.' : 'Lihat sheet "Contoh" untuk kuesioner lengkap. Barisnya boleh disalin ke sheet "Kuesioner".'],
       ['3', '', 'Jangan mengubah nama kolom di baris pertama. Kolom yang tidak dipakai boleh dikosongkan atau dihapus, kecuali teks dan tipe.'],
       ['4', '', 'Di aplikasi: Survei, lalu Import Kuesioner. Pertanyaan ditambahkan SETELAH pertanyaan yang sudah ada di survei itu.'],
       ['5', '', 'Bila ada baris yang salah, aplikasi menyebut nomor barisnya dan tidak ada yang tersimpan.'],
@@ -453,7 +616,7 @@ export function buildTemplateWorkbook(ExcelJS) {
     { title: 'Aturan lompat (skip)', rows: JUMP_GUIDE.map(([a, b]) => [a, '', b]) },
     { title: 'Aturan acak', rows: [
       ['acak_opsi', '', 'Mengacak pilihan jawaban di dalam satu pertanyaan.'],
-      ['acak_urutan', '', 'Mengacak urutan beberapa pertanyaan yang berurutan (satu blok). Contoh: P9 dan P10 di sheet Contoh.'],
+      ['acak_urutan', '', `Mengacak urutan beberapa pertanyaan yang berurutan (satu blok).${questions ? '' : ' Contoh: P9 dan P10 di sheet Contoh.'}`],
       ['Memisahkan dua blok', '', 'Sisipkan satu pertanyaan dengan acak_urutan = tidak di antaranya.'],
       ['Data tetap aman', '', 'Yang diacak hanya tampilannya. Jawaban tersimpan pada pertanyaan yang benar.'],
       ['Acak dan lompat', '', 'Tidak bisa digabung pada pertanyaan yang sama, karena lompat bergantung pada posisi pertanyaan.'],
@@ -472,15 +635,16 @@ export function buildTemplateWorkbook(ExcelJS) {
   return wb;
 }
 
-export async function downloadTemplateXlsx() {
-  const wb = buildTemplateWorkbook(await getExcelJS());
+/** Tanpa `questions` = template kosong; dengan `questions` = kuesioner survei. */
+export async function downloadTemplateXlsx(filename = 'template_kuesioner.xlsx', questions = null) {
+  const wb = buildTemplateWorkbook(await getExcelJS(), questions);
   saveBlob(
     new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-    'template_kuesioner.xlsx'
+    filename
   );
 }
 
-/** CSV tak bisa memuat panduan: hanya header, pemisah `;` + BOM agar rapi di Excel Indonesia. */
-export function downloadTemplateCsv() {
-  downloadCsv('template_kuesioner.csv', HEADERS, [], { delimiter: ';', bom: true, eol: '\r\n' });
+/** CSV tak bisa memuat panduan. Pemisah `;` + BOM agar rapi di Excel Indonesia. */
+export function downloadTemplateCsv(filename = 'template_kuesioner.csv', questions = null) {
+  downloadCsv(filename, HEADERS, questions ? questionsToRows(questions).rows : [], { delimiter: ';', bom: true, eol: '\r\n' });
 }

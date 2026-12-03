@@ -534,9 +534,9 @@ function ImportQuestionnaireModal({ surveys, onClose, onSuccess }) {
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className="text-gray-500">Template:</span>
-              <button type="button" onClick={downloadTemplateXlsx}
+              <button type="button" onClick={() => downloadTemplateXlsx()}
                 className="text-primary-600 hover:text-primary-800 underline">Excel, lengkap dengan panduan</button>
-              <button type="button" onClick={downloadTemplateCsv}
+              <button type="button" onClick={() => downloadTemplateCsv()}
                 className="text-primary-600 hover:text-primary-800 underline">CSV (kolom saja)</button>
             </div>
             <p className="mt-1 text-xs text-gray-500">

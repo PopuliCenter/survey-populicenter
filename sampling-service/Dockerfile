@@ -8,8 +8,10 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY sampling_engine.py main.py ./
+COPY sampling_engine.py report_sheets.py main.py ./
 COPY data ./data
+# Modul yang lupa disalin menggagalkan build di sini, bukan layanan di server.
+RUN python -c "import main"
 
 # Non-root
 RUN useradd -m appuser && chown -R appuser /app

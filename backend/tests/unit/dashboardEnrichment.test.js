@@ -115,7 +115,7 @@ describe('GET /dashboard/data-quality', () => {
   test('rangkum status review, cakupan GPS, & pending', async () => {
     sequelize.query
       .mockResolvedValueOnce([
-        { review_status: 'verified', count: 8, with_gps: 8 },
+        { review_status: 'verified', count: 8, with_gps: 8, excluded: 2 },
         { review_status: 'unreviewed', count: 2, with_gps: 1 },
       ])
       .mockResolvedValueOnce([{ pending: 3 }]);
@@ -130,5 +130,6 @@ describe('GET /dashboard/data-quality', () => {
     expect(res.body.gps.with).toBe(9);
     expect(res.body.gps.pct).toBe(90);
     expect(res.body.pending).toBe(3);
+    expect(res.body.excluded).toBe(2);
   });
 });

@@ -15,11 +15,14 @@ import SurveyorProgressTable from '../components/SurveyorProgressTable';
 import DashboardProvinceMap from '../components/DashboardProvinceMap';
 import DashboardTimePattern from '../components/DashboardTimePattern';
 import DashboardDataQuality from '../components/DashboardDataQuality';
+import DashboardAttention from '../components/DashboardAttention';
 import LazyInView from '../components/LazyInView';
 import api from '../services/api';
 import { CHART_THEMED as CHART, AXIS_TICK, TOOLTIP_PROPS } from '../theme/chartTheme';
+import { attentionItems, combinedForecast, forecast } from '../utils/dashboardInsight';
 
 const PANEL = 'bg-white rounded-lg border border-gray-200 p-5';
+const fullDate = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // ─── Metrik ───────────────────────────────────────────────────────────────────
 // Angka adalah isi halaman ini: tanpa ikon hias, tabular-nums agar tidak
@@ -55,8 +58,9 @@ function ProgressBar({ percentage, height = 'h-1.5' }) {
 }
 
 // ─── Baris progres survei ─────────────────────────────────────────────────────
-function SurveyOverviewRow({ title, totalQuota, totalCollected, percentage, onClick }) {
-  const remaining = Math.max(0, totalQuota - totalCollected);
+function SurveyOverviewRow({ progress, onClick }) {
+  const { surveyTitle: title, totalQuota, totalCollected, completionPercentage: percentage, todayCollected = 0 } = progress;
+  const { remaining, end, overdue, late } = forecast(progress);
   const isComplete = percentage >= 100;
   const interactive = onClick
     ? { onClick, role: 'button', tabIndex: 0, onKeyDown: (e) => e.key === 'Enter' && onClick() }
@@ -70,12 +74,25 @@ function SurveyOverviewRow({ title, totalQuota, totalCollected, percentage, onCl
       </div>
       <ProgressBar percentage={percentage} />
       <p className="text-xs text-gray-600 mt-1.5 tabular-nums">
-        {totalCollected.toLocaleString('id-ID')} dari {totalQuota.toLocaleString('id-ID')} responden
-        <span className="text-gray-500"> · </span>
-        {isComplete ? (
-          <span className="text-green-700 font-medium">Target tercapai</span>
+        {totalQuota > 0 ? (
+          <>
+            {totalCollected.toLocaleString('id-ID')} dari {totalQuota.toLocaleString('id-ID')} responden
+            <span className="text-gray-500"> · </span>
+            {isComplete ? (
+              <span className="text-green-700 font-medium">Target tercapai</span>
+            ) : (
+              <>sisa {remaining.toLocaleString('id-ID')}</>
+            )}
+          </>
         ) : (
-          <>sisa {remaining.toLocaleString('id-ID')}</>
+          <>{totalCollected.toLocaleString('id-ID')} responden, kuota TPD belum diatur</>
+        )}
+        <span className="text-gray-500"> · </span>hari ini {todayCollected.toLocaleString('id-ID')}
+        {end !== null && (
+          <>
+            <span className="text-gray-500"> · </span>
+            <span className={overdue || late ? 'text-red-600 font-medium' : ''}>batas {fullDate(end)}</span>
+          </>
         )}
       </p>
     </div>
@@ -121,8 +138,9 @@ function Dashboard() {
   const [selectedSurvey, setSelectedSurvey] = useState('');
   const [progressLoading, setProgressLoading] = useState(true);
   const [progressError, setProgressError] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [selectedProgress, setSelectedProgress] = useState(null);
+  // "Perbarui" menaikkan angka ini; semua permintaan diulang tanpa memuat halaman.
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,12 +169,13 @@ function Dashboard() {
       .finally(() => { if (!cancelled) setTopLoading(false); });
 
     return () => { cancelled = true; };
-  }, [selectedSurvey]);
+  }, [selectedSurvey, refreshKey]);
 
   useEffect(() => {
     let cancelled = false;
     async function fetchProgress() {
       setProgressLoading(true);
+      setProgressError(null);
       try {
         const surveysRes = await api.get('/surveys');
         const active = surveysRes.data.filter((s) => s.status === 'active');
@@ -174,6 +193,7 @@ function Dashboard() {
         const map = {};
         results.forEach((r) => { if (r.data) map[r.id] = r.data; });
         setProgressMap(map);
+        setLoadedAt(new Date());
       } catch (err) {
         if (!cancelled) setProgressError(err.message);
       } finally {
@@ -182,21 +202,7 @@ function Dashboard() {
     }
     fetchProgress();
     return () => { cancelled = true; };
-  }, []);
-
-  async function handleSurveyFilter(surveyId) {
-    setSelectedSurvey(surveyId);
-    if (surveyId) {
-      setDetailLoading(true);
-      try {
-        const res = await api.get(`/dashboard/survey-progress/${surveyId}`);
-        setSelectedProgress(res.data);
-      } catch { setSelectedProgress(null); }
-      finally { setDetailLoading(false); }
-    } else {
-      setSelectedProgress(null);
-    }
-  }
+  }, [refreshKey]);
 
   // Trend data
   const trendData = trend.map((item) => ({
@@ -210,19 +216,19 @@ function Dashboard() {
     ? `Dari survei terpilih: ${currentSurveyTitle || selectedSurvey}`
     : 'Dari semua survei aktif';
 
-  // Overall progress
-  const totalQuotaAll = Object.values(progressMap).reduce((s, p) => s + (p.totalQuota || 0), 0);
-  const totalCollectedAll = Object.values(progressMap).reduce((s, p) => s + (p.totalCollected || 0), 0);
-  const overallPercentage = totalQuotaAll > 0 ? Math.min(100, Math.round((totalCollectedAll / totalQuotaAll) * 1000) / 10) : 0;
-
-  // Laju & proyeksi (scope mengikuti survei terpilih bila ada)
-  const paceScope = selectedSurvey ? progressMap[selectedSurvey] : null;
-  const paceTarget = paceScope ? paceScope.totalQuota : totalQuotaAll;
-  const paceCollected = paceScope ? paceScope.totalCollected : totalCollectedAll;
-  const avgPerDay = trend.length > 0 ? trendTotal / trend.length : 0;
-  const paceRemaining = Math.max(0, paceTarget - paceCollected);
-  const daysNeeded = avgPerDay > 0 && paceRemaining > 0 ? Math.ceil(paceRemaining / avgPerDay) : null;
-  const projectedDate = daysNeeded != null ? new Date(Date.now() + daysNeeded * 86400000) : null;
+  // Semua angka progres mengikuti survei yang dipilih; tanpa pilihan = semua survei aktif.
+  const selected = selectedSurvey ? progressMap[selectedSurvey] : null;
+  const scope = selectedSurvey ? (selected ? [selected] : []) : Object.values(progressMap);
+  const totalQuota = scope.reduce((s, p) => s + (p.totalQuota || 0), 0);
+  // Survei tanpa kuota tidak punya target, jadi tidak ikut membentuk persentase.
+  const totalCollected = scope.reduce((s, p) => s + (p.totalQuota ? p.totalCollected || 0 : 0), 0);
+  const overallPercentage = totalQuota > 0 ? Math.min(100, Math.round((totalCollected / totalQuota) * 1000) / 10) : 0;
+  const pace = combinedForecast(scope);
+  const deadline = selected ? forecast(selected) : null;
+  const assigned = new Set(scope.flatMap((p) => p.surveyors.map((s) => s.surveyorId)));
+  const workingToday = new Set(scope.flatMap((p) => p.surveyors.filter((s) => s.today > 0).map((s) => s.surveyorId)));
+  const attention = attentionItems(scope);
+  const firstLoad = progressLoading && activeSurveys.length === 0;
 
   return (
     <Layout>
@@ -233,26 +239,39 @@ function Dashboard() {
             <p className="text-sm text-gray-600 mt-0.5">{dataScopeLabel}</p>
           </div>
           {/* Filter ini mengubah SELURUH halaman, jadi tempatnya di atas. */}
-          <div className="w-full sm:w-80">
-            <label htmlFor="dashboard-survey" className="sr-only">Pilih survei</label>
-            <select
-              id="dashboard-survey"
-              value={selectedSurvey}
-              onChange={(e) => handleSurveyFilter(e.target.value)}
-              disabled={progressLoading}
-              className="border border-gray-300 bg-white rounded-md px-3 py-2 text-sm w-full"
-            >
-              {progressLoading ? (
-                <option>Memuat...</option>
-              ) : (
-                <>
-                  <option value="">Semua survei aktif ({activeSurveys.length})</option>
-                  {activeSurveys.map((s) => (
-                    <option key={s.id} value={s.id}>{s.title}</option>
-                  ))}
-                </>
-              )}
-            </select>
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <p className="text-xs text-gray-600 tabular-nums">
+              {loadedAt && <>Data pukul {loadedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} · </>}
+              <button
+                type="button"
+                onClick={() => setRefreshKey((k) => k + 1)}
+                disabled={progressLoading}
+                className="text-primary-700 hover:underline disabled:text-gray-500 disabled:no-underline"
+              >
+                {progressLoading ? 'Memuat…' : 'Perbarui'}
+              </button>
+            </p>
+            <div className="w-full sm:w-80">
+              <label htmlFor="dashboard-survey" className="sr-only">Pilih survei</label>
+              <select
+                id="dashboard-survey"
+                value={selectedSurvey}
+                onChange={(e) => setSelectedSurvey(e.target.value)}
+                disabled={firstLoad}
+                className="border border-gray-300 bg-white rounded-md px-3 py-2 text-sm w-full"
+              >
+                {firstLoad ? (
+                  <option>Memuat...</option>
+                ) : (
+                  <>
+                    <option value="">Semua survei aktif ({activeSurveys.length})</option>
+                    {activeSurveys.map((s) => (
+                      <option key={s.id} value={s.id}>{s.title}</option>
+                    ))}
+                  </>
+                )}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -275,13 +294,25 @@ function Dashboard() {
               </>
             ) : (
               <>
-                <Metric label="Survei aktif" value={stats?.activeSurveys} />
-                <Metric label="TPD aktif" value={stats?.activeSurveyors} />
+                {selectedSurvey ? (
+                  <Metric
+                    label="Sisa hari"
+                    value={deadline?.daysLeft}
+                    note={deadline?.end ? `Batas ${fullDate(deadline.end)}` : 'Batas waktu belum diatur'}
+                  />
+                ) : (
+                  <Metric label="Survei aktif" value={stats?.activeSurveys} />
+                )}
+                <Metric
+                  label={selectedSurvey ? 'TPD ditugaskan' : 'TPD aktif'}
+                  value={selectedSurvey ? selected?.surveyors.length : stats?.activeSurveyors}
+                  note={assigned.size > 0 ? `${workingToday.size.toLocaleString('id-ID')} mengirim data hari ini` : undefined}
+                />
                 <Metric label="Responden hari ini" value={stats?.todayResponses} />
                 <Metric
                   label="Total responden (N)"
                   value={stats?.totalResponses}
-                  note={totalQuotaAll > 0 ? `Target ${totalQuotaAll.toLocaleString('id-ID')} · ${overallPercentage}%` : undefined}
+                  note={totalQuota > 0 ? `Target ${totalQuota.toLocaleString('id-ID')} · ${overallPercentage}%` : undefined}
                 />
               </>
             )}
@@ -289,49 +320,50 @@ function Dashboard() {
         </section>
 
         {/* ── Progres & proyeksi ── */}
-        {(totalQuotaAll > 0 || paceTarget > 0) && (
+        {totalQuota > 0 && (
           <section className={PANEL} aria-label="Progres dan proyeksi">
-            {totalQuotaAll > 0 && (
-              <>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
-                  <h2 className="text-sm font-semibold text-gray-900">Progres keseluruhan</h2>
-                  <p className="text-sm text-gray-600 tabular-nums">
-                    <span className="font-semibold text-gray-900">{overallPercentage}%</span>
-                    {' · '}N = {totalCollectedAll.toLocaleString('id-ID')} dari {totalQuotaAll.toLocaleString('id-ID')}
-                  </p>
-                </div>
-                <ProgressBar percentage={overallPercentage} height="h-2" />
-              </>
-            )}
-            {paceTarget > 0 && (
-              <dl className={`grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 ${totalQuotaAll > 0 ? 'mt-5' : ''}`}>
-                <div>
-                  <dt className="text-xs text-gray-600">Laju 7 hari</dt>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
+              <h2 className="text-sm font-semibold text-gray-900">{selectedSurvey ? 'Progres survei ini' : 'Progres keseluruhan'}</h2>
+              <p className="text-sm text-gray-600 tabular-nums">
+                <span className="font-semibold text-gray-900">{overallPercentage}%</span>
+                {' · '}N = {totalCollected.toLocaleString('id-ID')} dari {totalQuota.toLocaleString('id-ID')}
+              </p>
+            </div>
+            <ProgressBar percentage={overallPercentage} height="h-2" />
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 mt-5">
+              <div>
+                <dt className="text-xs text-gray-600">Rata-rata per hari (maks. 7 hari terakhir)</dt>
+                <dd className="text-lg font-semibold text-gray-900 tabular-nums mt-0.5">
+                  {Math.round(pace.perDay).toLocaleString('id-ID')}
+                  <span className="text-sm font-normal text-gray-600"> /hari</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-600">Sisa target</dt>
+                <dd className="text-lg font-semibold text-gray-900 tabular-nums mt-0.5">{pace.remaining.toLocaleString('id-ID')}</dd>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <dt className="text-xs text-gray-600">{selectedSurvey ? 'Estimasi selesai' : 'Estimasi semua survei selesai'}</dt>
+                {pace.remaining === 0 ? (
+                  <dd className="text-lg font-semibold text-green-700 inline-flex items-center gap-1.5 mt-0.5">Tercapai<Icon name="check" className="w-4 h-4" /></dd>
+                ) : pace.finishAt !== null ? (
                   <dd className="text-lg font-semibold text-gray-900 tabular-nums mt-0.5">
-                    {Math.round(avgPerDay).toLocaleString('id-ID')}
-                    <span className="text-sm font-normal text-gray-600"> /hari</span>
+                    {fullDate(pace.finishAt)}
+                    <span className="text-sm font-normal text-gray-600"> · {pace.daysNeeded} hari</span>
                   </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-gray-600">Sisa target</dt>
-                  <dd className="text-lg font-semibold text-gray-900 tabular-nums mt-0.5">{paceRemaining.toLocaleString('id-ID')}</dd>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <dt className="text-xs text-gray-600">Estimasi selesai</dt>
-                  {paceRemaining === 0 ? (
-                    <dd className="text-lg font-semibold text-green-700 inline-flex items-center gap-1.5 mt-0.5">Tercapai<Icon name="check" className="w-4 h-4" /></dd>
-                  ) : projectedDate ? (
-                    <dd className="text-lg font-semibold text-gray-900 tabular-nums mt-0.5">
-                      {projectedDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      <span className="text-sm font-normal text-gray-600"> · {daysNeeded} hari</span>
-                    </dd>
-                  ) : (
-                    <dd className="text-sm text-gray-600 mt-1">Belum bisa diestimasi (laju 0)</dd>
-                  )}
-                </div>
-              </dl>
-            )}
+                ) : (
+                  <dd className="text-sm text-gray-600 mt-1">
+                    Belum bisa diestimasi{selectedSurvey ? ' (belum ada data 7 hari terakhir)' : ` (${pace.stalled} survei tanpa data 7 hari terakhir)`}
+                  </dd>
+                )}
+              </div>
+            </dl>
           </section>
+        )}
+
+        {/* ── Perlu perhatian ── */}
+        {scope.length > 0 && (
+          <DashboardAttention items={attention} showSurvey={!selectedSurvey} onPick={setSelectedSurvey} />
         )}
 
         {/* ── Tren 7 hari ── */}
@@ -385,7 +417,7 @@ function Dashboard() {
         <section className={PANEL} aria-label="Progress survei aktif">
           <h2 className="text-sm font-semibold text-gray-900 mb-1">Progres survei aktif</h2>
 
-          {progressLoading ? (
+          {firstLoad ? (
             <p className="text-sm text-gray-500 text-center py-8">Memuat data progress...</p>
           ) : progressError ? (
             <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-4"><p className="text-sm">{progressError}</p></div>
@@ -393,35 +425,21 @@ function Dashboard() {
             <p className="text-sm text-gray-500 text-center py-8">Tidak ada survei aktif.</p>
           ) : selectedSurvey ? (
             <div>
-              {progressMap[selectedSurvey] && (
-                <div className="mb-3">
-                  <SurveyOverviewRow
-                    title={progressMap[selectedSurvey].surveyTitle}
-                    totalQuota={progressMap[selectedSurvey].totalQuota}
-                    totalCollected={progressMap[selectedSurvey].totalCollected}
-                    percentage={progressMap[selectedSurvey].completionPercentage}
-                  />
-                </div>
+              {selected ? (
+                <>
+                  <div className="mb-3"><SurveyOverviewRow progress={selected} /></div>
+                  <SurveyorProgressTable key={selectedSurvey} surveyors={selected.surveyors} />
+                </>
+              ) : (
+                <p className="text-sm text-gray-500 text-center py-4">Data progres survei ini gagal dimuat. Tekan Perbarui.</p>
               )}
-              {detailLoading ? (
-                <p className="text-sm text-gray-500 text-center py-4">Memuat breakdown...</p>
-              ) : selectedProgress ? (
-                <SurveyorProgressTable surveyors={selectedProgress.surveyors} />
-              ) : null}
             </div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-2 xl:gap-x-10 divide-y divide-gray-100 xl:divide-y-0">
               {activeSurveys.map((s) => {
                 const p = progressMap[s.id];
                 return p ? (
-                  <SurveyOverviewRow
-                    key={s.id}
-                    title={p.surveyTitle}
-                    totalQuota={p.totalQuota}
-                    totalCollected={p.totalCollected}
-                    percentage={p.completionPercentage}
-                    onClick={() => handleSurveyFilter(s.id)}
-                  />
+                  <SurveyOverviewRow key={s.id} progress={p} onClick={() => setSelectedSurvey(s.id)} />
                 ) : null;
               })}
             </div>
