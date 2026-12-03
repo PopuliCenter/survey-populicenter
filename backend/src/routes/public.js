@@ -20,9 +20,8 @@ const { aggregateToCsv, monitoringToCsv, feedCell } = require('../utils/reportFe
 // UPPERCASE & aturan kecualikan konsisten — satu sumber).
 const {
   buildResponseWhereClause,
-  fetchResponses,
-  buildExportData,
 } = require('./reports');
+const { writeCsv } = require('../utils/exportFile');
 
 const router = express.Router();
 
@@ -225,10 +224,11 @@ router.get('/feed/:token/mentah.csv', async (req, res, next) => {
       attributes: ['id', 'text', 'order_index', 'type', 'options'],
       order: [['order_index', 'ASC']],
     });
-    const responses = await fetchResponses(whereClause);
-    const { headers, rows } = buildExportData(responses, questions);
-    streamCsv(res, 'mentah.csv', headers, rows);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'inline; filename="mentah.csv"');
+    await writeCsv(res, whereClause, questions, { mapCell: feedCell });
   } catch (error) {
+    if (res.headersSent) return res.destroy(error);
     next(error);
   }
 });

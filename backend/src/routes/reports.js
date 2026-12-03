@@ -4,12 +4,11 @@ const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
 const { Op } = require('sequelize');
-const ExcelJS = require('exceljs');
-const { stringify } = require('csv-stringify');
 const { Response, Answer, Question, User, Survey, ExportJob, AuditLog } = require('../models');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { queue: exportQueue } = require('../config/queue');
 const { buildReportPptx } = require('../utils/buildReportPptx');
+const { writeXlsx, writeCsv, isLargeExport } = require('../utils/exportFile');
 
 const router = express.Router();
 
@@ -112,7 +111,7 @@ async function fetchResponses(whereClause, opts = {}) {
           {
             model: Question,
             as: 'question',
-            attributes: ['id', 'text', 'order_index', 'type', 'options'],
+            attributes: ['id', 'text'],
           },
         ],
       },
@@ -124,129 +123,6 @@ async function fetchResponses(whereClause, opts = {}) {
   if (opts.limit != null) query.limit = opts.limit;
   if (opts.offset != null) query.offset = opts.offset;
   return Response.findAll(query);
-}
-
-// ---------------------------------------------------------------------------
-// Shared helper: build export rows from responses + ordered questions
-// Returns { headers, rows }
-//   headers: array of column header strings
-//   rows:    array of arrays (one per response)
-// ---------------------------------------------------------------------------
-function buildExportData(responses, questions) {
-  // Fixed metadata headers
-  const metaHeaders = [
-    'ID Responden',
-    'Nomor Kuesioner',
-    'Nama Surveyor',
-    'Email Surveyor',
-    'Tanggal Pengisian',
-    'Waktu Mulai',
-    'Waktu Selesai',
-    'Durasi (detik)',
-    'Latitude',
-    'Longitude',
-    'Geo Status',
-  ];
-
-  // Dynamic question headers (ordered by order_index)
-  // For matrix questions: one column per row with header "{question.text} - {rowName}"
-  // For indonesia_region: one column per level (Provinsi, Kab/Kota, Kecamatan, Desa/Kelurahan)
-  const questionHeaders = [];
-  for (const q of questions) {
-    if (q.type === 'matrix' && q.options && Array.isArray(q.options.rows)) {
-      for (const row of q.options.rows) {
-        questionHeaders.push(`${q.text} - ${row}`);
-      }
-    } else if (q.type === 'indonesia_region') {
-      const depth = (q.options && q.options.depth) || 'village';
-      questionHeaders.push(`${q.text} - Provinsi`);
-      if (depth === 'regency' || depth === 'district' || depth === 'village') {
-        questionHeaders.push(`${q.text} - Kabupaten/Kota`);
-      }
-      if (depth === 'district' || depth === 'village') {
-        questionHeaders.push(`${q.text} - Kecamatan`);
-      }
-      if (depth === 'village') {
-        questionHeaders.push(`${q.text} - Desa/Kelurahan`);
-      }
-    } else {
-      questionHeaders.push(q.text);
-    }
-  }
-  const headers = [...metaHeaders, ...questionHeaders];
-
-  const rows = responses.map((r) => {
-    // Build a map of question_id -> answer for this response
-    const answerMap = {};
-    for (const a of r.answers || []) {
-      if (a.question_id) {
-        answerMap[a.question_id] = a;
-      }
-    }
-
-    const metaValues = [
-      r.id,
-      r.questionnaire_number,
-      r.surveyor ? r.surveyor.name : '',
-      r.surveyor ? r.surveyor.email : '',
-      r.created_at ? r.created_at.toISOString() : '',
-      r.start_time ? r.start_time.toISOString() : '',
-      r.end_time ? r.end_time.toISOString() : '',
-      r.duration_seconds !== null && r.duration_seconds !== undefined ? r.duration_seconds : '',
-      r.latitude !== null && r.latitude !== undefined ? parseFloat(r.latitude) : '',
-      r.longitude !== null && r.longitude !== undefined ? parseFloat(r.longitude) : '',
-      r.geo_status || '',
-    ];
-
-    const questionValues = [];
-    for (const q of questions) {
-      const answer = answerMap[q.id];
-
-      if (q.type === 'matrix' && q.options && Array.isArray(q.options.rows)) {
-        // Matrix: one value per row
-        const json = answer && answer.answer_json ? answer.answer_json : {};
-        for (const row of q.options.rows) {
-          questionValues.push(json[row] || '');
-        }
-      } else if (q.type === 'indonesia_region') {
-        // Wilayah Indonesia: satu kolom per tingkat wilayah sesuai depth
-        const depth = (q.options && q.options.depth) || 'village';
-        const v = (answer && answer.answer_json) ? answer.answer_json : {};
-        questionValues.push(v.province_name || '');
-        if (depth === 'regency' || depth === 'district' || depth === 'village') {
-          questionValues.push(v.regency_name || '');
-        }
-        if (depth === 'district' || depth === 'village') {
-          questionValues.push(v.district_name || '');
-        }
-        if (depth === 'village') {
-          questionValues.push(v.village_name || '');
-        }
-      } else if (!answer) {
-        questionValues.push('');
-      } else if (q.type === 'photo') {
-        questionValues.push(answer.photo_path || '');
-      } else if (answer.answer_json !== null && answer.answer_json !== undefined) {
-        questionValues.push(
-          Array.isArray(answer.answer_json)
-            ? answer.answer_json.map((v) => (typeof v === 'string' && v.startsWith('__other__:')) ? v.replace('__other__:', '') : v).join(', ')
-            : JSON.stringify(answer.answer_json)
-        );
-      } else {
-        questionValues.push(
-          answer.answer_value !== null && answer.answer_value !== undefined
-            ? (answer.answer_value.startsWith && answer.answer_value.startsWith('__other__:')
-                ? answer.answer_value.replace('__other__:', '')
-                : answer.answer_value)
-            : ''
-        );
-      }
-    }
-
-    return [...metaValues, ...questionValues];
-  });
-
-  return { headers, rows };
 }
 
 /**
@@ -323,9 +199,9 @@ router.get('/surveys/:id', authMiddleware, requireRole(['admin', 'supervisor', '
 
 /**
  * POST /reports/surveys/:id/export/xlsx
- * Excel export endpoint that handles both sync (≤1000) and async (>1000) exports.
- * For ≤1000 responses: returns file immediately
- * For >1000 responses: creates async job and returns jobId
+ * Excel export endpoint that handles both sync (kecil) and async (besar) exports.
+ * Ekspor kecil: returns file immediately
+ * Ekspor besar (isLargeExport): creates async job and returns jobId
  *
  * Query params (same as GET /reports/surveys/:id):
  *   - start_date, end_date, surveyor_id, geo_status
@@ -354,10 +230,15 @@ router.post('/surveys/:id/export/xlsx', authMiddleware, requireRole(['admin', 's
       return res.status(422).json({ error: whereResult.error });
     }
 
-    // Count responses first to decide sync vs async
+    // Ekspor besar (respons × pertanyaan) dikerjakan worker, bukan proses web.
+    const questions = await Question.findAll({
+      where: { survey_id },
+      attributes: ['id', 'text', 'order_index', 'type', 'options'],
+      order: [['order_index', 'ASC']],
+    });
     const count = await Response.count({ where: whereResult.whereClause });
 
-    if (count > 1000) {
+    if (isLargeExport(count, (questions || []).length)) {
       // Create export job record
       const exportJob = await ExportJob.create({
         survey_id,
@@ -381,39 +262,7 @@ router.post('/surveys/:id/export/xlsx', authMiddleware, requireRole(['admin', 's
       });
     }
 
-    // Synchronous export for ≤1000 responses
-    const questions = await Question.findAll({
-      where: { survey_id },
-      attributes: ['id', 'text', 'order_index', 'type', 'options'],
-      order: [['order_index', 'ASC']],
-    });
-
-    const responses = await fetchResponses(whereResult.whereClause);
-    const { headers, rows } = buildExportData(responses, questions);
-
-    // Build xlsx using exceljs
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Laporan');
-
-    // Header row with bold styling
-    const headerRow = worksheet.addRow(headers);
-    headerRow.font = { bold: true };
-
-    // Data rows
-    for (const row of rows) {
-      worksheet.addRow(row);
-    }
-
-    // Auto-fit column widths (approximate)
-    worksheet.columns.forEach((col, idx) => {
-      let maxLen = headers[idx] ? headers[idx].length : 10;
-      col.eachCell({ includeEmpty: false }, (cell) => {
-        const cellLen = cell.value ? String(cell.value).length : 0;
-        if (cellLen > maxLen) maxLen = cellLen;
-      });
-      col.width = Math.min(maxLen + 2, 60);
-    });
-
+    // Ekspor kecil: langsung dikirim
     // Generate filename from survey title and current date
     const safeTitle = (survey.title || 'laporan').replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_').substring(0, 50);
     const dateStr = new Date().toISOString().slice(0, 10);
@@ -428,18 +277,19 @@ router.post('/surveys/:id/export/xlsx', authMiddleware, requireRole(['admin', 's
       `attachment; filename="${exportFileName}"`
     );
 
-    await workbook.xlsx.write(res);
-    res.end();
+    await writeXlsx(res, whereResult.whereClause, questions);
   } catch (error) {
+    // Unduhan sudah berjalan → putuskan agar berkas cacat tidak terbaca utuh.
+    if (res.headersSent) return res.destroy(error);
     next(error);
   }
 });
 
 /**
  * POST /reports/surveys/:id/export/csv
- * CSV export endpoint that handles both sync (≤1000) and async (>1000) exports.
- * For ≤1000 responses: returns file immediately
- * For >1000 responses: creates async job and returns jobId
+ * CSV export endpoint that handles both sync (kecil) and async (besar) exports.
+ * Ekspor kecil: returns file immediately
+ * Ekspor besar (isLargeExport): creates async job and returns jobId
  *
  * Query params (same as GET /reports/surveys/:id):
  *   - start_date, end_date, surveyor_id, geo_status
@@ -466,10 +316,15 @@ router.post('/surveys/:id/export/csv', authMiddleware, requireRole(['admin', 'su
       return res.status(422).json({ error: whereResult.error });
     }
 
-    // Count responses first to decide sync vs async
+    // Ekspor besar (respons × pertanyaan) dikerjakan worker, bukan proses web.
+    const questions = await Question.findAll({
+      where: { survey_id },
+      attributes: ['id', 'text', 'order_index', 'type', 'options'],
+      order: [['order_index', 'ASC']],
+    });
     const count = await Response.count({ where: whereResult.whereClause });
 
-    if (count > 1000) {
+    if (isLargeExport(count, (questions || []).length)) {
       // Create export job record
       const exportJob = await ExportJob.create({
         survey_id,
@@ -493,16 +348,7 @@ router.post('/surveys/:id/export/csv', authMiddleware, requireRole(['admin', 'su
       });
     }
 
-    // Synchronous export for ≤1000 responses
-    const questions = await Question.findAll({
-      where: { survey_id },
-      attributes: ['id', 'text', 'order_index', 'type', 'options'],
-      order: [['order_index', 'ASC']],
-    });
-
-    const responses = await fetchResponses(whereResult.whereClause);
-    const { headers, rows } = buildExportData(responses, questions);
-
+    // Ekspor kecil: langsung dikirim
     // Generate filename from survey title and current date
     const safeTitle = (survey.title || 'laporan').replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_').substring(0, 50);
     const dateStr = new Date().toISOString().slice(0, 10);
@@ -514,20 +360,10 @@ router.post('/surveys/:id/export/csv', authMiddleware, requireRole(['admin', 'su
       `attachment; filename="${exportFileName}"`
     );
 
-    // Use csv-stringify to stream the CSV output
-    const stringifier = stringify({ header: false });
-    stringifier.pipe(res);
-
-    // Write header row first
-    stringifier.write(headers);
-
-    // Write data rows
-    for (const row of rows) {
-      stringifier.write(row);
-    }
-
-    stringifier.end();
+    await writeCsv(res, whereResult.whereClause, questions);
   } catch (error) {
+    // Unduhan sudah berjalan → putuskan agar berkas cacat tidak terbaca utuh.
+    if (res.headersSent) return res.destroy(error);
     next(error);
   }
 });
@@ -814,5 +650,3 @@ module.exports = router;
 // Bagikan helper ekspor mentah agar routes/public.js (feed CSV bertoken) memakai
 // pembangun yang SAMA — header UPPERCASE & aturan kecualikan tetap satu sumber.
 module.exports.buildResponseWhereClause = buildResponseWhereClause;
-module.exports.fetchResponses = fetchResponses;
-module.exports.buildExportData = buildExportData;
