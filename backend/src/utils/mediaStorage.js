@@ -51,6 +51,8 @@ function client() {
       useSSL: process.env.MINIO_USE_SSL === 'true',
       accessKey: process.env.MINIO_ACCESS_KEY,
       secretKey: process.env.MINIO_SECRET_KEY,
+      // Bawaan paket hanya 1× ulang dalam ±0,3 detik — tak cukup saat MinIO sibuk.
+      retryOptions: { maximumRetryCount: 3, baseDelayMs: 300, maximumDelayMs: 3000 },
     });
   }
   return minioClient;
@@ -94,14 +96,37 @@ function notFound(relPath) {
   return err;
 }
 
+// MinIO membatasi permintaan serempak menurut RAM-nya (1 GB ≈ 35) dan menjawab
+// 429 setelah 10 detik menunggu → unggahan TPD gagal saat ratusan HP sinkron
+// bersamaan. Antre di sini: per proses web paling banyak 8 tulis berbarengan.
+const MAX_PUTS = 8;
+let activePuts = 0;
+const putQueue = [];
+
+async function withPutSlot(fn) {
+  if (activePuts >= MAX_PUTS) {
+    // Jatah dioper langsung oleh pemegang sebelumnya; activePuts tak berubah.
+    await new Promise((resolve) => { putQueue.push(resolve); });
+  } else {
+    activePuts += 1;
+  }
+  try {
+    return await fn();
+  } finally {
+    const next = putQueue.shift();
+    if (next) next();
+    else activePuts -= 1;
+  }
+}
+
 /** Simpan buffer ke driver AKTIF (tanpa fallback — tulisan harus deterministik). */
 async function saveBuffer(relPath, buffer, contentType) {
   assertKey(relPath);
   if (isS3()) {
     await ensureBucket();
-    await client().putObject(BUCKET, relPath, buffer, buffer.length, {
+    await withPutSlot(() => client().putObject(BUCKET, relPath, buffer, buffer.length, {
       'Content-Type': contentType || 'application/octet-stream',
-    });
+    }));
     return;
   }
   const full = diskPath(relPath);

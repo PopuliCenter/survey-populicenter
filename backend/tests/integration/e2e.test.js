@@ -76,6 +76,7 @@ jest.mock('../../src/models', () => {
       create: jest.fn(),
     },
     SurveyorQuota: {
+      findAll: jest.fn().mockResolvedValue([{ survey_id: 'survey-uuid-001' }]),
       findOne: jest.fn(),
     },
     sequelize: mockSequelize,

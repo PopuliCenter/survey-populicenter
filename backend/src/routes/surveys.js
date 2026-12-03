@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 const { Op } = require('sequelize');
 const { Survey, Question, Response, AuditLog, PublishedResult, MonitoringReport, sequelize } = require('../models');
+const { assignedSurveyIds, canReadSurvey } = require('../utils/surveyorAccess');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { validateFieldToolsSettings } = require('../utils/fieldToolsValidator');
 const { buildSnapshot, buildMonitoringSnapshot } = require('../utils/aggregateResults');
@@ -110,10 +111,11 @@ router.get('/', authMiddleware, requireRole(['admin', 'supervisor', 'viewer', 's
         order: [['created_at', 'DESC']],
       });
     } else {
-      // Surveyor sees only active surveys within active period
+      // Surveyor: hanya survei aktif, dalam periode, DAN ditugaskan kepadanya
       const now = new Date();
       surveys = await Survey.findAll({
         where: {
+          id: await assignedSurveyIds(req.user.id),
           status: 'active',
           [Op.and]: [
             {
@@ -283,7 +285,7 @@ router.get('/:id', authMiddleware, requireRole(['admin', 'supervisor', 'viewer',
       attributes: ['id', 'title', 'description', 'status', 'start_date', 'end_date', 'field_tools_settings', 'form_mode', 'created_at', 'updated_at'],
     });
 
-    if (!survey) {
+    if (!survey || !(await canReadSurvey(req.user, id))) {
       return res.status(404).json({ error: 'Survei tidak ditemukan' });
     }
 

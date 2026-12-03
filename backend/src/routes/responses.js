@@ -15,6 +15,7 @@ const { cacheDelPattern } = require('../utils/cache');
 const { sendPushToUser } = require('../utils/push');
 const { computeHiddenQuestions, buildAnswerMap } = require('../utils/skipLogicEvaluator');
 const { isSafeSqlIdent } = require('../utils/uuid');
+const { findCommittedSession, findSameSubmission } = require('../utils/resend');
 
 const { Op } = Sequelize;
 
@@ -206,6 +207,15 @@ function formatQuestionnaireNumber(surveyTitle, endTime, seqVal) {
   return `${prefix}-${dateStr}-${suffix}`;
 }
 
+/** Balasan untuk kiriman ulang: data sudah tersimpan → sukses, nomor yang sama. */
+function replyAlreadySaved(res, row) {
+  return res.status(201).json({
+    questionnaire_number: row.questionnaire_number,
+    end_time: row.end_time,
+    duration_seconds: row.duration_seconds,
+  });
+}
+
 /**
  * POST /responses/submit
  * Submit a complete response atomically.
@@ -262,6 +272,8 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
       where: { id: response_id, survey_id, surveyor_id, questionnaire_number: { [Op.like]: 'PENDING-%' } },
     });
     if (!existingResponse) {
+      const saved = await findCommittedSession({ response_id, survey_id, surveyor_id });
+      if (saved) return replyAlreadySaved(res, saved);
       return res.status(404).json({ error: 'Sesi pengisian tidak ditemukan atau sudah disubmit' });
     }
 
@@ -372,6 +384,29 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
       questionMap[q.id] = q;
     }
 
+    // Nomor kuesioner isian TPD (dari visibleAnswers → unique_id di cabang
+    // tersembunyi tak mengklaim nomor).
+    const uniqueAnswer = visibleAnswers.find((a) => questionMap[a.question_id]?.type === 'unique_id' && a.answer_value);
+    const uniqueIdValue = uniqueAnswer ? uniqueAnswer.answer_value : null;
+
+    // HANYA baris yang masih PENDING. existingResponse.destroy() menghapus menurut
+    // id saja: pada ketuk ganda di kuesioner terakhir kuota, ia menghapus data yang
+    // baru disimpan ketukan pertama (terbukti 40 dari 40, simulasi Des 2026).
+    const discardPending = () => Response.destroy({
+      where: { id: response_id, questionnaire_number: { [Op.like]: 'PENDING-%' } },
+    });
+
+    // Sebelum menolak karena nomor/kuota: mungkin ini kiriman ulang dari data
+    // yang sudah tersimpan. Bila ya, sesi menggantungnya dibersihkan.
+    const replyIfResend = async () => {
+      const saved = await findCommittedSession({ response_id, survey_id, surveyor_id })
+        || await findSameSubmission({ survey_id, surveyor_id, uniqueId: uniqueIdValue, answers: visibleAnswers });
+      if (!saved) return false;
+      await discardPending();
+      replyAlreadySaved(res, saved);
+      return true;
+    };
+
     // Validate phone_number and unique_id answers
     const SCALAR_TYPES = ['phone_number', 'unique_id', 'date', 'time'];
     for (const ans of visibleAnswers) {
@@ -434,6 +469,7 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
           }],
         });
         if (existingAnswer) {
+          if (await replyIfResend()) return undefined;
           return res.status(422).json({ error: 'Nomor kuesioner sudah digunakan dalam survei ini' });
         }
       }
@@ -535,8 +571,9 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
         });
         if (committedCount >= quotaRecord.quota) {
           await transaction.rollback();
+          if (await replyIfResend()) return undefined;
           // Clean up the pending response
-          await existingResponse.destroy();
+          await discardPending();
           return res.status(403).json({ error: 'Kuota pengisian survei Anda sudah tercapai' });
         }
       } else {
@@ -561,6 +598,7 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
       });
       if (!lockedPending) {
         await transaction.rollback();
+        if (await replyIfResend()) return undefined;
         return res.status(409).json({ error: 'Sesi pengisian ini sudah disubmit' });
       }
 
@@ -574,17 +612,6 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
         `SELECT nextval('${seqName}') AS nextval`,
         { transaction }
       );
-
-      // Check if surveyor provided a unique_id answer — use it as the suffix instead of auto-sequence
-      // (dari visibleAnswers → unique_id di cabang tersembunyi tak mengklaim nomor)
-      let uniqueIdValue = null;
-      for (const ans of visibleAnswers) {
-        const q = questionMap[ans.question_id];
-        if (q && q.type === 'unique_id' && ans.answer_value) {
-          uniqueIdValue = ans.answer_value;
-          break;
-        }
-      }
 
       // Validate unique_id against assigned_numbers if admin has assigned specific numbers
       if (uniqueIdValue && quotaRecord && quotaRecord.assigned_numbers && Array.isArray(quotaRecord.assigned_numbers) && quotaRecord.assigned_numbers.length > 0) {
@@ -641,6 +668,7 @@ router.post('/submit', authMiddleware, requireRole('surveyor'), async (req, res,
       // Pelanggaran UNIQUE (nomor kuesioner / unique_id sudah dipakai) — ini
       // backstop race C2: kembalikan 422 yang ramah, bukan 500 generik.
       if (txError.name === 'SequelizeUniqueConstraintError') {
+        if (await replyIfResend()) return undefined;
         const fields = txError.fields || {};
         if ('unique_identifier' in fields || (txError.parent?.constraint || '').includes('unique_identifier')) {
           return res.status(422).json({ error: 'Nomor kuesioner sudah digunakan dalam survei ini' });

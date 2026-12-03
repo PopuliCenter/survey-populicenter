@@ -55,10 +55,12 @@ jest.mock('../../src/models', () => {
       findOne: jest.fn(),
       create: jest.fn(),
       count: jest.fn(),
+      destroy: jest.fn(),
     },
     Answer: {
       bulkCreate: jest.fn(),
       findOne: jest.fn(),
+      findAll: jest.fn().mockResolvedValue([]),
     },
     Question: {
       findAll: jest.fn(),
@@ -1741,7 +1743,10 @@ describe('unique_id answer validation', () => {
   test('submit jawaban unique_id duplikat dalam survei yang sama → 422', async () => {
     const token = createSurveyorToken();
     // Simulate existing answer found
-    const { sessionToken } = setupUniqueIdSubmit('12345', { id: 'existing-answer-001', answer_value: '12345' });
+    const { sessionToken, pendingResponse } = setupUniqueIdSubmit('12345', { id: 'existing-answer-001', answer_value: '12345' });
+    // Nomor itu milik TPD lain: tak ada respons tersimpan milik TPD ini.
+    Response.findOne.mockReset();
+    Response.findOne.mockResolvedValueOnce(pendingResponse).mockResolvedValue(null);
 
     const res = await request(app)
       .post('/responses/submit')

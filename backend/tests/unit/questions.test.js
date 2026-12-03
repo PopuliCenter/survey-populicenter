@@ -35,6 +35,7 @@ jest.mock('../../src/models', () => {
     AuditLog: {
       create: jest.fn(),
     },
+    SurveyorQuota: { findOne: jest.fn().mockResolvedValue({ survey_id: 'ditugaskan' }) },
     sequelize: mockSequelize,
     Sequelize: { Op: { ne: Symbol('ne'), like: Symbol('like'), notLike: Symbol('notLike') } },
   };

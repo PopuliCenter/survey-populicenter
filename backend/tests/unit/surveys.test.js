@@ -34,6 +34,10 @@ jest.mock('../../src/models', () => {
     AuditLog: {
       create: jest.fn(),
     },
+    SurveyorQuota: {
+      findAll: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn().mockResolvedValue({ id: 'kuota-1' }),
+    },
     sequelize: mockSequelize,
     Sequelize: { Op: { ne: Symbol('ne'), like: Symbol('like'), notLike: Symbol('notLike') } },
   };
@@ -49,7 +53,7 @@ jest.mock('../../src/config/redis', () => ({
 }));
 
 const app = require('../../src/app');
-const { Survey, Question, Response, AuditLog, sequelize } = require('../../src/models');
+const { Survey, Question, Response, AuditLog, SurveyorQuota, sequelize } = require('../../src/models');
 const redis = require('../../src/config/redis');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
@@ -144,6 +148,25 @@ describe('Survey Management Module - GET /surveys', () => {
     // Only survey-uuid-002 has questions, survey-uuid-004 should be filtered out
     expect(res.body).toHaveLength(1);
     expect(res.body[0].id).toBe('survey-uuid-002');
+  });
+
+  test('surveyor hanya menerima survei yang ditugaskan kepadanya', async () => {
+    SurveyorQuota.findAll.mockResolvedValueOnce([{ survey_id: 'survey-uuid-002' }]);
+    Survey.findAll.mockResolvedValue([]);
+
+    const res = await request(app)
+      .get('/surveys')
+      .set('Authorization', `Bearer ${createSurveyorToken('tpd-9')}`);
+
+    expect(res.status).toBe(200);
+    expect(SurveyorQuota.findAll.mock.calls[0][0].where).toEqual({ surveyor_id: 'tpd-9' });
+    expect(Survey.findAll.mock.calls[0][0].where).toMatchObject({ id: ['survey-uuid-002'], status: 'active' });
+  });
+
+  test('admin tidak disaring menurut penugasan', async () => {
+    Survey.findAll.mockResolvedValue([]);
+    await request(app).get('/surveys').set('Authorization', `Bearer ${createAdminToken()}`);
+    expect(SurveyorQuota.findAll).not.toHaveBeenCalled();
   });
 
   test('tanpa token - mengembalikan 401', async () => {
@@ -347,6 +370,19 @@ describe('Survey Management Module - GET /surveys/:id', () => {
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'Survei tidak ditemukan' });
+  });
+
+  test.each(['', '/questions'])('surveyor tanpa penugasan tidak bisa membuka kuesioner (GET /surveys/:id%s) → 404', async (sub) => {
+    SurveyorQuota.findOne.mockResolvedValueOnce(null);
+    Survey.findOne.mockResolvedValue(mockSurvey({ id: 'survey-uuid-001', status: 'active' }));
+    Question.findAll.mockResolvedValue([{ id: 'q-rahasia', text: 'Pertanyaan rahasia' }]);
+
+    const res = await request(app)
+      .get(`/surveys/survey-uuid-001${sub}`)
+      .set('Authorization', `Bearer ${createSurveyorToken('tpd-9')}`);
+
+    expect(res.status).toBe(404);
+    expect(JSON.stringify(res.body)).not.toContain('rahasia');
   });
 
   test('survei tidak ditemukan - mengembalikan 404', async () => {

@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { Op } = require('sequelize');
 const { Survey, Question, sequelize } = require('../models');
+const { canReadSurvey } = require('../utils/surveyorAccess');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const { validateSkipLogicNoCycles } = require('../utils/skipLogicValidator');
 const { validateRandomizeOrderState, EXCLUDED_TYPES: RANDOMIZE_EXCLUDED_TYPES } = require('../utils/randomizeOrderValidator');
@@ -292,8 +293,10 @@ router.get('/surveys/:surveyId/questions', authMiddleware, requireRole(['admin',
   try {
     const { surveyId } = req.params;
 
-    const survey = await Survey.findOne({ where: { id: surveyId } });
-    if (!survey) {
+    const survey = await Survey.findOne({
+      where: req.user.role === 'surveyor' ? { id: surveyId, status: 'active' } : { id: surveyId },
+    });
+    if (!survey || !(await canReadSurvey(req.user, surveyId))) {
       return res.status(404).json({ error: 'Survei tidak ditemukan' });
     }
 
